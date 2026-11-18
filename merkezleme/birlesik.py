@@ -41,6 +41,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
+    QFrame,
     QFormLayout,
     QGraphicsColorizeEffect,
     QGroupBox,
@@ -59,6 +60,7 @@ from PySide6.QtWidgets import (
 
 from .ana import _kaynak_grubu_kur, kipi_uygula
 from .arayuz import MerkezlemePencere, qt_bekle
+from .ayarlar import AyarlarSekmesi
 from .guc_kaynagi import KomutGunlugu
 from .harmonikler import HarmonikKonvansiyonu
 from .is_akisi import IsAkisi
@@ -73,6 +75,8 @@ HOST = KOK / "donen_bobin" / "host"
 ARKA_PLAN_ORTALAMA_SAYISI = 5  # izlemede ortalaması alınan son arka plan ölçümü
 OLCUM_YOK_ESIGI_S = 60.0  # izlemede bu kadar yeni ölçüm gelmezse uyarı (+ Telegram)
 TELEGRAM_KOMUTU = Path.home() / "bin" / "telegram-mesaj"
+# Ayarlar sekmesinden açılıp kapatılır; MERKEZLE_TELEGRAM=0 ile kapalı başlar
+TELEGRAM = {"acik": os.environ.get("MERKEZLE_TELEGRAM") != "0"}
 
 
 def telegram_bildir(baslik: str, ayrinti: str = "") -> None:
@@ -80,7 +84,7 @@ def telegram_bildir(baslik: str, ayrinti: str = "") -> None:
 
     Komut yoksa, testlerde ya da MERKEZLE_TELEGRAM=0 iken sessizce geçer;
     gönderilemezse ölçüm etkilenmez."""
-    if (os.environ.get("MERKEZLE_TELEGRAM") == "0" or "PYTEST_CURRENT_TEST" in os.environ
+    if (not TELEGRAM["acik"] or "PYTEST_CURRENT_TEST" in os.environ
             or not TELEGRAM_KOMUTU.exists()):
         return
     metin = f"<b>{html.escape(baslik)}</b>"
@@ -531,7 +535,14 @@ class MerkezlemeSekmesi(QWidget):
         pencere, self.pencere = self.pencere, None
         pencere.setParent(None)   # close() DEĞİL: closeEvent akımları sıfırlardı
         pencere.deleteLater()
-        self._akisi_kur(eski.kfg, eski.kaynaklar, kalibrasyon=eski.kalibrasyon,
+        # Ayarlar sekmesinde değişen ölçüm ayarları (yineleme sayısı vb.) yeni akışa geçer
+        kfg = dataclasses.replace(
+            eski.kfg,
+            duzeltme=dataclasses.replace(eski.kfg.duzeltme, max_iterasyon=self.kfg.duzeltme.max_iterasyon),
+            kalibrasyon=dataclasses.replace(
+                eski.kfg.kalibrasyon, arka_plan_her_n_noktada=self.kfg.kalibrasyon.arka_plan_her_n_noktada,
+                delta_bagil=self.kfg.kalibrasyon.delta_bagil))
+        self._akisi_kur(kfg, eski.kaynaklar, kalibrasyon=eski.kalibrasyon,
                         baslangic_akimlari_A=akimlar, onceki=eski.calistirma.dizin)
 
     def yeni_calistirma(self) -> None:
@@ -612,6 +623,7 @@ class KararlilikSekmesi(QWidget):
         self._bildirilen_hata_sayisi = 0
         self._son_olcum_t = 0.0
         self._olcum_yok_bildirildi = False
+        self.bekci_esigi_s = OLCUM_YOK_ESIGI_S  # Ayarlar sekmesinden değiştirilebilir
         self._akim_dur = threading.Event()
         self._akim_isi: threading.Thread | None = None
         self.t: list[float] = []
@@ -639,13 +651,27 @@ class KararlilikSekmesi(QWidget):
         self.aralik.setSuffix(" s")
         ust.addWidget(self.aralik)
         ust.addStretch()
+        # Uzun açıklama ekranı doldurmasın: ipucunda
+        self.bilgi = QLabel("ⓘ  nasıl çalışır?")
+        self.bilgi.setToolTip(
+            "İzlemeyi başlat: merkezleme TAMAMLANDI olduktan sonra; akımlar açık kalır, pencereyi kapatana\n"
+            "ya da 'Yeni çalıştırma'ya basana kadar sürer. Arka plan: quad en son sıfırken ölçülen alan\n"
+            "(son beş arka plan ölçümünün ortalaması).\n\n"
+            "Ortam alanını izle: quad akımları sıfırken (merkezlemeden önce ya da 'Yeni çalıştırma'dan sonra);\n"
+            "dipol (B1, A1) zamanla izlenir. Akımlı izlemedeki net merkezin ne kadarının ortam alanından\n"
+            "geldiğini ayırmak içindir.")
+        ust.addWidget(self.bilgi)
         duzen.addLayout(ust)
-        self.bilgi = QLabel(
-            "İzlemeyi başlat: merkezleme TAMAMLANDI olduktan sonra; akımlar açık kalır, pencereyi kapatana "
-            "ya da 'Yeni çalıştırma'ya basana kadar sürer. Arka plan: quad en son sıfırken ölçülen alan. "
-            "Ortam alanını izle: quad akımları sıfırken (merkezlemeden önce ya da 'Yeni çalıştırma'dan sonra).")
-        self.bilgi.setWordWrap(True)
-        duzen.addWidget(self.bilgi)
+        # Göstergeler: bir bakışta durum
+        gostergeler = QHBoxLayout()
+        gostergeler.setSpacing(8)
+        self.g_sure = self._gosterge_kur("Süre", gostergeler)
+        self.g_x = self._gosterge_kur("x_c  ortalama ± σ", gostergeler)
+        self.g_y = self._gosterge_kur("y_c  ortalama ± σ", gostergeler)
+        self.g_kayma = self._gosterge_kur("Kayma", gostergeler)
+        self.g_akis = self._gosterge_kur("Ölçüm akışı", gostergeler)
+        duzen.addLayout(gostergeler)
+        self._gosterge_durumu: tuple | None = None
         self.ozet = QLabel("—")
         self.ozet.setWordWrap(True)
         duzen.addWidget(self.ozet)
@@ -655,7 +681,7 @@ class KararlilikSekmesi(QWidget):
         self.grafik_merkez.addLegend()
         self.egri_x = self.grafik_merkez.plot(name="x_c")
         self.egri_y = self.grafik_merkez.plot(name="y_c")
-        duzen.addWidget(self.grafik_merkez)
+        duzen.addWidget(self.grafik_merkez, 3)
         self.grafik_akim = pg.PlotWidget(title="Güç kaynağı akımı: ilk değerden sapma")
         self.grafik_akim.setLabel("bottom", "süre", units="dk")
         self.grafik_akim.setLabel("left", "mA")
@@ -663,7 +689,7 @@ class KararlilikSekmesi(QWidget):
         self.egri_akim = [self.grafik_akim.plot(name=f"I{i + 1}") for i in range(4)]
         self._tema: str | None = None
         self._grafik_temasi()
-        duzen.addWidget(self.grafik_akim)
+        duzen.addWidget(self.grafik_akim, 2)
 
         self.zamanlayici = QTimer(self)
         self.zamanlayici.timeout.connect(self._ornekle)
@@ -801,6 +827,42 @@ class KararlilikSekmesi(QWidget):
                "koyu": ("#3987e5", "#d95926", "#199e70", "#c98500")}
     ZEMIN = {"acik": ("#ffffff", "#202124", "#5f6368"), "koyu": ("#2b2c2f", "#e8eaed", "#9aa0a6")}
 
+    def _gosterge_kur(self, baslik: str, yerlesim: QHBoxLayout) -> tuple[QLabel, QLabel]:
+        """Başlık + büyük değerli küçük kart; (başlık, değer) etiketlerini döner."""
+        kart = QFrame()
+        kart.setFrameShape(QFrame.StyledPanel)
+        duzen = QVBoxLayout(kart)
+        duzen.setContentsMargins(10, 6, 10, 6)
+        duzen.setSpacing(0)
+        b, d = QLabel(baslik), QLabel("—")
+        duzen.addWidget(b)
+        duzen.addWidget(d)
+        yerlesim.addWidget(kart, 1)
+        return b, d
+
+    def _gostergeleri_boya(self) -> None:
+        renk = self.merkezleme.renk
+        for b, d in (self.g_sure, self.g_x, self.g_y, self.g_kayma, self.g_akis):
+            b.setStyleSheet(f"color: {renk('soluk')}; font-size: 9pt;")
+            d.setStyleSheet("font-size: 14pt; font-weight: bold; font-family: monospace;")
+        self.ozet.setStyleSheet(f"color: {renk('soluk')};")
+        self.bilgi.setStyleSheet(f"color: {renk('soluk')};")
+        self._gosterge_durumu = None  # akış göstergesi yeniden boyansın
+
+    def _akis_gostergesi(self) -> None:
+        """Ölçüm akışı kartı: izleme kapalı / ölçüm geliyor / ölçüm gelmiyor (bekçi)."""
+        if not self.calisiyor:
+            durum = ("○ izleme kapalı", "soluk")
+        elif self._olcum_yok_bildirildi:
+            durum = ("● ölçüm gelmiyor", "kotu")
+        else:
+            durum = ("● ölçüm geliyor", "iyi")
+        if durum != self._gosterge_durumu:
+            self._gosterge_durumu = durum
+            self.g_akis[1].setText(durum[0])
+            self.g_akis[1].setStyleSheet(
+                f"font-size: 14pt; font-weight: bold; color: {self.merkezleme.renk(durum[1])};")
+
     def _grafik_temasi(self) -> None:
         import pyqtgraph as pg
 
@@ -809,9 +871,12 @@ class KararlilikSekmesi(QWidget):
         if tema == self._tema:
             return
         self._tema = tema
+        self._gostergeleri_boya()
         zemin, yazi, soluk = self.ZEMIN[tema]
         renk = self.RENKLER[tema]
         for grafik in (self.grafik_merkez, self.grafik_akim):
+            for kenar in ("left", "bottom"):  # "(x0.001)" gibi otomatik SI ölçeği çıkmasın
+                grafik.getAxis(kenar).enableAutoSIPrefix(False)
             grafik.setBackground(zemin)
             grafik.showGrid(x=False, y=True, alpha=0.25)
             for kenar in ("left", "bottom"):
@@ -826,6 +891,7 @@ class KararlilikSekmesi(QWidget):
 
     def _ornekle(self) -> None:
         self._grafik_temasi()  # dönen bobin sekmesinde tema değiştiyse
+        self._akis_gostergesi()
         if not self.calisiyor:
             return
         d = self.bobin.dongu
@@ -895,7 +961,7 @@ class KararlilikSekmesi(QWidget):
         kaldı, izleme sessizce yazmayı bıraktı ve kimse fark etmedi."""
         d = self.bobin.dongu
         gecen = simdi - self._son_olcum_t
-        if gecen > OLCUM_YOK_ESIGI_S and not self._olcum_yok_bildirildi:
+        if gecen > self.bekci_esigi_s and not self._olcum_yok_bildirildi:
             self._olcum_yok_bildirildi = True
             neden = getattr(d, "hata_metni", "") or (
                 "motor dönmüyor" if getattr(d, "donuyor", True) is False else "neden bilinmiyor")
@@ -903,14 +969,14 @@ class KararlilikSekmesi(QWidget):
             metin = f"{gecen / 60:.0f} dakikadır yeni ölçüm yok ({akim}). Neden: {neden}"
             if hasattr(d, "gunluk"):
                 d.gunluk("UYARI: izleme: " + metin)
-            self.ozet.setStyleSheet("color: #c0392b; font-weight: bold;")
+            self.ozet.setStyleSheet(f"color: {self.merkezleme.renk('kotu')}; font-weight: bold;")
             self.ozet.setText("ÖLÇÜM GELMİYOR — " + metin)
             telegram_bildir("🔴 Ölçüm durdu", metin)
-        elif gecen <= OLCUM_YOK_ESIGI_S and self._olcum_yok_bildirildi:
+        elif gecen <= self.bekci_esigi_s and self._olcum_yok_bildirildi:
             self._olcum_yok_bildirildi = False
             if hasattr(d, "gunluk"):
                 d.gunluk("İzleme: ölçümler yeniden geliyor.")
-            self.ozet.setStyleSheet("")
+            self.ozet.setStyleSheet(f"color: {self.merkezleme.renk('soluk')};")
             telegram_bildir("🟢 Ölçüm yeniden başladı")
 
     def _ciz(self) -> None:
@@ -920,13 +986,22 @@ class KararlilikSekmesi(QWidget):
             e.setData(self.t, v)
         n = len(self.t)
         ad, birim, ond = (("B1", "A1"), "µT", 2) if self.akimsiz else (("x", "y"), "µm", 1)
-        metin = (f"{n} kayıt, {self.t[-1]:.1f} dk. Son: {ad[0]} = {self.x[-1]:+.{ond}f} {birim}, "
-                 f"{ad[1]} = {self.y[-1]:+.{ond}f} {birim}.")
+        isim = ("B1", "A1") if self.akimsiz else ("x_c", "y_c")
+        self.g_x[0].setText(f"{isim[0]}  ortalama ± σ")
+        self.g_y[0].setText(f"{isim[1]}  ortalama ± σ")
+        self.g_sure[1].setText(f"{self.t[-1]:.1f} dk")
+        metin = (f"{n} kayıt · son: {ad[0]} = {self.x[-1]:+.{ond}f} {birim}, "
+                 f"{ad[1]} = {self.y[-1]:+.{ond}f} {birim}")
         if n >= 5:
             ax, ay = np.polyfit(self.t, self.x, 1)[0] * 60, np.polyfit(self.t, self.y, 1)[0] * 60
-            metin += (f" Ortalama ± σ: {ad[0]} {np.mean(self.x):+.{ond}f} ± {np.std(self.x, ddof=1):.{ond}f}, "
-                      f"{ad[1]} {np.mean(self.y):+.{ond}f} ± {np.std(self.y, ddof=1):.{ond}f} {birim}. "
-                      f"Sürüklenme: {ad[0]} {ax:+.{ond}f}, {ad[1]} {ay:+.{ond}f} {birim}/saat.")
+            self.g_x[1].setText(f"{np.mean(self.x):+.{ond}f} ± {np.std(self.x, ddof=1):.{ond}f} {birim}")
+            self.g_y[1].setText(f"{np.mean(self.y):+.{ond}f} ± {np.std(self.y, ddof=1):.{ond}f} {birim}")
+            self.g_kayma[1].setText(f"{ax:+.{ond}f} / {ay:+.{ond}f} {birim}/sa")
+            self.g_kayma[0].setText(f"Kayma  ({isim[0]} / {isim[1]})")
+        else:
+            self.g_x[1].setText("—")
+            self.g_y[1].setText("—")
+            self.g_kayma[1].setText("—")
         if not self._olcum_yok_bildirildi:
             self.ozet.setText(metin)
 
@@ -995,7 +1070,8 @@ class DugmeGeriBildirimi(QObject):
 
 
 class BirlesikPencere(QMainWindow):
-    def __init__(self, bobin_penceresi: QMainWindow, merkezleme: MerkezlemeSekmesi) -> None:
+    def __init__(self, bobin_penceresi: QMainWindow, merkezleme: MerkezlemeSekmesi,
+                 yapilandirma_yolu: Path | None = None) -> None:
         super().__init__()
         self.setWindowTitle("Dönen bobin + elektriksel merkezleme")
         self.bobin = bobin_penceresi
@@ -1005,9 +1081,16 @@ class BirlesikPencere(QMainWindow):
         self.sekmeler.addTab(self.bobin, "Dönen bobin")
         self.sekmeler.addTab(self.merkezleme, "Merkezleme")
         self.kararlilik = None
+        self.ayarlar = None
         if hasattr(self.bobin, "dongu"):
             self.kararlilik = KararlilikSekmesi(self.bobin, self.merkezleme)
             self.sekmeler.addTab(self.kararlilik, "Kararlılık")
+            self.ayarlar = AyarlarSekmesi(self.bobin, self.merkezleme, yapilandirma_yolu, self.kararlilik)
+            self.sekmeler.addTab(self.ayarlar, "Ayarlar")
+            # Tema seçici artık Ayarlar'da (tüm pencereyi etkiler); dönen bobin sekmesindekini gizle
+            for ad in ("lbl_tema", "cb_tema"):
+                if hasattr(self.bobin, ad):
+                    getattr(self.bobin, ad).setVisible(False)
             if hasattr(self.bobin, "arka_plan_kaynagi"):
                 self.bobin.arka_plan_kaynagi = self.merkezleme.arka_plan
         self.setCentralWidget(self.sekmeler)
@@ -1017,7 +1100,6 @@ class BirlesikPencere(QMainWindow):
             belge = self.bobin.gunluk
             belge.textChanged.connect(
                 lambda: self.geri_bildirim.gunluk_satiri(belge.document().lastBlock().text()))
-        self.statusBar().showMessage("Basılan düğme yeşile döner; sonucu burada görünür.")
         self.onaysiz_kapat = False  # SIGTERM: soru sorulmadan kapanır
         # Renkler dönen bobin sekmesinin temasından
         if hasattr(self.bobin, "_renk"):
@@ -1126,7 +1208,7 @@ def main(argv: list[str] | None = None) -> int:
     bobin = MerkezlemePenceresi(p, MgfConnection(p.ip, p.port), DataEngine())
     sekme = MerkezlemeSekmesi(kfg, g.canli, lambda: bobin_durumu(bobin.dongu), donanim_sorunu=sorun,
                               merkezleme_acilinca=lambda: bobin._temayi_uygula(bobin.tema))
-    pencere = BirlesikPencere(bobin, sekme)
+    pencere = BirlesikPencere(bobin, sekme, Path(g.yapilandirma))
     pencere.resize(1250, 980)
     pencere.show()
     if not g.baglanma:

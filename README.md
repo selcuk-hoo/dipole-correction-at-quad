@@ -89,6 +89,23 @@ belirsizliği dışında). Buna dayanarak:
   "değişti"). CSV sütun adları (`roll_mrad`, `sq_over_g`) uyumluluk için korundu. Yerçekimi referansı için
   plan: `planlar/yercekimi_referansi_PROMPT.md`. Ertelenen bütün işler: `planlar/YAPILACAKLAR.md`.
 - Aynı saniyede başlayan iki çalıştırma artık aynı klasöre yazmaz (`_2` eki).
+
+**Arayüz düzeni (18 Kasım 2026).** Birleşik pencerede dört sekme ve her sekmede görünen alt durum çubuğu:
+- **Alt çubuk:** kip (CANLI kırmızı), dönen bobin durumu, akımlar (AÇIK ise kırmızı ve değerleriyle), çalıştırma.
+- **Dönen bobin:** ölçüm cihazı; tema seçici ve IP artık Ayarlar'da değil/yalnız bu sekmede, tema Ayarlar'da.
+- **Merkezleme:** merkezleme yokken ortada dar bir "Yeni merkezleme" kartı (nominal akım, tolerans, kalibrasyon seçimi,
+  son akımlardan başla; başlat düğmesi etkin değilse nedeni altında). Çalışırken: başlık kartı (adım, ilerleme çubuğu,
+  sonraki eylem), büyük x_c / y_c / g göstergeleri (tolerans içinde yeşil), karar satırı, akımlar tablosu ve yanında
+  merkezin seyri grafiği (log eksen). Ayrıntılar (öneri metni, kalibrasyon özeti), harmonik girişi ve rutinler
+  katlanır bölümlerdedir; düzeltme onayı beklenirken (otomatik kapalıysa) karar metni kendiliğinden açılır.
+  DURDUR en sağda ayrıktır; oturumu yöneten düğmeler (yeniden düzelt, yeni çalıştırma) alt satırdadır.
+- **Kararlılık:** süre, x_c/y_c ortalama ± σ, kayma ve ölçüm akışı (bekçi) göstergeleri; temaya uyan grafikler.
+- **Ayarlar:** ölçüm süresi, en fazla yineleme, arka plan aralığı, kalibrasyon adımı, izleme aralığı, bekçi süresi,
+  Telegram bildirimi, tema; donanım ve güvenlik sınırları yalnızca gösterilir. Her ayarın kaynağı (dosya · anahtar)
+  ve "oturumda değişti" işareti görünür. Değişiklik varsayılan olarak yalnız o oturum içindir; **"Kalıcı yap"** ilgili
+  YAML satırını yorumlarını koruyarak günceller (`merkezleme/ayarlar.py: yaml_degeri_yaz`; anahtar dosyada tek satırda
+  değilse yazmaz), "Dosya değerlerine dön" geri alır. Merkezleme sürerken ölçüm ayarları kilitlidir.
+- Çalıştırmaya özel ayarlar (nominal akım, tolerans, kalibrasyon) Ayarlar'a değil "Yeni merkezleme" kartına aittir.
 Akımlar pencereyi kapatana ya da "Yeni çalıştırma"ya kadar açık kalır. Dönen bobin
 sekmesindeki "Alan grafiğinden arka planı çıkar" kutusu, quad en son sıfırken ölçülen alanı
 (merkezleme'nin son arka plan ölçümü) grafikten çıkarır; yalnızca gösterimi etkiler.

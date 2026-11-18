@@ -142,7 +142,8 @@ class MerkezlemePenceresi(QMainWindow):
         self.lbl_baglanti = QLabel()
         satir.addWidget(self.lbl_baglanti)
         satir.addStretch()
-        satir.addWidget(QLabel("Tema:"))
+        self.lbl_tema = QLabel("Tema:")  # birleşik pencerede Ayarlar sekmesine taşınır (gizlenir)
+        satir.addWidget(self.lbl_tema)
         self.cb_tema = QComboBox()
         for anahtar, t in TEMALAR.items():
             self.cb_tema.addItem(t["ad"], anahtar)

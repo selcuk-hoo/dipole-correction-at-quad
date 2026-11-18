@@ -52,22 +52,19 @@ silin ya da "yapıldı" diye işaretleyin.*
    hataların yeri günlüğe yazılıyor. Bir sonraki olayda günlükteki traceback'e bakılacak; pencerenin
    neden boşaldığı bilinmiyor.
 
-## Arayüz ve kullanım (görsel iyileştirme konuşmasında ele alınacak)
+## Arayüz ve kullanım
 
-9. **Elle giriş paneli otomatik kullanımda gereksiz.** B/A kutuları, biçim seçici, mutlak gradyen,
-   "Kaynaktan doldur" ekranın yarısını kaplıyor. "Elle giriş" kipine saklanabilir; yerine merkezin
-   yineleme yineleme küçük bir grafiği (salınım hemen görünür).
+**Yapıldı (18 Kasım 2026, `arayuz-duzen` dalı):** elle giriş panelinin katlanması, tek "Otomatik" kutusu, tek tema,
+gizli sekme bağımlılıklarından yalnızca tema olanı, kısa kalibrasyon açıklaması, alt durum çubuğu, Ayarlar sekmesi.
+Kalanlar:
 
-10. **İki ayrı "Otomatik" kutusu** (ayar paneli ve çalışma sayfası), yalnızca başlangıçta eşitleniyor.
-
-11. **Sekmeler arası gizli bağımlılık.** Merkezleme, dönen bobin sekmesindeki "Merkezleme'ye yaz"
-    kutusuna bağlı; izleme bu kutuyu kendiliğinden kapatıp açıyor. Aynı program içindeki iki sekme hâlâ
-    kilit dosyası üzerinden konuşuyor.
-
-12. **İki tema sistemi.** Merkezleme penceresinin tema seçicisi bütün uygulamaya yazıp dönen bobin
-    temasını eziyor (`merkezleme_acilinca` yamasıyla geri alınıyor).
-
-13. **Ayar panelindeki kalibrasyon açıklaması uzun** (şüphe nedenlerinin hepsi tek paragrafta).
+9. **Dönen bobin sekmesi ile Merkezleme sekmesi hâlâ kilit dosyası üzerinden konuşuyor** ve merkezleme dönen bobin
+   sekmesindeki "Merkezleme'ye yaz" kutusuna bağlı (izleme bu kutuyu kendiliğinden kapatıp açıyor). Aynı program
+   içinde doğrudan çağrıya çevrilebilir.
+10. **Gerçek ekranda görsel kontrol yapılmadı:** düzen yalnız ekransız (offscreen) görüntülerle ve testlerle
+    doğrulandı. Küçük ekranda (ör. 1366x768) taşma, yazı boyutları ve yüksek DPI bakılmalı.
+11. **Güvenlik sınırları ve donanım adresleri Ayarlar'da salt okunur**; arayüzden değiştirilebilir yapılmadı (bilerek).
+12. **İzleme aralığı ve bekçi süresi kalıcı yapılamıyor** (yalnız oturum): bir yapılandırma dosyasında yerleri yok.
 
 ## Yapı
 

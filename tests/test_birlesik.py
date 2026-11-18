@@ -459,3 +459,58 @@ def test_kayitli_kalibrasyon_ve_son_akimlarla_baslar(qt_uygulama, kfg_tmp, monke
     assert akis.yon_sonucu is not None and abs(akis.yon_sonucu["aci_farki_derece"]) < 5
     assert akis.adim_no < ilk.adim_no  # kalibrasyon yinelenmedi
     sekme.kapat()
+
+
+def test_onay_beklerken_ayrintilar_acilir_otomatikte_acilmaz(qt_uygulama, kfg_tmp):
+    """Düzeltme önerisi onay beklerken (otomatik kapalı) karar metni kendiliğinden açılır,
+    onaydan sonra kapanır; otomatik onayda açılmaz."""
+    from merkezleme.is_akisi import Bekleme
+
+    hizli = dataclasses.replace(
+        kfg_tmp,
+        guc_kaynaklari=dataclasses.replace(kfg_tmp.guc_kaynaklari, rampa_hizi_A_s=1e4, oturma_suresi_s=0.0,
+                                           oturma_kontrol_periyodu_s=0.0),
+    )
+    sekme = MerkezlemeSekmesi(hizli, False, lambda: (True, "dönüyor"), olcum_kaynagi_uret=_simulator)
+    sekme.otomatik_zamanlayici.stop()
+    sekme.baslat()
+    pencere, akis = sekme.pencere, sekme.pencere.akis
+    assert not sekme.otomatik_calisma.isChecked() and not pencere.ayrinti_bolumu.acik_mi()
+    for _ in range(300):
+        if akis.bekleme is Bekleme.DUZELTME_ONAYI:
+            break
+        pencere._onayla()
+    assert akis.bekleme is Bekleme.DUZELTME_ONAYI
+    assert pencere.ayrinti_bolumu.acik_mi() and "UYGULA" in pencere.onayla_dugmesi.text()
+    pencere._onayla()  # öneriyi uygula
+    assert not pencere.ayrinti_bolumu.acik_mi()  # kendiliğinden açılan, kendiliğinden kapanır
+    # Otomatik onayda hiç açılmaz
+    sekme.otomatik_calisma.setChecked(True)
+    for _ in range(300):
+        if akis.bitti_mi():
+            break
+        sekme._otomatik_ilerle()
+    assert not pencere.ayrinti_bolumu.acik_mi()
+    sekme.kapat()
+
+
+def test_alt_durum_cubugu_akimlar_acikken_uyarir(qt_uygulama, kfg_tmp):
+    hizli = dataclasses.replace(
+        kfg_tmp,
+        guc_kaynaklari=dataclasses.replace(kfg_tmp.guc_kaynaklari, rampa_hizi_A_s=1e4, oturma_suresi_s=0.0,
+                                           oturma_kontrol_periyodu_s=0.0),
+    )
+
+    class SahteBobin(QMainWindow):
+        pass
+
+    sekme = MerkezlemeSekmesi(hizli, False, lambda: (True, "dönüyor"), olcum_kaynagi_uret=_simulator)
+    sekme.otomatik_zamanlayici.stop()
+    pencere = BirlesikPencere(SahteBobin(), sekme)
+    assert "Akımlar: kapalı" in pencere.durum_etiketi.text() and "KURU" in pencere.durum_etiketi.text()
+    sekme.baslat()
+    _sonuna_kadar(sekme)
+    pencere.durumu_yenile()
+    assert "AÇIK" in pencere.durum_etiketi.text() and "Çalıştırma:" in pencere.durum_etiketi.text()
+    pencere.onaysiz_kapat = True
+    pencere.close()

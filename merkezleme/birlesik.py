@@ -206,6 +206,10 @@ class MerkezlemeSekmesi(QWidget):
         self.merkezleme_acilinca = merkezleme_acilinca or (lambda: None)
         self.pencere: MerkezlemePencere | None = None
         self.kapanis_kancalari: list[Callable[[], None]] = []  # kapat() önce bunları çağırır
+        # Anlamsal renkler (iyi/uyari/kotu/soluk/yazi/vurgu): birleşik pencere dönen bobin
+        # sekmesinin temasını verir; yoksa açık tema
+        self.renk_kaynagi: Callable[[str], str] | None = None
+        self._son_yazi_rengi: str | None = None
 
         self.otomatik_calisma = QCheckBox("Otomatik (onay beklemeden)")
         self.otomatik_calisma.setToolTip(
@@ -217,21 +221,26 @@ class MerkezlemeSekmesi(QWidget):
         self.yigin.addWidget(self._ayar_panelini_kur())
         self.calisma_sayfasi = QWidget()
         cs = QVBoxLayout(self.calisma_sayfasi)
-        ust = QHBoxLayout()
+        cs.setContentsMargins(8, 4, 8, 8)
+        self.pencere_yuvasi = QVBoxLayout()  # MerkezlemePencere buraya eklenir (akış başlayınca)
+        cs.addLayout(self.pencere_yuvasi, 1)
+        # Oturum çubuğu: iş akışı düğmelerinden (pencerenin içinde) ayrı, oturumu yöneten eylemler
+        oturum = QHBoxLayout()
         self.calisma_etiketi = QLabel()
-        ust.addWidget(self.calisma_etiketi)
-        ust.addStretch()
+        oturum.addWidget(self.calisma_etiketi)
+        oturum.addStretch()
         self.yeniden_dugmesi = QPushButton("Mevcut akımlarla yeniden düzelt")
         self.yeniden_dugmesi.setToolTip(
             "Akımları SIFIRLAMADAN, bu çalıştırmanın kalibrasyonuyla düzeltmeyi yeniden başlatır.\n"
             "Mıknatıs sıcak düzeninde kalır (yalnızca arka plan için akımlar kısa süre sıfırlanır).\n"
             "Isınmayla kayan merkezi izleme sırasında düzeltmek için.")
         self.yeniden_dugmesi.clicked.connect(self.yeniden_duzelt)
-        ust.addWidget(self.yeniden_dugmesi)
-        self.yeni_dugmesi = QPushButton("Yeni çalıştırma (akımları sıfırla, ayarlara dön)")
+        oturum.addWidget(self.yeniden_dugmesi)
+        self.yeni_dugmesi = QPushButton("Yeni çalıştırma (akımları sıfırla)")
+        self.yeni_dugmesi.setToolTip("Akımları rampa ile sıfırlar, çıkışları kapatır ve ayarlara döner.")
         self.yeni_dugmesi.clicked.connect(self.yeni_calistirma)
-        ust.addWidget(self.yeni_dugmesi)
-        cs.addLayout(ust)
+        oturum.addWidget(self.yeni_dugmesi)
+        cs.addLayout(oturum)
         self.yigin.addWidget(self.calisma_sayfasi)
         duzen = QVBoxLayout(self)
         duzen.setContentsMargins(0, 0, 0, 0)
@@ -252,18 +261,24 @@ class MerkezlemeSekmesi(QWidget):
 
     # ------------------------------------------------------------------
     def _ayar_panelini_kur(self) -> QWidget:
+        """Merkezleme yokken: ortada, dar bir "Yeni merkezleme" kartı."""
         k = self.kfg
         sayfa = QWidget()
-        duzen = QVBoxLayout(sayfa)
+        dis = QHBoxLayout(sayfa)
+        dis.setContentsMargins(8, 28, 8, 8)
+        kart = QGroupBox("Yeni merkezleme")
+        kart.setMinimumWidth(540)
+        kart.setMaximumWidth(680)
+        duzen = QVBoxLayout(kart)
+        duzen.setSpacing(10)
         self.kip_etiketi = QLabel(
             "Kip: <b>CANLI</b> — güç kaynakları gerçekten sürülür" if self.canli
             else "Kip: <b>KURU</b> — komutlar yalnızca günlüğe yazılır, güç kaynaklarına gitmez"
         )
-        self.kip_etiketi.setStyleSheet("color: #c0392b;" if self.canli else "")
         duzen.addWidget(self.kip_etiketi)
 
-        kutu = QGroupBox("Merkezleme ayarları (bu çalıştırma için)")
-        form = QFormLayout(kutu)
+        form = QFormLayout()
+        form.setVerticalSpacing(8)
         self.nominal_kutusu = QDoubleSpinBox()
         self.nominal_kutusu.setRange(0.5, k.guvenlik.bobin_basi_max_akim_A)
         self.nominal_kutusu.setDecimals(2)
@@ -293,23 +308,29 @@ class MerkezlemeSekmesi(QWidget):
         self.nominal_kutusu.valueChanged.connect(self._kalibrasyon_secildi)
         self.kayitlilar: list[KayitliKalibrasyon] = []
         self._kalibrasyonlari_yenile()
+        duzen.addLayout(form)
         self.sinir_etiketi = QLabel()
         self.sinir_etiketi.setWordWrap(True)
-        form.addRow("Sınırlar", self.sinir_etiketi)
-        duzen.addWidget(kutu)
+        duzen.addWidget(self.sinir_etiketi)
 
         self.bobin_etiketi = QLabel()
         self.bobin_etiketi.setWordWrap(True)
         duzen.addWidget(self.bobin_etiketi)
         self.baslat_dugmesi = QPushButton("Merkezlemeyi başlat")
+        self.baslat_dugmesi.setObjectName("birincil")
+        self.baslat_dugmesi.setMinimumHeight(44)
         self.baslat_dugmesi.clicked.connect(self.baslat)
         duzen.addWidget(self.baslat_dugmesi)
-        if self.donanim_sorunu:
-            sorun = QLabel(self.donanim_sorunu)
-            sorun.setWordWrap(True)
-            sorun.setStyleSheet("color: #c0392b;")
-            duzen.addWidget(sorun)
-        duzen.addStretch()
+        self.baslat_neden = QLabel()  # düğme etkin değilse nedeni
+        self.baslat_neden.setWordWrap(True)
+        duzen.addWidget(self.baslat_neden)
+        self.donanim_sorunu_etiketi = QLabel(self.donanim_sorunu or "")
+        self.donanim_sorunu_etiketi.setWordWrap(True)
+        self.donanim_sorunu_etiketi.setVisible(bool(self.donanim_sorunu))
+        duzen.addWidget(self.donanim_sorunu_etiketi)
+        dis.addStretch(1)
+        dis.addWidget(kart, 0, Qt.AlignTop)
+        dis.addStretch(1)
         return sayfa
 
     def _kalibrasyonlari_yenile(self) -> None:
@@ -349,6 +370,16 @@ class MerkezlemeSekmesi(QWidget):
         self.kalibrasyon_bilgi.setText(metin)
         self.kalibrasyon_bilgi.setToolTip(ipucu)
 
+    def renk(self, ad: str) -> str:
+        from .arayuz import VARSAYILAN_RENKLER
+
+        if self.renk_kaynagi is not None:
+            try:
+                return self.renk_kaynagi(ad)
+            except Exception:  # noqa: BLE001
+                pass
+        return VARSAYILAN_RENKLER.get(ad, VARSAYILAN_RENKLER["yazi"])
+
     def _otomatik_ilerle(self) -> None:
         if self.pencere is not None and self.otomatik_calisma.isChecked():
             self.pencere.otomatik_adim()
@@ -362,10 +393,30 @@ class MerkezlemeSekmesi(QWidget):
                  f"bobin başı sınır {g.bobin_basi_max_akim_A:g} A")
         if en_fazla > g.bobin_basi_max_akim_A:
             metin += " — UYARI: asimetri sınırı bobin başı sınırı aşabilir; o adım reddedilir"
-        self.sinir_etiketi.setText(metin)
+        self.sinir_etiketi.setText("Güvenlik sınırları: " + metin)
         hazir, aciklama = self.bobin_hazir()
-        self.bobin_etiketi.setText(("Dönen bobin: " if hazir else "Dönen bobin HAZIR DEĞİL: ") + aciklama)
+        self.bobin_etiketi.setText(("✓ Dönen bobin: " if hazir else "✗ Dönen bobin HAZIR DEĞİL: ") + aciklama)
         self.baslat_dugmesi.setEnabled(hazir and not self.donanim_sorunu and self.pencere is None)
+        neden = ""
+        if self.donanim_sorunu:
+            neden = "Güç kaynakları bulunamadığı için başlatılamaz."
+        elif not hazir:
+            neden = "Başlatmak için önce dönen bobinin hazır olması gerekir."
+        self.baslat_neden.setText(neden)
+        self.baslat_neden.setVisible(bool(neden))
+        # Renkler dönen bobin sekmesinin temasından; tema değişince pencere yeniden boyanır
+        self.bobin_etiketi.setStyleSheet(f"color: {self.renk('iyi' if hazir else 'kotu')};")
+        self.baslat_neden.setStyleSheet(f"color: {self.renk('soluk')};")
+        self.sinir_etiketi.setStyleSheet(f"color: {self.renk('soluk')};")
+        self.kalibrasyon_bilgi.setStyleSheet(f"color: {self.renk('soluk')};")
+        self.kip_etiketi.setStyleSheet(f"color: {self.renk('kotu')};" if self.canli else "")
+        self.donanim_sorunu_etiketi.setStyleSheet(f"color: {self.renk('kotu')};")
+        self.calisma_etiketi.setStyleSheet(f"color: {self.renk('soluk')};")
+        yazi = self.renk("yazi")
+        if yazi != self._son_yazi_rengi:
+            self._son_yazi_rengi = yazi
+            if self.pencere is not None:
+                self.pencere.renkleri_uygula()
         self.yeniden_dugmesi.setEnabled(self.yeniden_duzeltilebilir())
         if self.pencere is not None:
             a = self.pencere.akis
@@ -375,8 +426,8 @@ class MerkezlemeSekmesi(QWidget):
             if a.faz.value == "tamamlandi" and a.yakinsadi is False:
                 ek = " — TOLERANS DIŞINDA BİTTİ"
             self.calisma_etiketi.setText(
-                f"Nominal {a.kfg.miknatis.nominal_akim_A:g} A, tolerans {a.kfg.duzeltme.merkez_toleransi_um:g} µm"
-                f" — faz: {a.faz.value}{ek}"
+                f"Nominal {a.kfg.miknatis.nominal_akim_A:g} A   ·   tolerans {a.kfg.duzeltme.merkez_toleransi_um:g} µm"
+                f"   ·   faz: {a.faz.value}{ek}"
             )
 
     # ------------------------------------------------------------------
@@ -435,9 +486,10 @@ class MerkezlemeSekmesi(QWidget):
             akis.yon_dogrulama_gerekli = yon_dogrulama
         self.yigin.setCurrentWidget(self.calisma_sayfasi)
         # Pencere kurulurken akış başlar ve ilk ölçümü bekler (olay döngüsü işler)
-        self.pencere = MerkezlemePencere(kfg, akis, otomatik_kaynak_etiketi="OTOMATİK ÖLÇÜM (dönen bobin sekmesi)",
-                                         tema_yonet=False)
-        self.calisma_sayfasi.layout().addWidget(self.pencere)
+        self.pencere = MerkezlemePencere(kfg, akis, otomatik_kaynak_etiketi="dönen bobin sekmesi (otomatik)",
+                                         tema_yonet=False, renk_kaynagi=self.renk)
+        self.pencere_yuvasi.addWidget(self.pencere)
+        self.pencere.otomatik_onay_mi = self.otomatik_calisma.isChecked
         self.merkezleme_acilinca()
         self._durumu_yenile()
 
@@ -967,6 +1019,43 @@ class BirlesikPencere(QMainWindow):
                 lambda: self.geri_bildirim.gunluk_satiri(belge.document().lastBlock().text()))
         self.statusBar().showMessage("Basılan düğme yeşile döner; sonucu burada görünür.")
         self.onaysiz_kapat = False  # SIGTERM: soru sorulmadan kapanır
+        # Renkler dönen bobin sekmesinin temasından
+        if hasattr(self.bobin, "_renk"):
+            self.merkezleme.renk_kaynagi = self.bobin._renk
+        # Her sekmede görünen kalıcı durum: kip, dönen bobin, akımlar, çalıştırma
+        self.durum_etiketi = QLabel()
+        self.durum_etiketi.setTextFormat(Qt.RichText)
+        self.statusBar().addPermanentWidget(self.durum_etiketi)
+        self.durum_zamanlayici = QTimer(self)
+        self.durum_zamanlayici.timeout.connect(self.durumu_yenile)
+        self.durum_zamanlayici.start(500)
+        self.durumu_yenile()
+
+    def durumu_yenile(self) -> None:
+        """Alt çubuğun kalıcı durum satırı. Akımların AÇIK olması en önemli göstergedir."""
+        renk = self.merkezleme.renk
+        ayirac = f" <span style='color:{renk('soluk')}'>│</span> "
+        kip = (f"<b style='color:{renk('kotu')}'>CANLI</b>" if self.merkezleme.canli
+               else "<b>KURU</b>")
+        parcalar = [kip]
+        dongu = getattr(self.bobin, "dongu", None)
+        if dongu is not None:
+            hazir, aciklama = bobin_durumu(dongu)
+            parcalar.append(f"Dönen bobin: <span style='color:{renk('iyi' if hazir else 'uyari')}'>"
+                            f"{html.escape(aciklama)}</span>")
+        p = self.merkezleme.pencere
+        if p is None:
+            parcalar.append("Akımlar: kapalı")
+            parcalar.append("Çalıştırma: —")
+        else:
+            akimlar = np.asarray(p.akis.kaynaklar.ayar_akimlari_A, dtype=float)
+            if np.any(akimlar > 1e-6):
+                parcalar.append(f"Akımlar: <b style='color:{renk('kotu')}'>AÇIK</b> "
+                                + " / ".join(f"{a:.2f}" for a in akimlar) + " A")
+            else:
+                parcalar.append("Akımlar: sıfır")
+            parcalar.append(f"Çalıştırma: {p.akis.calistirma.etiket}")
+        self.durum_etiketi.setText(ayirac.join(parcalar))
 
     def _suren_isler(self) -> list[str]:
         isler = []

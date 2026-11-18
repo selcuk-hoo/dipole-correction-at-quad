@@ -25,7 +25,7 @@ from __future__ import annotations
 import math
 import time
 import traceback
-from typing import Any
+from typing import Any, Callable
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
@@ -40,7 +40,9 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPlainTextEdit,
+    QProgressBar,
     QPushButton,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -59,11 +61,49 @@ from .tema import TEMALAR, Tema, tema_al
 from .yapilandirma import BOBIN_SAYISI, Yapilandirma
 
 UYARI_RENGI = "#c0392b"  # iki temada da okunur kırmızı (birleşik pencerenin kip etiketiyle aynı)
+# Anlamsal renkler (iyi / uyarı / kötü / soluk / yazı / vurgu). Birleşik pencerede dönen bobin
+# sekmesinin renkleri `renk_kaynagi` ile gelir; tek başına çalışırken bunlar kullanılır.
+VARSAYILAN_RENKLER = {"iyi": "#188038", "uyari": "#b06000", "kotu": "#c5221f",
+                      "soluk": "#5f6368", "yazi": "#202124", "vurgu": "#1a73e8"}
 
 BICIM_ETIKETLERI = {
     "genlik_faz": "Genlik + faz",
     "normal_skew": "Normal + skew (B_n, A_n)",
 }
+
+
+class KatlanirBolum(QWidget):
+    """Başlığa tıklayınca açılıp kapanan bölüm. İçerik gizliyken de widget'lar canlıdır
+    (etkin/değer okuma çalışır); `QGroupBox.setCheckable` gibi içeriği devre dışı bırakmaz."""
+
+    def __init__(self, baslik: str, icerik: QWidget, acik: bool = False) -> None:
+        super().__init__()
+        self.icerik = icerik
+        self.dugme = QToolButton()
+        self.dugme.setCheckable(True)
+        self.dugme.setAutoRaise(True)
+        self.dugme.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.dugme.setText(baslik)
+        self.dugme.setStyleSheet("QToolButton { border: none; font-weight: bold; padding: 4px 2px; "
+                                 "text-align: left; }")
+        duzen = QVBoxLayout(self)
+        duzen.setContentsMargins(0, 0, 0, 0)
+        duzen.setSpacing(2)
+        duzen.addWidget(self.dugme, 0, Qt.AlignLeft)
+        duzen.addWidget(icerik)
+        self.dugme.toggled.connect(self._degisti)
+        self.dugme.setChecked(acik)
+        self._degisti(acik)
+
+    def _degisti(self, acik: bool) -> None:
+        self.icerik.setVisible(acik)
+        self.dugme.setArrowType(Qt.DownArrow if acik else Qt.RightArrow)
+
+    def ac(self, acik: bool = True) -> None:
+        self.dugme.setChecked(acik)
+
+    def acik_mi(self) -> bool:
+        return self.dugme.isChecked()
 
 
 def qt_bekle(saniye: float) -> None:
@@ -94,6 +134,7 @@ class MerkezlemePencere(QWidget):
         otomatik_kaynak_etiketi: str | None = None,
         devam: bool = False,
         tema_yonet: bool = True,
+        renk_kaynagi: Callable[[str], str] | None = None,
     ) -> None:
         """`devam=True` ise akış `basla()` yerine `devam_ettir()` ile kurulur
         (durum dosyasından geri yüklenmiş bir akış için).
@@ -106,7 +147,8 @@ class MerkezlemePencere(QWidget):
 
         `tema_yonet=False`: pencere uygulamanın stil sayfasına dokunmaz ve tema
         seçicisini göstermez (birleşik pencerede tema dönen bobin sekmesinden
-        gelir; iki tema sistemi birbirini eziyordu)."""
+        gelir; iki tema sistemi birbirini eziyordu). `renk_kaynagi(ad)`: anlamsal renk
+        adını ("iyi", "uyari", "kotu", "soluk", "yazi", "vurgu") renge çevirir."""
         super().__init__()
         self.kfg = yapilandirma
         self.akis = akis
@@ -116,6 +158,11 @@ class MerkezlemePencere(QWidget):
         self.bicim = yapilandirma.harmonikler.giris_bicimi
         self.tema: Tema = tema_al(yapilandirma.genel.tema)
         self.tema_yonet = tema_yonet
+        self.renk_kaynagi = renk_kaynagi
+        # Otomatik onay açıksa (birleşik pencerede sekme verir) onay metni kendiliğinden açılmaz
+        self.otomatik_onay_mi: Callable[[], bool] | None = None
+        self._ayrinti_otomatik_acildi = False
+        self._seviyeler: dict[str, str] = {}  # anahtar -> "iyi" | "uyari" | "kotu" | "soluk"
         self._mesgul = False
         self._merkez_gecmisi: list[tuple[str, float, float]] = []  # (etiket, x_um, y_um)
         self._son_y_kimligi: int | None = None
@@ -135,67 +182,117 @@ class MerkezlemePencere(QWidget):
     # ==================================================================
     def _arayuzu_kur(self) -> None:
         duzen = QVBoxLayout()
-        duzen.addWidget(self._ust_seridi_kur())
-        duzen.addWidget(self._adim_panelini_kur())
-        duzen.addWidget(self._akim_panelini_kur())
-        duzen.addWidget(self._giris_panelini_kur())
+        duzen.setSpacing(10)
+        duzen.addWidget(self._baslik_kartini_kur())
+        orta = QHBoxLayout()
+        orta.setSpacing(10)
+        orta.addWidget(self._sonuc_kartini_kur(), 5)
         gecmis = self._gecmis_grafigini_kur()
         if gecmis is not None:
-            duzen.addWidget(gecmis)
-        duzen.addWidget(self._sonuc_panelini_kur())
+            orta.addWidget(gecmis, 6)
+        duzen.addLayout(orta, 1)
+        duzen.addWidget(self._ayrintilari_kur())
+        duzen.addWidget(self._giris_panelini_kur())
         duzen.addWidget(self._dugmeleri_kur())
         duzen.addWidget(self._rutin_dugmelerini_kur())
         self.setLayout(duzen)
 
-    def _ust_seridi_kur(self) -> QWidget:
+    def _baslik_kartini_kur(self) -> QWidget:
+        """Adım başlığı, ilerleme çubuğu ve sonraki eylem: bir bakışta "neredeyim, ne bekleniyor"."""
         kutu = QFrame()
-        kutu.setObjectName("ustSerit")
+        kutu.setObjectName("baslikKarti")
         kutu.setFrameShape(QFrame.StyledPanel)
-        duzen = QHBoxLayout()
+        duzen = QVBoxLayout(kutu)
+        duzen.setSpacing(6)
+        ust = QHBoxLayout()
+        self.adim_etiketi = QLabel("-")
+        yazi = QFont()
+        yazi.setBold(True)
+        yazi.setPointSize(13)
+        self.adim_etiketi.setFont(yazi)
+        self.adim_etiketi.setWordWrap(True)
+        ust.addWidget(self.adim_etiketi, 1)
+        # Tek başına çalışırken kip/deneme/tema burada; birleşik pencerede kip alt çubukta,
+        # tema dönen bobin sekmesinde olduğu için bu üçü gizlenir.
         self.kip_etiketi = QLabel(f"Kip: {self.kfg.genel.kip.upper()}")
-        duzen.addWidget(self.kip_etiketi)
-        duzen.addWidget(
-            QLabel(f"Modülatör: {'AÇIK' if self.kfg.genel.modulator_acik else 'KAPALI'}")
-        )
-        duzen.addWidget(QLabel(f"Çalıştırma: {self.akis.calistirma.etiket}"))
+        self.kip_etiketi.setVisible(self.tema_yonet)
+        ust.addWidget(self.kip_etiketi)
         self.deneme_etiketi = QLabel(
             "DENEME KİPİ (simülatör)" if self.deneme_kipi else (self.otomatik_kaynak_etiketi or "")
         )
-        self.deneme_etiketi.setVisible(self._otomatik_doldur)
-        duzen.addWidget(self.deneme_etiketi)
-        duzen.addStretch(1)
+        self.deneme_etiketi.setVisible(self._otomatik_doldur and self.tema_yonet)
+        ust.addWidget(self.deneme_etiketi)
         tema_etiketi = QLabel("Tema:")
-        duzen.addWidget(tema_etiketi)
+        tema_etiketi.setVisible(self.tema_yonet)
+        ust.addWidget(tema_etiketi)
         self.tema_secici = QComboBox()
         for ad, tema in TEMALAR.items():
             self.tema_secici.addItem(tema.baslik, ad)
         self.tema_secici.setCurrentIndex(list(TEMALAR).index(self.tema.ad))
-        # İçeriğe göre boyutlan: tema adları kesilmesin
-        self.tema_secici.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        self.tema_secici.setSizeAdjustPolicy(QComboBox.AdjustToContents)  # tema adları kesilmesin
         self.tema_secici.currentIndexChanged.connect(self._tema_degisti)
-        duzen.addWidget(self.tema_secici)
-        tema_etiketi.setVisible(self.tema_yonet)
         self.tema_secici.setVisible(self.tema_yonet)
-        kutu.setLayout(duzen)
-        return kutu
-
-    def _adim_panelini_kur(self) -> QWidget:
-        kutu = QGroupBox("Adım")
-        duzen = QVBoxLayout()
-        self.adim_etiketi = QLabel("-")
-        kalin = QFont()
-        kalin.setBold(True)
-        self.adim_etiketi.setFont(kalin)
+        ust.addWidget(self.tema_secici)
+        duzen.addLayout(ust)
+        self.ilerleme = QProgressBar()
+        self.ilerleme.setTextVisible(False)
+        self.ilerleme.setFixedHeight(8)
+        self.ilerleme.setRange(0, 1)
+        duzen.addWidget(self.ilerleme)
         self.eylem_etiketi = QLabel("-")
         self.eylem_etiketi.setWordWrap(True)
-        duzen.addWidget(self.adim_etiketi)
         duzen.addWidget(self.eylem_etiketi)
-        kutu.setLayout(duzen)
+        self.kunye_etiketi = QLabel(
+            f"Çalıştırma {self.akis.calistirma.etiket}   ·   "
+            f"Modülatör {'açık' if self.kfg.genel.modulator_acik else 'kapalı'}"
+            + (f"   ·   Ölçüm kaynağı: {self.otomatik_kaynak_etiketi}" if self.otomatik_kaynak_etiketi else "")
+        )
+        duzen.addWidget(self.kunye_etiketi)
+        return kutu
+
+    def _sonuc_kartini_kur(self) -> QWidget:
+        """Sol sütun: büyük merkez göstergeleri, karar satırı, uyarılar, akımlar."""
+        kutu = QGroupBox("Merkez ve akımlar")
+        duzen = QVBoxLayout(kutu)
+        duzen.setSpacing(8)
+        metrik = QHBoxLayout()
+        self.metrik_degerleri: dict[str, QLabel] = {}
+        self.metrik_basliklari: list[QLabel] = []
+        for anahtar, baslik in (("x", "x_c"), ("y", "y_c"), ("g", "g  (gradyen sapması)")):
+            sutun = QVBoxLayout()
+            sutun.setSpacing(0)
+            b = QLabel(baslik)
+            d = QLabel("—")
+            sutun.addWidget(b)
+            sutun.addWidget(d)
+            metrik.addLayout(sutun, 1)
+            self.metrik_degerleri[anahtar] = d
+            self.metrik_basliklari.append(b)
+        duzen.addLayout(metrik)
+        self.sonuc_etiketi = QLabel("Henüz işlenmiş bir ölçüm yok.")
+        self.sonuc_etiketi.setWordWrap(True)
+        duzen.addWidget(self.sonuc_etiketi)
+        # Kalibrasyon şüpheliyse kalıcı uyarı (17 Kasım'da dört neden vardı ve yalnızca notlardaydı)
+        self.kalibrasyon_uyari_etiketi = QLabel("")
+        self.kalibrasyon_uyari_etiketi.setWordWrap(True)
+        self.kalibrasyon_uyari_etiketi.setVisible(False)
+        duzen.addWidget(self.kalibrasyon_uyari_etiketi)
+        duzen.addWidget(self._akim_panelini_kur())
+        self.izleme_etiketi = QLabel("-")
+        self.izleme_etiketi.setWordWrap(True)
+        duzen.addWidget(self.izleme_etiketi)
+        duzen.addStretch(1)
         return kutu
 
     def _akim_panelini_kur(self) -> QWidget:
-        kutu = QGroupBox("Akımlar")
+        kutu = QWidget()
+        dis = QVBoxLayout(kutu)
+        dis.setContentsMargins(0, 0, 0, 0)
+        dis.setSpacing(2)
+        self.akim_baslik = QLabel("Akımlar")
+        dis.addWidget(self.akim_baslik)
         izgara = QGridLayout()
+        izgara.setHorizontalSpacing(18)
         self.sutun_basliklari: list[QLabel] = []
         for sutun, baslik in enumerate(("Bobin", "ayar (A)", "ölçülen (A)", "nominale göre")):
             etiket = QLabel(baslik)
@@ -204,24 +301,40 @@ class MerkezlemePencere(QWidget):
             izgara.addWidget(etiket, 0, sutun)
             self.sutun_basliklari.append(etiket)
         self.akim_etiketleri: list[tuple[QLabel, QLabel, QLabel]] = []
+        sabit = QFont("monospace")
         for i in range(BOBIN_SAYISI):
             izgara.addWidget(QLabel(f"I{i + 1}"), i + 1, 0)
             ayar, olculen, asimetri = QLabel("-"), QLabel("-"), QLabel("-")
             for sutun, etiket in enumerate((ayar, olculen, asimetri), start=1):
+                etiket.setFont(sabit)
                 etiket.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 izgara.addWidget(etiket, i + 1, sutun)
             self.akim_etiketleri.append((ayar, olculen, asimetri))
-        kutu.setLayout(izgara)
+        dis.addLayout(izgara)
         return kutu
+
+    def _ayrintilari_kur(self) -> QWidget:
+        """Onay kararının dayandığı metin (önerilen akımlar, mod genlikleri, güvenlik satırı),
+        kalibrasyon özeti ve arka plan. Düzeltme onayı beklenirken kendiliğinden açılır."""
+        icerik = QWidget()
+        duzen = QVBoxLayout(icerik)
+        duzen.setContentsMargins(0, 0, 0, 0)
+        self.arka_plan_etiketi = QLabel("-")
+        duzen.addWidget(self.arka_plan_etiketi)
+        self.oneri_metni = QPlainTextEdit()
+        self.oneri_metni.setReadOnly(True)
+        self.oneri_metni.setMinimumHeight(220)  # 12 satırlık öneri kaydırmadan görünsün
+        self.oneri_metni.setFont(QFont("monospace"))
+        self.oneri_metni.setLineWrapMode(QPlainTextEdit.NoWrap)
+        self.oneri_metni.setVisible(False)
+        duzen.addWidget(self.oneri_metni)
+        self.ayrinti_bolumu = KatlanirBolum("Ayrıntılar: öneri, kalibrasyon özeti, arka plan", icerik)
+        return self.ayrinti_bolumu
 
     def _giris_panelini_kur(self) -> QWidget:
         harm = self.kfg.harmonikler
         otomatik = self.otomatik_kaynak_etiketi is not None and not self.deneme_kipi
-        kutu = QGroupBox(
-            f"Harmonik girişi   (r_ref = {harm.r_ref_mm:g} mm, birim: {harm.birim})"
-            + ("  —  dönen bobinden kendiliğinden dolar; görmek ya da elle düzeltmek için işaretleyin"
-               if otomatik else "")
-        )
+        kutu = QGroupBox(f"Harmonik girişi   (r_ref = {harm.r_ref_mm:g} mm, birim: {harm.birim})")
         dis = QVBoxLayout(kutu)
         dis.setContentsMargins(4, 4, 4, 4)
         self.giris_icerigi = QWidget()
@@ -293,15 +406,17 @@ class MerkezlemePencere(QWidget):
         duzen.addWidget(self.yorum_etiketi)
 
         self.giris_icerigi.setLayout(duzen)
-        if otomatik:
-            # Otomatik kaynakta alanlar kendiliğinden dolar; ekranın yarısını
-            # kaplamasın (alanlar gizliyken de dolu ve işlevseldir)
-            kutu.setCheckable(True)
-            kutu.setChecked(False)
-            self.giris_icerigi.setVisible(False)
-            kutu.toggled.connect(self.giris_icerigi.setVisible)
-        self.giris_kutusu = kutu
         self._alan_basliklarini_yenile()
+        if otomatik:
+            # Otomatik kaynakta alanlar kendiliğinden dolar; ekranın yarısını kaplamasın
+            # (kapalıyken de dolu ve işlevseldir)
+            kutu.setTitle("")
+            kutu.setFlat(True)
+            self.giris_kutusu = KatlanirBolum(
+                f"Harmonik girişi (elle)   r_ref = {harm.r_ref_mm:g} mm, birim: {harm.birim}"
+                "   —   dönen bobinden kendiliğinden dolar", kutu)
+            return self.giris_kutusu
+        self.giris_kutusu = kutu
         return kutu
 
     def _gecmis_grafigini_kur(self) -> QWidget | None:
@@ -315,12 +430,14 @@ class MerkezlemePencere(QWidget):
         kutu = QGroupBox("Merkezin seyri (her ölçüm; log eksen)")
         duzen = QVBoxLayout(kutu)
         grafik = pg.PlotWidget()
-        grafik.setMinimumHeight(170)
-        grafik.setMaximumHeight(220)
-        grafik.setLogMode(y=True)
+        grafik.setMinimumHeight(200)
         grafik.showGrid(x=False, y=True, alpha=0.25)
-        grafik.setLabel("left", "µm")
+        grafik.setLabel("left", "µm (log)")
         grafik.setLabel("bottom", "ölçüm (kalibrasyon sonrası)")
+        # Log eksen elle: pyqtgraph'ın log modu küçük alanda üst üste binen "10^1" etiketleri çiziyordu
+        grafik.getAxis("left").setTicks(
+            [[(math.log10(v), f"{v:g}") for v in (0.1, 1, 10, 100, 1000, 10000)]])
+        grafik.getAxis("left").setWidth(48)
         grafik.addLegend(offset=(-10, 5))
         self.gecmis_x = grafik.plot(pen=pg.mkPen("#2a78d6", width=2), symbol="o", symbolSize=8,
                                     symbolBrush="#2a78d6", symbolPen=None, name="|x_c|")
@@ -330,7 +447,7 @@ class MerkezlemePencere(QWidget):
         self.gecmis_tolerans = pg.InfiniteLine(pos=math.log10(tol), angle=0,
                                                pen=pg.mkPen("#888888", width=1, style=Qt.DashLine),
                                                label=f"tolerans {tol:g} µm",
-                                               labelOpts={"position": 0.04, "color": "#888888"})
+                                               labelOpts={"position": 0.14, "color": "#888888"})
         grafik.addItem(self.gecmis_tolerans)
         grafik.getAxis("bottom").setTickSpacing(5, 1)  # ölçüm numaraları tam sayı
         grafik.setBackground(None)
@@ -349,8 +466,8 @@ class MerkezlemePencere(QWidget):
             return
         n = list(range(1, len(self._merkez_gecmisi) + 1))
         taban = 0.01  # log eksende sıfır gösterilemez
-        self.gecmis_x.setData(n, [max(abs(x), taban) for _, x, _ in self._merkez_gecmisi])
-        self.gecmis_y.setData(n, [max(abs(v), taban) for _, _, v in self._merkez_gecmisi])
+        self.gecmis_x.setData(n, [math.log10(max(abs(x), taban)) for _, x, _ in self._merkez_gecmisi])
+        self.gecmis_y.setData(n, [math.log10(max(abs(v), taban)) for _, _, v in self._merkez_gecmisi])
         self.gecmis_grafigi.setToolTip("\n".join(
             f"{i}. ({faz}) x_c = {x:+.1f} µm, y_c = {v:+.1f} µm"
             for i, (faz, x, v) in enumerate(self._merkez_gecmisi, 1)))
@@ -366,66 +483,41 @@ class MerkezlemePencere(QWidget):
         self._temayi_uygula()
 
     def _temayi_uygula(self) -> None:
-        """Tema stil sayfasını ve rol bazlı stilleri uygular.
+        """Tema stil sayfasını ve rol bazlı stilleri uygular (yalnız `tema_yonet` iken).
 
         Stil sayfası UYGULAMA genelinde verilir; böylece QMessageBox gibi ayrı
-        üst seviye pencereler de temalı görünür.
+        üst seviye pencereler de temalı görünür. Birleşik pencerede tema dönen
+        bobin sekmesinden gelir; renkler `renkleri_uygula` ile boyanır.
         """
-        uygulama = QApplication.instance()
-        if uygulama is not None and self.tema_yonet:
-            uygulama.setStyleSheet(self.tema.stil_sayfasi())
-
         self.kip_etiketi.setStyleSheet(self.tema.kip_stili(self.kfg.genel.kip == "canli"))
-        self.deneme_etiketi.setStyleSheet(self.tema.deneme_stili())
-        self.eylem_etiketi.setStyleSheet(self.tema.eylem_stili())
-        self.yorum_etiketi.setStyleSheet(self.tema.yorum_stili())
-        self.sonuc_etiketi.setStyleSheet(self.tema.sonuc_stili())
-        self.izleme_etiketi.setStyleSheet(self.tema.sonuk_stili())
-        self.durdur_dugmesi.setStyleSheet(self.tema.durdur_stili())
-        for etiket in self.sutun_basliklari:
-            etiket.setStyleSheet(self.tema.sonuk_stili())
-        for baslik, zorunlu in self.satir_basliklari.values():
-            baslik.setStyleSheet(
-                self.tema.zorunlu_stili() if zorunlu else self.tema.sonuk_stili()
-            )
-        for etiket in self.turetilen_etiketleri.values():
-            etiket.setStyleSheet(self.tema.sonuk_stili())
-
-    def _sonuc_panelini_kur(self) -> QWidget:
-        kutu = QGroupBox("Son sonuç")
-        duzen = QVBoxLayout()
-        self.sonuc_etiketi = QLabel("-")
-        self.arka_plan_etiketi = QLabel("-")
-        self.izleme_etiketi = QLabel("-")
-        # Onay kararının dayandığı metin buraya yazılır (önerilen akımlar, mod
-        # genlikleri, beklenen değişim ve güvenlik satırı). Kullanıcının
-        # onaylayacağı şeyi görmek için KAYDIRMAK ZORUNDA KALMAMASI gerekir,
-        # bu yüzden 12 satırlık öneri metnini sığdıracak yükseklik verilir.
-        self.oneri_metni = QPlainTextEdit()
-        self.oneri_metni.setReadOnly(True)
-        self.oneri_metni.setMinimumHeight(260)
-        self.oneri_metni.setFont(QFont("monospace"))
-        self.oneri_metni.setLineWrapMode(QPlainTextEdit.NoWrap)
-        self.oneri_metni.setVisible(False)
-        # Kalibrasyon şüpheliyse kalıcı uyarı: nedenler önceden yalnızca notlarda
-        # ve öneri metninin altında kalıyordu (17 Kasım'da dört neden vardı).
-        self.kalibrasyon_uyari_etiketi = QLabel("")
-        self.kalibrasyon_uyari_etiketi.setWordWrap(True)
-        self.kalibrasyon_uyari_etiketi.setStyleSheet(f"color: {UYARI_RENGI};")
-        self.kalibrasyon_uyari_etiketi.setVisible(False)
-        duzen.addWidget(self.kalibrasyon_uyari_etiketi)
-        duzen.addWidget(self.sonuc_etiketi)
-        duzen.addWidget(self.arka_plan_etiketi)
-        duzen.addWidget(self.izleme_etiketi)
-        duzen.addWidget(self.oneri_metni)
-        kutu.setLayout(duzen)
-        return kutu
+        if self.tema_yonet:
+            uygulama = QApplication.instance()
+            if uygulama is not None:
+                uygulama.setStyleSheet(self.tema.stil_sayfasi())
+            self.deneme_etiketi.setStyleSheet(self.tema.deneme_stili())
+            self.eylem_etiketi.setStyleSheet(self.tema.eylem_stili())
+            self.yorum_etiketi.setStyleSheet(self.tema.yorum_stili())
+            self.izleme_etiketi.setStyleSheet(self.tema.sonuk_stili())
+            self.durdur_dugmesi.setStyleSheet(self.tema.durdur_stili())
+            for etiket in (*self.sutun_basliklari, *self.metrik_basliklari):
+                etiket.setStyleSheet(self.tema.sonuk_stili())
+            for baslik, zorunlu in self.satir_basliklari.values():
+                baslik.setStyleSheet(
+                    self.tema.zorunlu_stili() if zorunlu else self.tema.sonuk_stili()
+                )
+            for etiket in self.turetilen_etiketleri.values():
+                etiket.setStyleSheet(self.tema.sonuk_stili())
+        self.renkleri_uygula()
 
     def _dugmeleri_kur(self) -> QWidget:
+        """Çalışma düğmeleri: sol tarafta iş akışı, en sağda (ayrık) DURDUR."""
         kutu = QWidget()
-        duzen = QHBoxLayout()
+        duzen = QHBoxLayout(kutu)
+        duzen.setContentsMargins(0, 0, 0, 0)
         self.onayla_dugmesi = QPushButton("Onayla")
-        self.onayla_dugmesi.setMinimumHeight(44)
+        self.onayla_dugmesi.setObjectName("birincil")
+        self.onayla_dugmesi.setMinimumHeight(40)
+        self.onayla_dugmesi.setMinimumWidth(180)
         self.onayla_dugmesi.clicked.connect(self._onayla)
         self.tekrarla_dugmesi = QPushButton("Bu noktayı tekrarla")
         self.tekrarla_dugmesi.clicked.connect(self._noktayi_tekrarla)
@@ -434,22 +526,21 @@ class MerkezlemePencere(QWidget):
         self.duraklat_dugmesi = QPushButton("Duraklat")
         self.duraklat_dugmesi.clicked.connect(self._duraklat_devam)
         self.durdur_dugmesi = QPushButton("DURDUR ve akımları sıfırla")
-        self.durdur_dugmesi.setMinimumHeight(44)
+        self.durdur_dugmesi.setObjectName("tehlike")
+        self.durdur_dugmesi.setMinimumHeight(40)
         self.durdur_dugmesi.clicked.connect(self._durdur)
-        for dugme in (
-            self.onayla_dugmesi,
-            self.tekrarla_dugmesi,
-            self.arka_plan_atla_dugmesi,
-            self.duraklat_dugmesi,
-            self.durdur_dugmesi,
-        ):
+        for dugme in (self.onayla_dugmesi, self.tekrarla_dugmesi, self.arka_plan_atla_dugmesi,
+                      self.duraklat_dugmesi):
             duzen.addWidget(dugme)
-        kutu.setLayout(duzen)
+        duzen.addStretch(1)
+        duzen.addWidget(self.durdur_dugmesi)
         return kutu
 
     def _rutin_dugmelerini_kur(self) -> QWidget:
-        kutu = QGroupBox("Rutinler")
-        duzen = QHBoxLayout()
+        """Kalite kontrol rutinleri: ender kullanıldığı için katlanır bölümde."""
+        icerik = QWidget()
+        duzen = QHBoxLayout(icerik)
+        duzen.setContentsMargins(0, 0, 0, 0)
         self.tekrarlanabilirlik_dugmesi = QPushButton("Tekrarlanabilirlik")
         self.tekrarlanabilirlik_dugmesi.clicked.connect(
             lambda: self._rutin_calistir(self.akis.tekrarlanabilirlik_rutinini_kuyrukla)
@@ -464,15 +555,47 @@ class MerkezlemePencere(QWidget):
         )
         self.ozet_dugmesi = QPushButton("Özeti yaz")
         self.ozet_dugmesi.clicked.connect(self._ozeti_yaz)
-        for dugme in (
-            self.tekrarlanabilirlik_dugmesi,
-            self.polarite_dugmesi,
-            self.modulator_dugmesi,
-            self.ozet_dugmesi,
-        ):
+        for dugme in (self.tekrarlanabilirlik_dugmesi, self.polarite_dugmesi,
+                      self.modulator_dugmesi, self.ozet_dugmesi):
             duzen.addWidget(dugme)
-        kutu.setLayout(duzen)
-        return kutu
+        self.rutin_bolumu = KatlanirBolum("Rutinler (kalite kontrol) ve özet", icerik)
+        return self.rutin_bolumu
+
+    # ------------------------------------------------------------------
+    # Renkler
+    # ------------------------------------------------------------------
+    def _renk(self, ad: str) -> str:
+        if self.tema_yonet and self.tema.monokrom:
+            return self.tema.parlak  # monokrom temada renk yok; parlaklık kademesi
+        if self.renk_kaynagi is not None:
+            try:
+                return self.renk_kaynagi(ad)
+            except Exception:  # noqa: BLE001 - renk alınamazsa varsayılan
+                pass
+        return VARSAYILAN_RENKLER.get(ad, VARSAYILAN_RENKLER["yazi"])
+
+    def renkleri_uygula(self) -> None:
+        """Duruma bağlı renkleri (iyi/uyarı/kötü) güncel temaya göre boyar. Dönen bobin
+        sekmesinde tema değişince birleşik pencere bunu çağırır."""
+        for anahtar, etiket in self.metrik_degerleri.items():
+            renk = self._renk(self._seviyeler.get(anahtar, "yazi"))
+            etiket.setStyleSheet(f"font-size: 22pt; font-weight: bold; font-family: monospace; color: {renk};")
+        genel = self._seviyeler.get("genel", "yazi")
+        self.sonuc_etiketi.setStyleSheet(f"color: {self._renk(genel)}; font-weight: bold;")
+        self.adim_etiketi.setStyleSheet(
+            f"color: {self._renk('kotu')};" if self._seviyeler.get("baslik") == "kotu" else "")
+        self.kalibrasyon_uyari_etiketi.setStyleSheet(f"color: {self._renk('uyari')};")
+        if not self.tema_yonet:
+            soluk = f"color: {self._renk('soluk')};"
+            for etiket in (*self.sutun_basliklari, *self.metrik_basliklari, self.akim_baslik,
+                           self.kunye_etiketi, self.izleme_etiketi, self.arka_plan_etiketi):
+                etiket.setStyleSheet(soluk)
+            for etiket in self.turetilen_etiketleri.values():
+                etiket.setStyleSheet(soluk)
+            for baslik, _ in self.satir_basliklari.values():
+                baslik.setStyleSheet(soluk)
+            self.yorum_etiketi.setStyleSheet(f"color: {self._renk('uyari')};")
+            self.eylem_etiketi.setStyleSheet(f"color: {self._renk('vurgu')}; font-size: 11pt;")
 
     # ==================================================================
     # Alanlar
@@ -626,12 +749,18 @@ class MerkezlemePencere(QWidget):
     # ==================================================================
     # Panel yenileme
     # ==================================================================
+    @staticmethod
+    def _um_metni(deger_um: float) -> str:
+        """Mikrometre; 1 mm'yi aşan (kalibrasyon noktaları) değerler mm olarak."""
+        return f"{deger_um / 1000:+.2f} mm" if abs(deger_um) >= 1000 else f"{deger_um:+.1f} µm"
+
     def _paneli_yenile(self) -> None:
         panel = self.akis.durum_paneli()
         # "Adım n / toplam" yalnızca kalibrasyonda doğru: toplam kalibrasyon
         # noktalarının tahminidir, düzeltme iterasyonları onu aşar (12/14 gibi
         # görünüp bitmemiş sanılırdı). Düzeltmede iterasyon sayısı, bitince açık bir sonuç gösterilir.
         max_it = self.kfg.duzeltme.max_iterasyon
+        baslik_kotu = False
         if self.akis.bitti_mi():
             if self.akis.faz is not Faz.TAMAMLANDI:
                 durum = "DURDURULDU"
@@ -639,29 +768,45 @@ class MerkezlemePencere(QWidget):
                 durum = "TOLERANS DIŞINDA BİTTİ"
             else:
                 durum = "TAMAMLANDI (tolerans içinde)"
+            baslik_kotu = self.akis.faz is not Faz.TAMAMLANDI or self.akis.yakinsadi is False
             self.adim_etiketi.setText(
                 f"{durum} — {panel['iterasyon']} düzeltme iterasyonu, toplam {panel['adim_no']} ölçüm noktası"
             )
+            self.ilerleme.setRange(0, 1)
+            self.ilerleme.setValue(1)
         elif self.akis.faz is Faz.KALIBRASYON:
             self.adim_etiketi.setText(
                 f"Kalibrasyon: nokta {panel['adim_no']} / {panel['toplam_adim']}"
                 + (f"  -  {panel['etiket']}" if panel["etiket"] else "")
             )
+            self.ilerleme.setRange(0, max(panel["toplam_adim"], 1))
+            self.ilerleme.setValue(min(panel["adim_no"], max(panel["toplam_adim"], 1)))
         elif self.akis.faz is Faz.YON_DOGRULAMA:
             self.adim_etiketi.setText(
                 "Yön doğrulama (kayıtlı kalibrasyon bu oturuma uyarlanıyor)"
                 + (f"  -  {panel['etiket']}" if panel["etiket"] else "")
             )
+            self.ilerleme.setRange(0, 2 + max_it)
+            self.ilerleme.setValue(min(panel["adim_no"], 2 + max_it))
         else:
             self.adim_etiketi.setText(
                 f"Düzeltme: iterasyon {panel['iterasyon']} / en fazla {max_it}"
                 + (f"  -  {panel['etiket']}" if panel["etiket"] else "")
                 + f"   (faz: {panel['faz']})"
             )
-        self.eylem_etiketi.setText("Sonraki eylem: " + panel["sonraki_eylem"])
+            self.ilerleme.setRange(0, max(max_it, 1))
+            self.ilerleme.setValue(min(panel["iterasyon"], max(max_it, 1)))
+        self._seviyeler["baslik"] = "kotu" if baslik_kotu else "yazi"
+
+        # Ölçüm dönen bobinden kendiliğinden geliyorsa "ölçümü alın ve girin" yanıltıcı
+        otomatik_olcum = self.otomatik_kaynak_etiketi is not None and not self.deneme_kipi
+        if otomatik_olcum and self.akis.bekleme is Bekleme.ARKA_PLAN_GIRISI:
+            self.eylem_etiketi.setText("Arka plan ölçülüyor (akımlar sıfırda)…")
+        elif otomatik_olcum and self.akis.bekleme is Bekleme.OLCUM_GIRISI:
+            self.eylem_etiketi.setText("Ölçülüyor…")
+        else:
+            self.eylem_etiketi.setText("Sonraki eylem: " + panel["sonraki_eylem"])
         self._gecmisi_guncelle()
-        uyari = self.akis.bitti_mi() and (self.akis.faz is not Faz.TAMAMLANDI or self.akis.yakinsadi is False)
-        self.adim_etiketi.setStyleSheet(f"color: {UYARI_RENGI};" if uyari else "")
 
         nominal = self.kfg.miknatis.nominal_akim_A
         for i, (ayar_e, olculen_e, asimetri_e) in enumerate(self.akim_etiketleri):
@@ -674,10 +819,27 @@ class MerkezlemePencere(QWidget):
             else:
                 asimetri_e.setText(f"{(ayar - nominal) / nominal * 100:+.3f} %")
 
-        if self.akis.son_y is not None:
-            self.sonuc_etiketi.setText(str(self.akis.son_y))
-        else:
+        y = self.akis.son_y
+        tol = self.kfg.duzeltme.merkez_toleransi_um
+        g_tol = self.kfg.duzeltme.g_toleransi
+        if y is None:
+            for etiket in self.metrik_degerleri.values():
+                etiket.setText("—")
             self.sonuc_etiketi.setText("Henüz işlenmiş bir ölçüm yok.")
+            self._seviyeler.update(x="soluk", y="soluk", g="soluk", genel="soluk")
+        else:
+            x_um, y_um = y.x_c * 1e6, y.y_c * 1e6
+            x_ok, y_ok, g_ok = abs(x_um) <= tol, abs(y_um) <= tol, abs(y.g) <= g_tol
+            self.metrik_degerleri["x"].setText(self._um_metni(x_um))
+            self.metrik_degerleri["y"].setText(self._um_metni(y_um))
+            self.metrik_degerleri["g"].setText(f"{y.g:+.5f}")
+            self._seviyeler.update(x="iyi" if x_ok else "uyari", y="iyi" if y_ok else "uyari",
+                                   g="iyi" if g_ok else "uyari")
+            self._seviyeler["genel"] = "iyi" if (x_ok and y_ok and g_ok) else "uyari"
+            isaret = lambda ok: "✓" if ok else "✗"  # noqa: E731
+            self.sonuc_etiketi.setText(
+                f"x_c {isaret(x_ok)}   y_c {isaret(y_ok)}   g {isaret(g_ok)}"
+                f"     tolerans: merkez {tol:g} µm, g {g_tol:g}")
         if self.akis.son_arka_plan is not None:
             c1 = self.akis.son_arka_plan.bilesenler.get(1, 0j)
             tazelik = "bu adımda taze" if panel["arka_plan_taze"] else "önceki adımdan"
@@ -709,21 +871,33 @@ class MerkezlemePencere(QWidget):
         kal = self.akis.kalibrasyon
         if kal is not None and kal.supheli:
             self.kalibrasyon_uyari_etiketi.setText(
-                "KALİBRASYON ŞÜPHELİ — düzeltme adımları hedefi aşabilir:\n"
-                + "\n".join(f"  • {n}" for n in kal.supheli_nedenleri))
+                "⚠ Kalibrasyon şüpheli: düzeltme adımları hedefi aşabilir"
+                f" ({len(kal.supheli_nedenleri)} neden; ayrıntı için üzerine gelin)")
+            self.kalibrasyon_uyari_etiketi.setToolTip("\n".join("• " + n for n in kal.supheli_nedenleri))
             self.kalibrasyon_uyari_etiketi.setVisible(True)
         else:
             self.kalibrasyon_uyari_etiketi.setVisible(False)
 
         if self.akis.bekleyen_oneri is not None:
             self.oneri_metni.setPlainText(self.akis.bekleyen_oneri.ozet_metni(nominal))
+            # Onay beklenirken karar metni görünür olmalı (otomatik onayda gerek yok)
+            otomatik = self.otomatik_onay_mi is not None and self.otomatik_onay_mi()
+            if self.akis.bekleme is Bekleme.DUZELTME_ONAYI and not otomatik \
+                    and not self.ayrinti_bolumu.acik_mi():
+                self.ayrinti_bolumu.ac(True)
+                self._ayrinti_otomatik_acildi = True
         elif self.akis.rutin_sonuclari:
             son = self.akis.rutin_sonuclari[-1]
             self.oneri_metni.setPlainText(f"[{son.ad}]\n{son.metin}")
         elif self.akis.kalibrasyon is not None and self.akis.faz is not Faz.KALIBRASYON:
             self.oneri_metni.setPlainText(self.akis.kalibrasyon.ozet_metni())
         self.oneri_metni.setVisible(bool(self.oneri_metni.toPlainText().strip()))
+        # Onay verildi: kendiliğinden açılan bölüm yeniden kapanır (kullanıcının açtığına dokunulmaz)
+        if self._ayrinti_otomatik_acildi and self.akis.bekleme is not Bekleme.DUZELTME_ONAYI:
+            self.ayrinti_bolumu.ac(False)
+            self._ayrinti_otomatik_acildi = False
 
+        self.renkleri_uygula()
         self._dugmeleri_guncelle()
         if self._otomatik_doldur and self.akis.bekleme in (
             Bekleme.ARKA_PLAN_GIRISI,

@@ -50,9 +50,10 @@ onay bekle. Donanıma dokunma.
 
 ## Testler (önerilen sıra; her blok ayrı onay)
 
-**0. Başlangıç ve ısınma (~60–75 dk, diğer testlerle iç içe).** Motor 8 Hz; 5 dk akımsız ortam; kayıtlı kalibrasyonla
+**0. Başlangıç ve ısınma (1–2 saat, diğer testlerle iç içe).** Motor 8 Hz; 5 dk akımsız ortam; kayıtlı kalibrasyonla
 merkezleme (`--kalibrasyon son --akimlardan`, 10 s ölçüm). Merkezlenmiş akımları (I0) sakla. 17 Kasım'da soğuk
-başlangıçta merkez τ ≈ 55 dk ile 22 µm kaydı: I0'da en az 60 dk ısınma bekle; bu sürede T3 ve T6'yı yap. Mümkünse
+başlangıçta merkez τ ≈ 55 dk ile 22 µm kaydı; 17 Kasım raporu merkezlemeden önce ~2 saat (≈2τ) ısıtmayı öneriyor.
+I0'da en az 60 dk, tercihen 2 saat ısınma bekle ve ısınmadan sonra merkezlemeyi tekrarla; bu sürede T3 ve T6'yı yap. Mümkünse
 mıknatısa bir termometre koy ve sıcaklığı yaz.
 
 **T3. Gecikme ve dönüş yönü (~10 dk).** "Gecikme ölç" (iki yönlü) üç kez; değerler birkaç µs içinde tutarlı mı? Ortalamayı

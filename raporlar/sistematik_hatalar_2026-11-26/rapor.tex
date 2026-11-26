@@ -26,14 +26,14 @@
 \title{Dönen bobinle elektriksel merkezleme:\\ sistemdeki sorunlar, literatürdeki sistematik hatalar ve öneriler\\[0.4em]
 \large Kayıtların ve raporların gözden geçirilmesi, literatür taraması (26 Kasım 2026)}
 \author{Hazırlayan: Claude (Anthropic)}
-\date{26 Kasım 2026}
+\date{26 Kasım 2026 \\ \small [v2] aynı gün: \kod{DONEN\_BOBIN\_REHBERI.md}'ye atıflar eklendi}
 
 \begin{document}
 \maketitle
 
 \section*{Bu belge nasıl okunur}
 
-Belge üç kısımdan oluşuyor. \textbf{Kısım I}, bu depodaki raporları (4, 6, 12, 17 ve 18 Kasım), planları ve
+Belge üç kısımdan oluşuyor. \textbf{Kısım I}, bu depodaki raporları (Ekim'deki sistematik hata raporu ve rehber [v2], 4, 6, 12, 17 ve 18 Kasım), planları ve
 ham ölçüm kayıtlarını okuyarak bulduğum sorunları ve olası sorunları anlatıyor; bunlardan bazılarını kayıtlı ham
 veriyle bu çalışmada yeniden hesapladım. \textbf{Kısım II}, dönen bobin (rotating coil) ölçüm sistemleri geliştirilirken
 sık karşılaşılan sistematik hataları ve literatürde bunların nasıl giderildiğini bir makale düzeninde topluyor.
@@ -176,8 +176,11 @@ E2 & Donanımda denenmemiş iki değişiklik; üç ayrı çalıştırma yolu; ha
 
 \textbf{Ne biliniyor.} Ekim'deki sistematik hata raporu bu hatayı ``en önemli açık konu'' olarak işaretlemiş ve bir
 lab testi önermişti: aynı mıknatısta iki ölçüm bobinini (``Düz bobin A'' ve ``Düz bobin B'', birbirine dik) her biri
-kendi referansıyla ölçmek \bel{} (\kod{donen\_bobin/SISTEMATIK\_HATALAR\_RAPORU.md}, §6.1 ve §7 madde 5). Bu test
-raporlarda yapılmış görünmüyor. 6 Kasım kanal testi iki bobini yalnızca gradyen için karşılaştırdı (0.0961 ve
+kendi referansıyla ölçmek \bel{} (\kod{donen\_bobin/SISTEMATIK\_HATALAR\_RAPORU.md}, §6.1 ve §7 madde 5). [v2] Aynı
+öneri, Ekim'de yazılan ve sistemi baştan anlatan rehberde de var: rehber bu hatayı ``en önemli açık konu'' sayıyor ve
+``lab'da ilk iş'' olarak gecikmeyi ölçmeyi, iki bobinin merkezini karşılaştırmayı ve aynı alanı farklı hızlarda ölçmeyi
+öneriyor \bel{} (\kod{DONEN\_BOBIN\_REHBERI.md}, §0, §6.1, §7). Yani bu belgenin T1--T3 önerileri yeni değil; Ekim'den beri bekliyor.
+Bu test raporlarda yapılmış görünmüyor; günlüklerde de B bobini yalnızca 6 Kasım kanal testinde geçiyor \olc. 6 Kasım kanal testi iki bobini yalnızca gradyen için karşılaştırdı (0.0961 ve
 0.0910~T/m) \bel.
 
 \textbf{Bu çalışmada ölçtüğüm.} Ham kayıtlarda enkoder açısını zamana karşı uydurup, düzgün dönmeden sapmayı tur
@@ -262,7 +265,8 @@ yükseltmek ise gerçek kayıpları kaçırma riskini artırıyor. Doğru çöz�
 
 \subsection{A3. Enkoder okuma zamanındaki saçılım merkez gürültüsünün önemli bir kısmı olabilir}
 
-\textbf{Ne biliniyor} \bel. Sistematik hata raporu (§6.2) stator kartının enkoderi ana döngüsünde okuduğunu,
+\textbf{Ne biliniyor} \bel. Sistematik hata raporu (§6.2) ve rehber (§6.5) [v2]
+stator kartının enkoderi ana döngüsünde okuduğunu,
 bu döngünün Ethernet gibi işlerle gecikebildiğini ve yazılımın okumaların düzenli geldiğini varsaydığını yazıyor.
 Oradaki benzetimde 23~Hz'de 20~µs titreşim, 2~s'lik pencerede 4.7~µm, 8~s'likte 1.0~µm merkez gürültüsü
 veriyordu.
@@ -298,7 +302,8 @@ veriyor; o iş başlamadan bir kez ölçülmeli.
 
 \subsection{A6. Mekanik: tek bobin, kompanzasyon yok, titreşim ve düşük frekans gürültü}
 
-\bel{} Bobin tek bir teğet bobin; ana sinyali iptal eden ikinci bir bobin (kompanzasyon, bucking) yok. Milde
+\bel{} Bobin tek bir teğet bobin; ana sinyali iptal eden ikinci bir bobin (kompanzasyon, bucking) yok; rehber [v2]
+bunu büyük laboratuvarlardaki uygulamayla karşılaştırarak not ediyor (\kod{DONEN\_BOBIN\_REHBERI.md}, §6.2--6.3). Milde
 19.7~Hz'de bir titreşim ölçülmüş (12 Kasım raporu). Mıknatıssız ölçümde gerilimdeki 0.5--5~Hz gürültü, motor
 dönerken 6 kat artıyor ve akı artığının \%78'i 0--6~Hz bandında (4 Kasım raporu). 6 Kasım'da şaft sabitlenmeden
 önce 6 ve 10~Hz'de merkez 2 dakikada 1.2~mm sürüklenmiş; sabitlendikten sonra 4 ile 8~Hz arasında y'de
@@ -714,7 +719,9 @@ aşağıdaki testlerin hepsinin aynı kod yolundan geçmesini de sağlar.
 \section{Kısa donanım testleri (her biri ayrı onayla)}
 
 Aşağıdaki testlerin sırası, ucuzdan pahalıya ve en büyük belirsizlikten küçüğe göre. Hepsi mevcut düzenekle
-yapılabilir.
+yapılabilir. [v2] T1, T2 ve T3, rehberin ``Lab'da neleri deneyeceksiniz'' bölümündeki testlerle aynıdır
+(\kod{DONEN\_BOBIN\_REHBERI.md}, §7, madde 2--5); T5 oradaki madde 6'ya, T6 madde 1'e karşılık gelir. Burada güncel düzene (8~Hz, kuadrupol çerçevesinde karşılaştırma, kayıtlı veriden
+beklentiler) uyarlandılar.
 
 \textbf{T1. İki bobin karşılaştırması: enkoder hatası testi} (A1; sistematik hata raporu §7 madde 5). Merkezlenmiş
 akımlarda ``Düz bobin A'' ve ``Düz bobin B'' ile, her biri kendi açı referansıyla, art arda 10'ar ölçüm (10~s).
@@ -783,7 +790,7 @@ tel ile çapraz kontrol [Walckiers 2011, §5]. pEDM'in 1--10~µm'lik hizalama he
 \item Ö1, Ö2, Ö5 (bir oturumda, donanımsız). Ö1 ve Ö2, bir sonraki lab gününde ölçümlerin yarısının reddedilmesini
 önler.
 \item İlk lab gününde: T1 (iki bobin), T2 (hız taraması), T3 (gecikme). Üçü birlikte bir saatten kısa sürer ve A1'deki
-en büyük belirsizliği cevaplar.
+en büyük belirsizliği cevaplar. Rehber bunları Ekim'de ``lab'da ilk iş'' olarak önermişti [v2].
 \item Ö3 ve T6 (yakınsama ölçütü ve tekrarlanabilirlik).
 \item T4 (polarite), T7 (çelik), T5 (mekanik kaydırma).
 \item H1 ve H2 (firmware ve enkoder); ardından T1--T2 tekrarlanır.
@@ -819,7 +826,8 @@ $14.14~\text{mm} \times 0.291\times10^{-3} = 4.11$~µm. \kod{analiz.py}, projeni
 işlevine bu hatayı taşıyan sentetik bir 8~Hz, 10~s'lik sinyal verip aynı sonucu buluyor: 1 yay dakikasında 4.11~µm,
 5 yay dakikasında 20.57~µm; faz 0$^\circ$ ve 90$^\circ$ için aynı \olc. Ekim'deki sistematik hata raporunun
 ``1 yay dakikası $\to$ 5.8~µm'' sayısı, o zamanki (yanlış) bobin geometrisine (100 × 20~mm, eksene 20~mm) aitti;
-güncel geometride 4.1~µm \yor.
+güncel geometride 4.1~µm \yor. [v2] Rehberdeki ``yaklaşık 6~µm'' sayısı da aynı eski benzetimden gelir
+(\kod{DONEN\_BOBIN\_REHBERI.md}, §0 ve §6.1).
 
 \section{Ek: bu belgedeki sayıların kaynağı}
 
@@ -827,10 +835,13 @@ güncel geometride 4.1~µm \yor.
 \item \kod{analiz.py}: okuma saati artığı ve iki sıçrama ölçütü (18 Kasım 15:37 ve 16:30 oturumlarının bütün
 merkezleme ölçümleri), okuma zamanı saçılımı (12, 17, 18 Kasım), benzetim, tur içi açı dalgası (12 ve 18 Kasım), enkoder
 hatasının sahte merkezi. Çıktı: \kod{sonuclar.json}, \kod{sekil1\_sicrama.pdf}, \kod{sekil2\_aci\_dalgasi.pdf}.
-\item Diğer bütün sayılar depodaki raporlardan: \kod{donen\_bobin/OLCUM\_RAPORU\_2026-11-04.md},
-\kod{donen\_bobin/SISTEMATIK\_HATALAR\_RAPORU.md}, \kod{MERKEZLEME\_RAPORU\_2026-11-06.md},
-\kod{raporlar/kararlilik\_2026-11-12/}, \kod{raporlar/izleme\_2026-11-17/}, \kod{raporlar/merkezleme\_2026-11-18/},
-\kod{planlar/YAPILACAKLAR.md}.
+\item Diğer bütün sayılar depodaki raporlardan:
+  \begin{itemize}
+  \item \kod{donen\_bobin/}: \kod{OLCUM\_RAPORU\_2026-11-04.md}, \kod{SISTEMATIK\_HATALAR\_RAPORU.md},
+  \kod{DONEN\_BOBIN\_REHBERI.md} [v2];
+  \item \kod{MERKEZLEME\_RAPORU\_2026-11-06.md}, \kod{planlar/YAPILACAKLAR.md};
+  \item \kod{raporlar/}: \kod{kararlilik\_2026-11-12/}, \kod{izleme\_2026-11-17/}, \kod{merkezleme\_2026-11-18/}.
+  \end{itemize}
 \end{itemize}
 
 \begin{thebibliography}{99}\small

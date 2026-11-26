@@ -1,0 +1,134 @@
+{
+ "sicrama": {
+  "saglikli_olcum_sayisi": 41,
+  "mevcut_saglikli_aralik": [
+   0.46,
+   0.7
+  ],
+  "basamak_saglikli_aralik": [
+   0.08,
+   0.25
+  ],
+  "kayip_dosyasi_mevcut_basamak": [
+   1.58,
+   1.27
+  ],
+  "ilk_olcum_163044_mevcut_basamak": [
+   7.13,
+   6.83
+  ],
+  "mevcut_esigi_06_asan_1630": 17,
+  "olcum_sayisi_1630": 33,
+  "ilk_olcum_kayip_yeri_okuma": [
+   9889,
+   10000
+  ]
+ },
+ "okuma_zamani": {
+  "artik_std_ornek_medyan": 0.432,
+  "artik_std_aralik": [
+   0.426,
+   0.435
+  ],
+  "ek_titresim_us": 44.6
+ },
+ "benzetim_mevcut_olcut_medyan": {
+  "0us_2s": 0.22,
+  "0us_10s": 0.2,
+  "30us_2s": 0.39,
+  "30us_10s": 0.5,
+  "45us_2s": 0.51,
+  "45us_10s": 0.57
+ },
+ "aci_dalgasi": {
+  "2026-11-12_150645": {
+   "bir_tur_yaydk": [
+    0.72,
+    0.54,
+    0.68,
+    0.48,
+    0.44,
+    0.22,
+    0.7,
+    0.4
+   ],
+   "bir_tur_faz_derece": [
+    12,
+    123,
+    22,
+    27,
+    51,
+    35,
+    18,
+    25
+   ],
+   "iki_tur_yaydk": [
+    1.94,
+    1.25,
+    1.48,
+    1.69,
+    1.31,
+    1.69,
+    1.72,
+    1.33
+   ],
+   "iki_tur_faz_derece": [
+    -62,
+    -41,
+    -74,
+    -63,
+    -52,
+    -59,
+    -50,
+    -56
+   ]
+  },
+  "2026-11-18_153724": {
+   "bir_tur_yaydk": [
+    1.31,
+    1.4,
+    1.16,
+    1.2,
+    1.26,
+    1.36,
+    1.13,
+    0.89
+   ],
+   "bir_tur_faz_derece": [
+    -175,
+    172,
+    177,
+    176,
+    -177,
+    176,
+    173,
+    -171
+   ],
+   "iki_tur_yaydk": [
+    1.75,
+    1.61,
+    1.62,
+    1.91,
+    1.54,
+    1.94,
+    1.9,
+    1.97
+   ],
+   "iki_tur_faz_derece": [
+    -142,
+    -146,
+    -143,
+    -146,
+    -140,
+    -140,
+    -140,
+    -147
+   ]
+  }
+ },
+ "enkoder_hatasi_sahte_merkez": {
+  "1_yaydk_um": 4.11,
+  "5_yaydk_um": 20.57
+ },
+ "enkoder_hatasi_analitik_um_per_yaydk": 4.11
+}

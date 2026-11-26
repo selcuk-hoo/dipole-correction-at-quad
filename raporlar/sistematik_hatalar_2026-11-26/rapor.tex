@@ -1,0 +1,870 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{turkish}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+% LuaLaTeX ile derlenir (bu bilgisayarda XeLaTeX yok)
+\newcommand{\kod}[1]{\texttt{#1}}
+\newcommand{\bel}{\textsc{[Belgelenmiş]}}
+\newcommand{\olc}{\textsc{[Ölçüldü]}}
+\newcommand{\yor}{\textsc{[Yorum]}}
+\newcommand{\hip}{\textsc{[Hipotez]}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{Dönen bobinle elektriksel merkezleme:\\ sistemdeki sorunlar, literatürdeki sistematik hatalar ve öneriler\\[0.4em]
+\large Kayıtların ve raporların gözden geçirilmesi, literatür taraması (26 Kasım 2026)}
+\author{Hazırlayan: Claude (Anthropic)}
+\date{26 Kasım 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Bu belge nasıl okunur}
+
+Belge üç kısımdan oluşuyor. \textbf{Kısım I}, bu depodaki raporları (4, 6, 12, 17 ve 18 Kasım), planları ve
+ham ölçüm kayıtlarını okuyarak bulduğum sorunları ve olası sorunları anlatıyor; bunlardan bazılarını kayıtlı ham
+veriyle bu çalışmada yeniden hesapladım. \textbf{Kısım II}, dönen bobin (rotating coil) ölçüm sistemleri geliştirilirken
+sık karşılaşılan sistematik hataları ve literatürde bunların nasıl giderildiğini bir makale düzeninde topluyor.
+\textbf{Kısım III}, ikisini birleştirip öncelik sırasıyla öneriler veriyor.
+
+İddialar dört etiketle ayrıldı: \olc{} bu depodaki kayıtlardan çalıştırılmış kodla hesaplandı;
+\bel{} bir kaynakta ya da depodaki bir raporda yazıyor (kaynağı yanında); \yor{} veriden çıkarım, başka
+açıklamalara da açık; \hip{} sınanmamış açıklama. Bu çalışmada hesapladığım bütün sayılar
+\kod{raporlar/sistematik\_hatalar\_2026-11-26/analiz.py} betiğinden gelir (\kod{sonuclar.json}). Betik yalnızca
+kayıtlı veriyi okur; donanıma dokunmaz.
+
+\section*{Özet}
+
+Sistem bugün, ısınmış mıknatısta ve 10~saniyelik ölçümle, merkezi bobin eksenine göre birkaç mikrometre içine
+getirebiliyor (18 Kasım: $(2.5,\,-1.4)$~µm) \bel. Ama bu sayının ``gerçek'' merkezden ne kadar uzak olabileceğini
+belirleyen sistematik hataların çoğu henüz ölçülmedi. Bu belgenin ana bulguları şunlar:
+
+\begin{enumerate}
+\item \textbf{En büyük doğrulanmamış sistematik, enkoderin tur başına bir kez tekrarlanan açı hatası.} Bu bobin
+geometrisinde her 1 yay dakikalık (0.29~mrad) hata merkezi 4.1~µm kaydırır ve bu kaymayı merkezleme fark edemez
+\olc. Ham veride enkoder açısının düzgün dönmeden sapması tur başına bir kez 0.9--1.4 yay dakikası çıkıyor ve fazı
+ölçümden ölçüme sabit \olc. Bunun ne kadarı gerçek hız dalgası (zararsız), ne kadarı enkoder hatası (zararlı),
+eldeki veriyle ayrılamıyor; en kötü durumda 4--6~µm'lik bir sahte merkez demek \yor. Ayırt etmek için literatürde
+standart olan testler (iki bobin karşılaştırması, uçtan uca çevirme) var ve bu düzenekte yapılabilir.
+\item \textbf{``Okuma saati sıçraması'' ölçütü yapısal olarak sınırda.} Ölçüt, sağlıklı veride de
+0.46--0.70 veriyor ve pencere uzadıkça büyüyor \olc. Nedeni, enkoder okumalarının zamanlamasındaki yaklaşık
+45~µs'lik saçılım ile ölçütün bir ``en uç değer'' istatistiği olması \yor. Aynı veriye uyguladığım basit bir
+basamak ölçütü sağlıklı ölçümde 0.08--0.25, gerçek bir örnek kaybında 1.27 veriyor; yani 0.6/0.9 eşiği tartışmasını
+gereksiz kılıyor \olc.
+\item \textbf{Merkezin ölçüldüğü yer ile mıknatısın ekseni aynı şey değil.} 135~mm'lik bobin, 60~cm'lik
+mıknatısın bir dilimini ölçüyor; merkez de mıknatısın dış referanslarına (fiducial) değil, bobinin dönme
+eksenine göre \bel. Literatürde bu bağlantı ayrı bir adım olarak, çevirme ölçümleri, uzun bobin ya da gergin tel
+(stretched wire) ile kurulur.
+\item \textbf{Isıl kaymanın kaynağı ayrılamadı} (soğuk başlangıçta 22~µm, $\tau \approx 55$~dk) çünkü ne mıknatıs
+sıcaklığı ne de güç kaynağından bağımsız bir akım ölçümü var \bel. Literatürdeki benzer düzenekler
+sıcaklığı $\pm 0.1$--0.2~°C'de tutulan odalarda çalışıyor.
+\item \textbf{Yazılım ve işletim tarafında} nedeni bilinmeyen üç aksaklık (güç kaynağı okumasının 13--26 dakika
+sonra kesilmesi, boş ölçüm penceresi, USB kopması), donanımda denenmemiş iki değişiklik ve aynı işi yapan üç ayrı
+çalıştırma yolu duruyor \bel.
+\end{enumerate}
+
+Literatürden çıkan genel ders şu \yor: dönen bobin sistemlerinin olgunlaşması hep aynı sırayı izlemiş. Önce
+ölçümün kendi içindeki hatalar (açı, integratör, titreşim) ayrı ayrı ölçülüp küçültülür; sonra bobin bilinen bir
+alanda ya da bilinen bir kaydırmayla kalibre edilir; en son ölçülen eksen ve açı, çevirme ölçümleriyle dış
+referansa bağlanır. Bu düzenek birinci adımın ortasında; ikinci ve üçüncü adımlar henüz yapılmadı.
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\part{Sistemde bulunan sorunlar}
+%=====================================================================
+
+\section{Kısa hatırlatma: düzenek ve hata ölçeği}
+
+Bu bölüm, sonraki bölümlerde sık kullanacağım iki ``çevirme oranını'' veriyor: dipoldeki bir hatanın ve açıdaki
+bir hatanın merkezde kaç mikrometreye karşılık geldiği.
+
+\textbf{Düzenek} \bel{} (README, raporlar): hava çekirdekli (demirsiz) bir kuadrupol; dört bağımsız bobin, her biri
+ayrı bir ITECH IT-M3233 güç kaynağıyla 9.5~A civarında. Ölçüm, mıknatısın içinde 8~Hz'de dönen teğet bir bobinle
+yapılıyor: 5 sarım, 135~mm boy, iki iletken 20~mm yarıçapta ve $\pm45^\circ$'de. Bobinin gerilimi bobinle birlikte
+dönen bir karttaki ADC'de (ADS1263, 7200 örnek/s) ölçülüyor ve akı yazılımda integralle bulunuyor. Açı, motor
+tarafındaki artımlı (incremental) bir enkoderden (turda 3600 sayım, index kullanılmıyor) yaklaşık 1~ms'de bir okunup
+RS485 ve kayar halka (slip ring) üzerinden döner karta gönderiliyor. Adım motoru (step motor) mili döndürüyor.
+
+\textbf{Merkez nasıl bulunur.} Kuadrupolün merkezi bobinin dönme ekseninde değilse bobin, kuadrupol alanının bir
+kısmını dipol gibi görür. Merkez bu yüzden iki harmoniğin oranından bulunur:
+\begin{equation}
+  z_c = x_c + i\,y_c = -\,r_\text{ref}\,\frac{C_1 - C_1^\text{arka}}{C_2}.
+  \label{eq:merkez}
+\end{equation}
+Burada $C_1$ ölçülen dipol, $C_2$ ölçülen kuadrupol (ikisi de $r_\text{ref} = 25$~mm'de, tesla cinsinden karmaşık
+sayı), $C_1^\text{arka}$ akımlar sıfırken ölçülen dipoldür (Dünya'nın ve çevrenin alanı). Formül şunu söyler:
+merkezi bulmak için dipolü, ana alanın çok küçük bir kesri düzeyinde doğru ölçmek gerekir.
+
+\textbf{Birinci oran: dipol hatası.} 17 Kasım'da $|C_2| = 2.542$~mT idi. 1~µT'lik bir dipol hatası
+$25~\text{mm} \times 1~\text{µT} / 2.542~\text{mT} = 9.8$~µm'lik merkez hatası demek \bel{} (17 Kasım raporu). Yani
+\textbf{1~µT $\approx$ 10~µm}.
+
+\textbf{İkinci oran: açı hatası.} Enkoder açısı tur başına bir kez, $\varepsilon \sin(\theta + \varphi)$ biçiminde
+yanlışsa (enkoder diskinin kaçık takılması, kaplinin her turda biraz esnemesi), ana alan ($n=2$) sinyali kayar ve bir
+kısmı $n=1$'e, yani dipole sızar. Bu bobin için hesap (Ek~\ref{ek:enkoder}):
+\begin{equation}
+  |\delta z_c| \approx \frac{R}{\sqrt{2}}\,\varepsilon ,\qquad R = 20~\text{mm}.
+  \label{eq:enkoder}
+\end{equation}
+Sayıyla: 1 yay dakikası $= 0.291$~mrad, $R/\sqrt2 = 14.1$~mm, çarpım $14.1~\text{mm}\times 0.291\times10^{-3} = 4.1$~µm.
+Projenin kendi ölçüm kodu (\kod{olcum\_hesapla}) bu bobin geometrisiyle aynı sonucu veriyor: 1 yay dakikasında
+4.11~µm, 5 yay dakikasında 20.6~µm; hatanın fazından bağımsız \olc. Önemli olan şu: bu hata bir ``sahte dipol''
+yarattığı için merkezleme onu da sıfırlamaya çalışır ve mıknatısı yanlış bir noktaya götürür. Merkezleme döngüsünün
+içinden görünmez.
+
+\textbf{Hedef.} pEDM halkası için kuadrupol hizalama toleransı 1--10~µm (rms) düzeyinde veriliyor \bel{}
+[Lee~2026, Tablo~II]. Projenin merkezleme toleransı 5~µm.
+
+\section{Sorunların özeti}
+
+Tablo~\ref{tab:ozet} bütün bulguları tek sayfada topluyor. ``Etki'' sütunu, sorunun merkezde ne kadar hataya yol
+açabileceğinin kaba bir tahmini; ``Durum'' sütunu ise ne kadarının bilindiğini söylüyor. Ayrıntılar sonraki
+bölümlerde.
+
+\begin{table}[p]
+\centering\scriptsize
+\begin{tabularx}{\linewidth}{lYlY}
+\toprule
+\# & Sorun & Etki (merkez) & Durum \\
+\midrule
+\multicolumn{4}{l}{\textit{A. Ölçüm zinciri}} \\
+A1 & Enkoderin tur başına açı hatası doğrulanmadı & 4.1~µm/yay dk; şu an $\le$4--6~µm & ölçülmedi; test basit \\
+A2 & Sıçrama ölçütü sağlıklı veride eşiğe yakın, pencereyle büyüyor & ölçüm reddi, motor durması & nedeni bu belgede; çözüm önerildi \\
+A3 & Enkoder okuma zamanında $\sim$45~µs saçılım & 2~s'de birkaç µm gürültü olabilir & ölçüldü; etkisi hipotez \\
+A4 & Firmware'de örnek sayacı/zaman damgası yok; enkoder CRC yaması 6 Kasım'dan beri yüklenmedi & kayıp örnek: 4--8~µm & bekliyor \\
+A5 & Gecikme ve faz ofseti hiç ölçülmedi (\kod{gecikme\_ms: 0}) & ölçülen hız dalgasıyla $\sim$0.1~µm & düşük öncelik \\
+A6 & Tek teğet bobin; kompanzasyon (bucking) yok; mil titreşimi 19.7~Hz; düşük frekans gürültü & gürültü; 2/tur hareket genliği kadar sahte merkez & kısmen ölçüldü \\
+A7 & Ölçek, işaret ve yön bağımsız doğrulanmadı & raporlanan µm'nin anlamı & bekliyor \\
+A8 & Merkez bobin eksenine göre ve mıknatısın 135~mm'lik diliminde & eksen eğikse, uçlar & bilinçli sınır \\
+\multicolumn{4}{l}{\textit{B. Arka plan ve ortam}} \\
+B1 & Arka plan akımsız ölçülüyor; tek ölçüm saçılımı 0.5--0.8~µT & 5--8~µm (tek), 3.5~µm (5'li ortalama) & kısmen giderildi \\
+B2 & Yakında çelik olabilir (T-somunları); akıma bağlı ve histerezisli katkı arka planla gitmez & bilinmiyor & kontrol edilmedi \\
+\multicolumn{4}{l}{\textit{C. Isıl ve güç kaynağı}} \\
+C1 & Soğuk başlangıçta merkez 22~µm, kuadrupol açısı 0.55~mrad kayıyor & 22~µm & kaynağı ayrılamadı \\
+C2 & Akım yalnızca kaynağın kendi şöntüyle okunuyor & 8~sa'te 7.8~mA $\to$ $\sim$17~µm (sınır) & bağımsız ölçüm yok \\
+\multicolumn{4}{l}{\textit{D. Merkezleme yöntemi}} \\
+D1 & Yakınsama ölçütü tek ölçüme bakıyor, gürültüyü hesaba katmıyor & salınım $\pm$20~µm (2~s) & 10~s ile azaldı \\
+D2 & ``Şüpheli'' kalibrasyon denetimleri yanlış çerçevede & yanlış alarm & bekliyor \\
+D3 & Skew/roll yerçekimine bağlı değil; dört akımla skew düzeltilemiyor gibi & roll ölçülmüyor & plan hazır (ivmeölçer) \\
+\multicolumn{4}{l}{\textit{E. Yazılım ve işletim}} \\
+E1 & Güç kaynağı akım okuması 13--26~dk sonra kesiliyor; boş pencere hatası; USB kopması & izleme verisi eksik & nedenleri bilinmiyor \\
+E2 & Donanımda denenmemiş iki değişiklik; üç ayrı çalıştırma yolu; ham veri yedeksiz & işletim riski & bekliyor \\
+\bottomrule
+\end{tabularx}
+\caption{Bulguların özeti. ``Ölçüldü'' sütununda geçen sayılar bu belgenin analizinden ya da depodaki raporlardan.}
+\label{tab:ozet}
+\end{table}
+
+\section{A. Ölçüm zinciri}
+
+\subsection{A1. Enkoderin tur başına bir kez tekrarlanan açı hatası doğrulanmadı}
+\label{sec:a1}
+
+\textbf{Ne biliniyor.} Ekim'deki sistematik hata raporu bu hatayı ``en önemli açık konu'' olarak işaretlemiş ve bir
+lab testi önermişti: aynı mıknatısta iki ölçüm bobinini (``Düz bobin A'' ve ``Düz bobin B'', birbirine dik) her biri
+kendi referansıyla ölçmek \bel{} (\kod{donen\_bobin/SISTEMATIK\_HATALAR\_RAPORU.md}, §6.1 ve §7 madde 5). Bu test
+raporlarda yapılmış görünmüyor. 6 Kasım kanal testi iki bobini yalnızca gradyen için karşılaştırdı (0.0961 ve
+0.0910~T/m) \bel.
+
+\textbf{Bu çalışmada ölçtüğüm.} Ham kayıtlarda enkoder açısını zamana karşı uydurup, düzgün dönmeden sapmayı tur
+içi harmoniklerine ayırdım (Şekil~\ref{fig:dalga}) \olc:
+\begin{itemize}
+\item 18 Kasım 15:37 oturumunun sekiz ölçümünde tur başına bir kezlik bileşen 0.89--1.40 yay dakikası, fazı
+$172^\circ$ ile $-171^\circ$ arasında (yani $\pm 10^\circ$ içinde aynı). Tur başına iki kezlik bileşen 1.5--2.0 yay
+dakikası, fazı $\pm 4^\circ$ içinde aynı.
+\item 12 Kasım'da (bobin henüz kuadrupole sabitlenmeden) tur başına bir kezlik bileşen 0.2--0.7 yay dakikası ve fazı
+daha dağınık; iki kezlik bileşen 1.3--1.9 yay dakikası, fazı sabit.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.55\linewidth]{sekil2_aci_dalgasi.pdf}
+\caption{Enkoder açısının düzgün dönmeden sapmasının tur başına bir (daire) ve iki (üçgen) kezlik bileşenleri;
+uzaklık genlik (yay dakikası), açı faz. Her nokta bir 10~s'lik ölçüm. 18 Kasım'da iki bileşen de ölçümden ölçüme
+aynı yerde: rastgele değil, dönmeye kilitli.}
+\label{fig:dalga}
+\end{figure}
+
+\textbf{Bu ne demek} \yor. Fazı sabit olduğu için bu sapma rastgele değil; mil açısına kilitli. İki olasılık var ve
+enkoder verisinden ayırt edilemezler:
+(a) mil gerçekten tur içinde biraz hızlanıp yavaşlıyor (yük torku, kaplin kaçıklığı, adım motorunun doğası). Bu
+zararsızdır, çünkü yazılım akıyı kullandığı için hız dalgası sonucu bozmaz;
+(b) mil düzgün dönüyor ama enkoder yanlış okuyor (disk kaçıklığı, enkoder ile bobin arasındaki kaplinin esnemesi).
+Bu zararlıdır ve denklem~(\ref{eq:enkoder})'e göre 0.9--1.4 yay dakikası 3.7--5.8~µm'lik sahte merkez demektir.
+Gerçek durum büyük olasılıkla ikisinin karışımı. 12 ile 18 Kasım arasında genliğin değişmesi, bobin kuadrupole
+sabitlenirken mekanik bağlantının değiştiğini düşündürüyor \hip. Tur başına iki kezlik açı hatasının merkeze
+etkisi küçüktür (eski benzetimde 1 yay dakikasında 0.05~µm) \bel.
+
+\textbf{Neden önemli.} Bu hata, şu anki 5~µm'lik tolerans ile aynı büyüklükte ve merkezleme onu gördüğü merkeze
+katar. Yani ``merkez $(2.5,\,-1.4)$~µm'' sonucu, bu hata kadar yanlış olabilir.
+
+\subsection{A2. ``Okuma saati sıçraması'' ölçütü yapısal olarak sınırda}
+\label{sec:a2}
+
+\textbf{Ne biliniyor} \bel. Bir ADC örneği kaybolursa akı integrali bir basamak yapar ve merkez 4--8~µm kayar
+(sistematik hata raporu §4.7). Firmware örnek numarası göndermediği için kayıp, enkoder okumalarının düzenli
+ritminden anlaşılıyor: okumaların varış indeksine bir doğru uyduruluyor, artığın 41 okumalık kayan medyanının
+tepe-tepe değeri ``sıçrama'' olarak alınıyor. Benzetimde sağlıklı değer $\sim$0.2, tek kayıpta $\sim$1 bekleniyordu;
+gerçek veride sağlıklı değer 0.45--0.70 çıktı ve 18 Kasım 16:30'da 33 ölçümün 17'si 0.6 eşiğini aştı, üç ret üst
+üste gelince motor durdu. Eşik 0.9'a çıkarıldı ama denenmedi.
+
+\textbf{Bu çalışmada bulduğum} \olc.
+\begin{itemize}
+\item Okuma saati artığının standart sapması, dört oturumda 0.426--0.435 örnek. Okumalar tam zamanında gelseydi
+yalnızca ``hangi örneğe düştü'' yuvarlamasından $1/\sqrt{12} = 0.29$ örnek beklenirdi. Fark,
+$\sqrt{0.432^2 - 0.289^2} = 0.32$ örnek $= 0.32 / 7200~\text{s} \approx 45$~µs'lik ek bir zamanlama saçılımı demek.
+\item Bu saçılımı benzetime koyunca mevcut ölçüt, kayıp olmadan, 2~s'lik pencerede 0.51, 10~s'likte 0.57
+çıkıyor; saçılım olmadan 0.22 ve 0.20. Gerçek veride gözlenen medyanlar 0.47 (2~s, 17 Kasım) ve 0.50--0.61
+(10~s, 18 Kasım) \bel. Benzetim gözlemi iyi açıklıyor.
+\end{itemize}
+
+\textbf{Neden böyle} \yor. Mevcut ölçüt, binlerce kayan pencerenin medyanları arasındaki \emph{en büyük} farka
+bakıyor. Bu bir ``en uç değer'' istatistiğidir: pencere sayısı arttıkça, yani ölçüm uzadıkça, kendiliğinden büyür.
+45~µs'lik saçılım her medyanı biraz oynatıyor, 10 saniyede 10\,000 okuma içinde bu oynamaların en büyüğü
+0.5--0.7'ye ulaşıyor. Kayıp ise artıkta kalıcı bir basamaktır; onu yakalamanın doğal yolu, bir noktanın iki
+yanındaki ortalama düzeyi karşılaştırmaktır.
+
+\textbf{Basamak ölçütü.} Her aday noktada, iki yanındaki 400 okumanın medyan farkını aldım ve en büyüğünü
+ölçüt saydım (kenarlarda pencereyi kısalttım). Aynı 41 sağlıklı ölçümde sonuç 0.08--0.25; içinde gerçek bir
+kayıp olan 15:37 kaydında 1.27; 16:30'un motor başlarken alınan ilk ölçümünde 6.83 \olc{} (Şekil~\ref{fig:sicrama}).
+Sağlıklı ile kayıp arasındaki boşluk mevcut ölçütte iki kat, basamak ölçütünde beş kattan fazla.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{sekil1_sicrama.pdf}
+\caption{18 Kasım'ın iki oturumundaki her 10~s'lik merkezleme ölçümü. Solda mevcut ölçüt: sağlıklı ölçümler 0.6
+eşiğinin iki yanına dağılıyor. Sağda aynı ölçümlerde basamak ölçütü: hepsi 0.25'in altında; gri çizgi, gerçek bir
+örnek kaybı içeren kaydın değeri. Motor başlarken alınan ilk ölçüm (7.13 / 6.83) grafiğin dışında.}
+\label{fig:sicrama}
+\end{figure}
+
+Bir ayrıntı: 16:30'un ilk ölçümündeki kayıp, 10\,000 okumalık pencerenin 9\,889. okumasında, yani son 0.1
+saniyede \olc. Basamak ölçütü kenarlarda pencere kısaltılmadan uygulanırsa bu kaybı kaçırıyor (ilk denememde
+0.11 verdi); kenar işlenmesi önemli.
+
+\textbf{Neden önemli.} Sağlıklı ölçümleri reddetmek ölçümü uzatıyor ve üç ret kuralıyla motoru durduruyor; eşiği
+yükseltmek ise gerçek kayıpları kaçırma riskini artırıyor. Doğru çözüm ölçütü değiştirmek, kalıcı çözüm firmware'e
+örnek sayacı eklemek (A4).
+
+\subsection{A3. Enkoder okuma zamanındaki saçılım merkez gürültüsünün önemli bir kısmı olabilir}
+
+\textbf{Ne biliniyor} \bel. Sistematik hata raporu (§6.2) stator kartının enkoderi ana döngüsünde okuduğunu,
+bu döngünün Ethernet gibi işlerle gecikebildiğini ve yazılımın okumaların düzenli geldiğini varsaydığını yazıyor.
+Oradaki benzetimde 23~Hz'de 20~µs titreşim, 2~s'lik pencerede 4.7~µm, 8~s'likte 1.0~µm merkez gürültüsü
+veriyordu.
+
+\textbf{Bu çalışmada} A2'de bulduğum 45~µs'lik saçılım \olc{} 8~Hz'de okuma başına $2\pi \times 8 \times 45~\text{µs}
+= 2.3$~mrad açı hatası demek. Aynı açı hatası 23~Hz'de yaklaşık 16~µs'ye karşılık gelir. Eski benzetimin sonucu
+bu orana göre ölçeklenirse 2~s'lik pencerede 3--4~µm, 10~s'likte $\lesssim$1~µm beklenir \yor. 18 Kasım'da 2~s'lik
+tek ölçüm gürültüsü 4.4~µm (x) ve 2.6~µm (y) ölçülmüştü \bel. Yani okuma zamanlaması, kısa ölçümlerdeki
+gürültünün büyük bir kısmını açıklayabilir \hip.
+
+Bunun doğru olması için saçılımın enkoderin \emph{okunma} anında olması gerekir. Stator enkoderi tam zamanında okuyup
+paketi yalnızca geç gönderiyorsa saçılım zararsızdır, çünkü yazılım okuma anlarını düzenli saatten yeniden kuruyor.
+Hangisinin olduğu firmware'e zaman damgası eklenince ölçülebilir.
+
+\subsection{A4. Firmware: örnek sayacı yok, enkoder CRC'si yüklenmedi}
+
+\bel{} Firmware ADC örneklerine sıra numarası koymuyor; kayıp yalnızca dolaylı (A2) anlaşılıyor. Enkoder
+paketlerine CRC ekleyen yama hazır ve test edilmiş, ama 6 Kasım'dan beri ``uygulanmadı, Pico'lara yüklenmedi''
+(git etiketi \kod{crc-yamasi}, \kod{donen\_bobin/bekleyen\_guncellemeler/enkoder\_crc/}). 8~Hz'de enkoder hattı
+temiz; 15--17~Hz üstünde bit hataları başlıyor ve kayar halkanın içindeki kutunun sallanmasıyla ilişkili görünüyor
+(4 Kasım raporu). Bilgisayar tarafı bozuk açıları onarıyor (\kod{bozuk\_acilari\_ayikla}). Bugünkü 8~Hz işletimde
+pratik etkisi küçük \yor; ama hızı artırmak (sinyal/gürültü için yararlı, Kısım~II) bu yama olmadan mümkün değil.
+
+\subsection{A5. Gecikme ve faz ofseti hiç ölçülmedi}
+
+\kod{donen\_bobin/merkezleme\_olcer.yaml}'da \kod{gecikme\_ms: 0.0} ve \kod{faz\_ofseti\_derece: 0.0} \bel. Yani
+yazılımın ``iki yönlü ölçümle gecikme bulma'' özelliği gerçek donanımda hiç kullanılmamış. Gecikme, hız dalgasıyla
+birleşince sahte dipol üretiyor; eski benzetimde 23~Hz'de 0.5$^\circ$'lik dalgada 4.5~µm \bel. Bu çalışmada ölçtüğüm
+dalga ise 8~Hz'de yalnızca 1--2 yay dakikası (A1) ve hız 3 kat düşük; eski sonucu bu oranlarla ölçeklersem etki
+$4.5 \times (0.03^\circ/0.5^\circ) \times (8/23) \approx 0.1$~µm \yor. Bu yüzden merkezleme için düşük öncelikli.
+Ama yerçekimi referansı planında (ivmeölçer) dururken ölçülen açı ile 8~Hz'deki açı arasındaki farkı bu ölçüm
+veriyor; o iş başlamadan bir kez ölçülmeli.
+
+\subsection{A6. Mekanik: tek bobin, kompanzasyon yok, titreşim ve düşük frekans gürültü}
+
+\bel{} Bobin tek bir teğet bobin; ana sinyali iptal eden ikinci bir bobin (kompanzasyon, bucking) yok. Milde
+19.7~Hz'de bir titreşim ölçülmüş (12 Kasım raporu). Mıknatıssız ölçümde gerilimdeki 0.5--5~Hz gürültü, motor
+dönerken 6 kat artıyor ve akı artığının \%78'i 0--6~Hz bandında (4 Kasım raporu). 6 Kasım'da şaft sabitlenmeden
+önce 6 ve 10~Hz'de merkez 2 dakikada 1.2~mm sürüklenmiş; sabitlendikten sonra 4 ile 8~Hz arasında y'de
+$\sim$10~µm'lik ($\sim$4$\sigma$) bir fark kalmış.
+
+\yor{} Literatür (Kısım~II, §\ref{sec:l-enine}) iki şey söylüyor: (1) bir kuadrupolde bobinin enine titreşimi, bobinin
+dipole duyarlılığıyla orantılı sahte harmonik üretir, burulma ise kuadrupole duyarlılığıyla orantılı; tek bir teğet
+bobin ikisine de tam duyarlıdır. (2) Bobin tur başına iki kez yukarı aşağı oynuyorsa (ör. taşıyıcının bir yönde
+daha esnek olması), merkezde bu hareketin genliği mertebesinde sahte bir kayma oluşur. 4 ile 8~Hz arasındaki
+10~µm'lik fark, hıza bağlı böyle bir mekanik etkinin izi olabilir \hip.
+
+\subsection{A7. Ölçek, işaret ve yön bağımsız doğrulanmadı}
+
+\bel{} Bobin duyarlılıkları ($K_n$) geometriden hesaplanıyor. 6 Kasım'da geometri düzeltilince gradyen beklenenin
+\%1 içinde çıktı. Ama ``mıknatısı bilinen miktarda $+x$, sonra $+y$ yönünde kaydır'' testi (sistematik hata raporu §7
+madde 6) yapılmadı. README §1.7 doğru olarak şunu söylüyor: tutarlı bir ölçek ya da işaret hatası merkezlemenin
+sıfıra yakınsamasını bozmaz. Ama raporlanan ``5~µm'' toleransın ve ``µm/saat'' kaymaların fiziksel anlamı ölçeğe
+bağlı; bir dönme ya da aynalama hatası da ileride mekanik hizalamaya yanlış yön verir \yor.
+
+\subsection{A8. Merkez neye göre ve nerede ölçülüyor}
+
+\bel{} Bobin 135~mm, mıknatıs 60~cm. 6 Kasım'da bobin sabitlenirken eksen boyunca kayınca kuadrupol sinyali
+\%42 düştü; yani ölçülen merkez, bobinin bulunduğu dilimin ortalaması. Ölçülen merkez, bobinin dönme eksenine
+göredir; dönme ekseninin mıknatısın dış referanslarına göre yeri bilinmiyor.
+
+\yor{} Mıknatısın manyetik ekseni boyunca eğikse (pitch/yaw) ya da uç bölgeleri farklıysa, bobinin bulunduğu dilimde
+sıfırlanan merkez, bütün mıknatıs boyunca integre edilmiş merkezle aynı değildir. Demet integre alanı görür. Bu bir
+hata değil, ölçümün tanımı; ama pEDM'de istenen ``mıknatısın ekseni'' ise ayrıca ölçülmesi gerekir.
+
+\section{B. Arka plan ve ortam}
+
+\subsection{B1. Akımsız arka plan ölçümü}
+
+\bel{} Ortam alanı 33~µT civarında; demirsiz mıknatısta perdelenmediği için merkezde $\sim$0.3~mm'ye karşılık
+geliyor. Tek bir akımsız ölçümün saçılımı 0.5--0.8~µT, yani 5--8~µm. İzleme artık son 5 arka planın ortalamasını
+kullanıyor (0.36~µT $\approx$ 3.5~µm); merkezleme her 3 noktada bir taze arka plan alıyor. 18 Kasım Test~3'te arka
+planın alındığı yinelemede merkez $\sim$10~µm sıçradı. İki güç kaynağı sıfır akımda $\sim$0.25~mA veriyor (bilinen
+kalıntı; merkezde $\sim$0.6~µm).
+
+\yor{} Akımsız arka plan yönteminin iki gizli bedeli var. Birincisi, her arka planda akımlar sıfıra iniyor, mıknatıs
+soğuyor ve dönüşte ısıl durum biraz değişiyor (README bunu yazıyor). İkincisi, arka plan ile akımlı ölçüm arasında
+dakikalar geçiyor; ortamın bu sürede değişmediği varsayılıyor. Kısım~II'de anlatılan polarite terslemesi (§\ref{sec:l-polarite}) bu iki
+sorunu birlikte azaltabilir.
+
+\subsection{B2. Yakındaki çelik}
+
+\bel{} \kod{planlar/YAPILACAKLAR.md} madde 6: sigma profil T-somunları ve cıvatalar çoğu zaman çinko kaplı çelik;
+mıknatısla kontrol edilmedi.
+
+\hip{} Çelik varsa iki ayrı etki olur. (1) Kuadrupolün kendi alanı çeliği mıknatıslar; bu katkı akımla orantılıdır ve
+akımsız arka planla çıkmaz. Merkezleme bu durumda ``mıknatıs + çelik'' sisteminin merkezini sıfırlar; ölçülen
+merkez doğrudur ama mıknatısın kendi merkezi değildir. (2) Çelik histerezislidir: akım kesildikten sonra bir kalıcı
+mıknatıslanma kalır ve ``akımsız arka plan'' akım geçmişine bağlı olur. 12 Kasım'da merkezin iki saatlik soğumadan
+sonra başladığı yere dönmemesine katkısı olmuş olabilir (o gün başka açıklama daha güçlüydü: mekanik sünme).
+
+\section{C. Isıl etkiler ve güç kaynakları}
+
+\bel{} 17 Kasım'da soğuk başlangıçta merkez y'de 2.4 saatte 22~µm kaydı ($\tau = 55 \pm 4$~dk); bobin dirençleri
+\%8.8 arttı ($\approx$22~K ısınma); kuadrupol açısı 0.55~mrad kaydı; gradyen 31 dakikada 671~ppm artıp sonra
+düştü. Isınmış mıknatısta ikinci izleme 3.4 saatte $\pm5$~µm içinde kaldı (eğim $\sim$1~µm/saat). Kaynakların
+akımı kendi iç şöntleriyle hem ayarlanıp hem okunduğu için okumanın sabit kalması gerçek akımın sabit kaldığını
+kanıtlamıyor. Kaynak teknik özelliği 8 saatte $\pm$7.8~mA kararlılığa izin veriyor; bu, tek bobinde $\sim$17~µm
+demek. 12 Kasım'daki 30--36~µm/saatlik kayma bobin kuadrupole sabitlenince 30 kat küçüldü (mekanik sünme
+açıklamasıyla uyumlu).
+
+\yor{} Isıl kaymanın kaynağını ayırmak için iki ölçüm eksik: mıknatıs ve ölçüm bobini yakınında sıcaklık, ve bir bobin
+devresinde kaynaktan bağımsız akım ölçümü. Literatürde (Kısım~II, §\ref{sec:l-isil}) merkez kararlılığı ölçen
+düzenekler sıcaklığı $\pm0.1$--0.2~°C'de tutulan odalarda çalışıyor ve ölçümden önce ısıl dengeyi bekliyor.
+
+\section{D. Merkezleme yöntemi}
+
+\textbf{D1. Gürültü kovalama.} \bel{} 2~s'lik ölçümle merkezleme son yinelemelerde y'de $\pm$20~µm salındı; tanı
+testi tekrar gürültüsünü 4.4/2.6~µm, adım tepkisini doğrusal, histerezisi gürültü düzeyinde buldu ve üstüne
+10--20~s'lik 5--10~µm'lik yavaş bir dalgalanma bindiğini gösterdi. 10~s ölçümle merkezleme 5 yinelemede yakınsadı.
+\yor{} Yakınsama kararı hâlâ tek bir ölçümün toleransın içinde olup olmamasına bakıyor. Gürültü toleransın yarısı
+mertebesindeyken bu, ``şans eseri'' toleransa düşen bir ölçümle bitmek ya da hiç bitmemek demek. Ölçütün
+gürültüyle birlikte (ör. son birkaç ölçümün ortalaması ve standart hatası) konması gerekiyor.
+
+\textbf{D2. ``Şüpheli'' kalibrasyon denetimleri.} \bel{} Dokuz kalibrasyonun yedisi şüpheli işaretli; nedenlerin
+çoğu ``H modu $x_c$'yi etkilemeli'' gibi bobin çerçevesine bağlı beklentiler. Oysa enkoder sıfırı her oturumda keyfi;
+kuadrupol çerçevesine döndürülünce dokuz matris 5$^\circ$ içinde üst üste düşüyor. Sürekli yanlış alarm, gerçek
+bir sorunun uyarısını da görünmez yapar \yor.
+
+\textbf{D3. Skew ve roll.} \bel{} Arayüzdeki ``roll'' yerçekimine göre bir açı değildi; adı düzeltildi. ±\%0.5'lik
+kalibrasyon adımlarında hiçbir mod kuadrupol açısını gürültü üstünde değiştirmedi; skew kuadrupol dört akımla
+düzeltilemiyor gibi (hipotez). İvmeölçerle yerçekimi referansı için plan hazır.
+
+\section{E. Yazılım ve işletim}
+
+\bel{} (1) 17 Kasım'da her iki izlemede güç kaynağı akımları 13--26 dakika sonra okunamaz oldu (nedeni bilinmiyor,
+artık günlüğe yazılıyor). (2) Ölçüm penceresinin boşalması \kod{IndexError} verip motoru durdurmuştu; artık ölçüm
+atlanıyor, pencerenin neden boşaldığı bilinmiyor. (3) 12 Kasım'da bir güç kaynağının USB bağlantısı paraziten koptu
+(``disabled by hub (EMI?)''), program yeniden bağlanamadı. (4) Donanımda denenmemiş iki değişiklik var: sıçrama
+eşiği 0.9 ve \kod{arayuz-duzen} dalı. (5) Aynı iş için üç ayrı çalıştırma yolu var ve düzeltmeler birine yapılınca
+ötekilerde eksik kalıyor. (6) Ham ölçüm kayıtları (\kod{kayitlar/}, \kod{calistirmalar/}) git'te değil ve yalnızca bu
+bilgisayarda; bir disk arızasında kaybolur \yor.
+
+\yor{} Bu maddelerin ölçüm doğruluğuna doğrudan etkisi yok, ama (1) ve (3) uzun ölçümleri eksik bırakıyor, (4) ve
+(5) her lab gününde ``hangi sürüm ne yapıyordu'' sorusunu doğuruyor.
+
+%=====================================================================
+\part{Literatür: dönen bobin sistemlerinde tipik sistematik hatalar ve çözümleri}
+%=====================================================================
+
+\begin{center}
+\large\textbf{Dönen bobinle kuadrupol ölçümünde sistematik hatalar ve giderilme yöntemleri:\\ bir literatür
+taraması}\\[0.5em]
+\normalsize Hazırlayan: Claude (Anthropic)
+\end{center}
+
+\begin{quote}\small
+\textbf{Özet.} Dönen bobin (harmonik bobin) yöntemi, hızlandırıcı mıknatıslarının alan kalitesini ve kuadrupollerin
+manyetik eksenini ölçmede en yaygın araçtır. Yöntemin doğruluğu, ana harmoniğin çok küçük bir kesrinin ölçülmesine
+dayandığı için, mekanik ve elektronik kusurlara çok duyarlıdır. Bu çalışmada CERN ve BNL'nin ders notları ile
+seçilmiş makaleler üzerinden yedi hata sınıfını topluyoruz: ana harmoniğin baskınlığı ve kompanzasyon, açı ve
+enkoder hataları, integratör ofseti ile hız dalgası, enine hareket ve sehim, bobin kalibrasyonu, eksenin ve açının dış
+referansa bağlanması, ısıl ve uyarıma bağlı merkez kayması. Her biri için hatanın mekanizmasını, büyüklüğünü ve
+literatürde kullanılan çözümü veriyoruz; sonunda bu çözümleri bir hava çekirdekli kuadrupolün elektriksel
+merkezlemesi için değerlendiriyoruz.
+\end{quote}
+
+\section{Giriş}
+
+Dönen bobin yöntemi basit bir fikre dayanır. Mıknatısın içinde bir tel çerçeve döndürülür; çerçeveden geçen manyetik
+akı, dönme açısına göre periyodik değişir. Bu periyodik akıyı Fourier serisine ayırınca her terimin katsayısı alanın bir
+``çok kutup'' (multipol) bileşenini verir: birinci terim dipol, ikinci kuadrupol, üçüncü sekstupol\ldots{} Kuadrupolün
+manyetik merkezi, dönme ekseninden kaçıksa ikinci terimin bir kısmı birinci terim gibi görünür (``feed-down''); merkez bu
+yüzden denklem~(\ref{eq:merkez})'deki gibi iki terimin oranından bulunur \bel{} [Walckiers 2011, §8.3.2; Jain 2003].
+
+Yöntemin kuramsal temeli Davies'in 1992 tarihli makalesinde kapsamlı biçimde verilmiştir [Davies 1992]; bobin
+hareketindeki her türlü kusurun (burulma, titreşim, eksen oynaması) ölçülen harmoniklere etkisi orada genel
+formüllerle yazılıdır \bel{} [Walckiers 2011'in atfıyla]. CERN Hızlandırıcı Okulu'nun ders notları [Walckiers 2011;
+Buzio 2011] ve BNL'nin ders notları [Jain 2003] bu bilgiyi uygulama düzeyinde özetler. Son on yılda mekanik
+etkilerin sonlu eleman modelleri [Sorti 2020] ve sayısal integratörler [Arpaia 2007] üzerine ayrıntılı çalışmalar
+yapılmıştır.
+
+Bu taramanın sorusu şu: bir dönen bobin sistemi geliştirilirken hangi sistematik hatalar tipik olarak ortaya çıkar,
+nasıl teşhis edilir ve nasıl giderilir? Her bölümün sonunda bulguyu bu depodaki düzenekle karşılaştırıyoruz.
+
+\section{Tarama yöntemi ve sınırları}
+
+Arama, genel web araması üzerinden yapıldı; şu ifadeler kullanıldı: ``rotating coil systematic errors'', ``theory of
+the measurement of magnetic multipole fields with rotating coil magnetometers'', ``magnetic measurement with coils and
+wires'', ``harmonic coils Jain'', ``fast digital integrator rotating coil'', ``in situ calibration of rotating sensor
+coils'', ``rotating coil encoder angular error'', ``magneto-mechanical model rotating-coil'', ``quadrupole magnetic center
+temperature stability rotating coil'', ``vibrating wire Temnykh'', ``field alignment quadrupole LHC stretched wire'',
+``quadrupole adjustable magnetic center coil currents''. Tam metnini okuduklarım: Walckiers 2011, Buzio 2011, Jain
+2003, Hellberg 2008, Hedqvist 2010, Wolf 2009, Lee 2026. Diğerlerinden (Davies 1992, Arpaia 2007 ve 2012, Sorti 2020,
+Temnykh 1997, DiMarco 2000, Anderson 2009) yalnızca özetleri ya da başka kaynaklardaki atıfları okudum; bu kaynaklara
+dayanan cümleler buna göre ihtiyatlıdır.
+
+\textbf{Kapsam dışı kalanlar.} INSPIRE-HEP, OSTI ve IEEE Xplore doğrudan sorgulanmadı; IMEKO ve IEEE TAS (MT
+konferansları) arşivleri tam metin taranmadı. \textbf{Dört bağımsız bobinin akımlarıyla elektriksel merkezleme} için
+doğrudan bir eşleşme bulamadım; yalnızca benzer fikirler var (çift bobinlerin akım oranıyla eksen kaydıran elektron
+optiği kuadrupolleri ve ``variable axis'' patentleri, demet yönlendirme için kuadrupole eklenen düzeltme sargıları).
+Bu ``yeni'' demek değil; taramanın sınırı. Elle bakmak için önerilen ifadeler: ``magnetic centre adjustment by
+individual coil currents'', ``electrical alignment of quadrupole'', ``air-core quadrupole magnetic axis'',
+``shunt magnetic center quadrupole beam based alignment''.
+
+\section{Ana harmoniğin baskınlığı ve kompanzasyon (bucking)}
+\label{sec:l-bucking}
+
+\textbf{Sorun.} Bir kuadrupolde ölçülen sinyalin neredeyse tamamı ana harmoniktir. Bu depodaki düzenekte 1~µm'lik
+merkez kaçıklığının yarattığı dipol sinyali, ana sinyalin yaklaşık 40\,000'de biridir \bel{} (sistematik hata raporu
+§1.4). Mekanik ya da elektronik bir kusur ana sinyali yüzde birkaç bozsa bile, bu bozulmanın küçük bir kısmının
+dipole sızması merkezi mikrometrelerce kaydırır.
+
+\textbf{Literatürdeki çözüm} \bel. Aynı ana harmoniğe eşit duyarlı iki (ya da daha fazla) bobin, integratör girişinde
+ters bağlanır; ana harmonik sinyalden çıkar. Dipol mıknatısında iki radyal bobinle 300--2000'lik bastırma oranları,
+bobinler etkin alanlarına göre eşleştirilip paralel ayarlanarak elde edilir [Walckiers 2011, §9.3]. Bir kuadrupol için
+düzenek hem dipole hem kuadrupole kör olmalıdır ($K_1 = K_2 = 0$), çünkü Jain'in özetlediği kural şudur: $2n$
+kutuplu bir mıknatısta \emph{enine titreşimin} ürettiği sahte harmonikler bobinin $(n-1)$. harmoniğe duyarlılığıyla,
+\emph{burulma} ya da tetikleme zamanlaması hatasının ürettikleri $n$. harmoniğe duyarlılığıyla orantılıdır [Jain 2003,
+``Transverse vibrations'', ``Torsional errors'']. Kompanzasyon analog (sinyaller kayıttan önce toplanır) ya da sayısal
+(her bobin ayrı kaydedilir, toplama ölçülen katsayılarla yazılımda yapılır) olabilir [Jain 2003].
+
+\textbf{Bu düzenek için} \yor. Kompanzasyon yüksek harmonikleri ölçmekte kesin bir kazanç. Merkez ölçümünde ise
+dikkat gerekir: merkez için $C_1$ ve $C_2$'nin \emph{kendisi} gerekir ve bunlar kompanze olmayan (``mutlak'') bobinden
+okunur. Yani kompanzasyon bu düzenekte merkezdeki sahte dipolü doğrudan gidermez; ama iki bobin karşılaştırması
+(A1), hız ve titreşim teşhisi ve yüksek harmonikler için çok değerli. Elde zaten birbirine dik iki ``düz bobin'' var;
+ayrı kanallardan kaydedilebiliyorlarsa sayısal karşılaştırma için donanım hazır.
+
+\section{Açı ve enkoder hataları}
+\label{sec:l-enkoder}
+
+\textbf{Sorun} \bel. Harmonik katsayılarının doğruluğu, akı artımlarının hangi açıya ait olduğunun doğruluğuna
+doğrudan bağlıdır; enkoderin kalitesi ve bobini enkodere bağlayan gövdenin burulması birlikte düşünülmelidir
+[Walckiers 2011, §9.2]. Enkoder ekseni ile bobin ekseni arasındaki açısal kaçıklık ya da paralel kaçıklığın yarattığı
+tork, okunan açıda tur başına bir kez tekrarlanan bir hata verir: $\theta_\text{ölç} = \theta + \varepsilon\sin\theta$.
+Genel durumda açı hatası Fourier serisine açılır ($\gamma_k \cos k\theta + \varepsilon_k \sin k\theta$) ve her
+bileşen ana harmoniğin $k$ eksiği ve fazlası olan harmoniklere sızar [Walckiers 2011, denk. 47--48]. Dipol
+mıknatısında 1~mrad'lik tur başına hata, bobin geometrisine bağlı olarak 10 birimlik ($10^{-3}$) sahte kuadrupol
+verebilir.
+
+Bir kuadrupolde aynı mekanizma $n=2$'yi $n=1$'e ve $n=3$'e taşır; merkezde denklem~(\ref{eq:enkoder})'deki sahte
+kaymayı verir \olc{} (Ek~\ref{ek:enkoder}). Bu hata dönüş yönünden bağımsızdır; iki yönlü ölçümle gitmez \bel{}
+(sistematik hata raporu §6.1).
+
+\textbf{Literatürdeki çözümler} \bel.
+(1) Yüksek kaliteli, bobin miline doğrudan ve rijit bağlı enkoder; burulmasız gövde [Walckiers 2011, §9.2--9.3].
+(2) Akının enkoder darbeleriyle tetiklenen bir integratörle, açıya göre ölçülmesi: akı artımı iki enkoder konumu
+arasında toplanır; CERN'ün ``Fast Digital Integrator'' (FDI) bu amaçla geliştirilmiştir [Arpaia 2007]. Zamana göre
+örneklenen sistemlerde her enkoder darbesinin \emph{zamanı} kaydedilir ve akı bu zamanlara enterpole edilir.
+(3) Açı sıfırının kalibrasyonu için mıknatıs ya da bobin+enkoder takımı uçtan uca çevrilir [Walckiers 2011,
+§8.3.1; Buzio 2011, §8].
+(4) Kompanzasyonlu bobin düzenekleri gerekli açı hassasiyetini azaltır [Walckiers 2011, §9.3].
+
+\textbf{Bu düzenek için} \yor. Bu düzenekte açı, ayrı bir karttaki enkoderden 1~ms'de bir okunup başka bir karta
+gönderiliyor ve ADC örnekleri ayrı bir saatle alınıyor. Yazılım iki saati yeniden eşleştiriyor (okuma saati). Bu,
+literatürdeki ``zamana göre örnekle, açıya enterpole et'' yaklaşımının dolaylı bir biçimi; eksik olan, enkoder
+okuma anlarının ve ADC örneklerinin \emph{aynı saatle zaman damgalı} olması. A2 ve A3'teki sorunların ikisi de
+buradan geliyor.
+
+\section{İntegratör ofseti ve hız dalgası}
+
+\textbf{Sorun} \bel. Gerilim integratörünün ofseti, dönme hızıyla ters orantılı bir akı hatası verir; ofsetin tur
+başına ortalaması alan statikse sonradan çıkarılabilir: kayar halkalı sürekli dönüşte bir tam turda akı değişimi sıfır
+olmalıdır. Hız değişimlerinin etkisi, her açı adımının süresi akıyla birlikte kaydedilip düzeltilerek giderilebilir; ama
+deneyim, hız birkaç yüzde içinde sabitken bile bu düzeltmenin sinyal/gürültü kazancını sınırladığını gösteriyor
+[Walckiers 2011, §9.1]. Sayısal integratörlerde ofset kaymasını, sinyalin periyodikliğinden yararlanarak düzelten
+algoritmalar vardır [Arpaia ve diğ., IMEKO 2012].
+
+\textbf{Bu düzenek için} \yor. Bu düzenek integrali yazılımda alıyor ve ofseti 3. dereceden bir zaman polinomuyla
+çıkarıyor; ADC'nin $-4.59$~mV'luk ofseti sonucu etkilemiyor \bel{} (4 Kasım raporu). Hız dalgası akı yöntemiyle
+zaten giderilmiş durumda. Bu sınıf, literatürde en çok uğraşılan sınıflardan biri olmasına rağmen, burada çözülmüş
+görünüyor; kalan risk örnek kaybı (A2, A4) ve integrasyonun düşük frekans gürültüyü büyütmesi (4 Kasım raporu:
+akı artığının \%78'i 0--6~Hz bandında). İkincisi için literatürdeki ders, dönme frekansını gürültü bandından uzak
+tutmak ve pencereyi uzatmaktır.
+
+\section{Enine hareket, sehim ve titreşim}
+\label{sec:l-enine}
+
+\textbf{Sorun} \bel. Bobin dönerken mükemmel bir daire çizmiyorsa (yatak kalitesi, titreşim, sehim), kuadrupol
+alanında sahte düşük ve yüksek harmonikler oluşur. Walckiers'in basit örneğinde, kendi ağırlığıyla yatayken eğilen,
+düşeyken düz olan bir bobin plakası merkezini tur başına iki kez $d \cdot R_\text{ref}$ genliğiyle oynatır; saf
+kuadrupolde birinci mertebede sahte dipol $\delta b_1 = d$ ve sahte sekstupol $\delta b_3 = -3d$ çıkar. Sayısal
+örnek: $R_\text{ref} = 20$~mm'de 0.02~mm'lik sehim, 0.02~mm'lik eksen kayması gibi görünen bir dipol ve 30 birimlik
+bir sekstupol üretir [Walckiers 2011, §9.4, denk. 49--52]. Yani sahte merkez kayması, hareketin genliği mertebesindedir.
+Sonuç: ölçüm milini olabildiğince rijit yapmak, kaliteli yatak ve sürücü kullanmak gerekir. Sorti ve arkadaşları,
+mili ve destek yapısını Timoshenko kirişleriyle modelleyip statik deformasyonların, hizalama hatalarının ve titreşim
+modlarının ölçülen harmoniklere etkisini öngören bir magneto-mekanik model vermiştir [Sorti 2020].
+
+\textbf{Teşhis} \bel{} (sistematik hata raporu §6.6 ve literatürle uyumlu): manyetik alan dönme hızından bağımsızdır;
+mekanik etkiler çoğunlukla hıza bağlıdır. Aynı alanı birkaç hızda ölçmek ikisini ayırır.
+
+\textbf{Bu düzenek için} \yor. Bobin 20~mm yarıçaplı bir silindir yüzeyine sarılı; dönme simetrik bir taşıyıcıda
+yerçekimi sehimi tur başına iki kez değişmez, eksenin sabit bir kayması olur ve sahte harmonik üretmez. Ama taşıyıcı
+iki yönde farklı rijitse, ya da kaplin ve yataklar tur başına iki kez değişen bir yük yaratıyorsa, A1'de ölçülen
+tur başına iki kezlik açı dalgasına benzer bir \emph{enine} hareket de olabilir \hip. 6 Kasım'daki 4 ile 8~Hz arasındaki
+10~µm'lik fark bu yüzden ciddiye alınmalı.
+
+\section{Bobin kalibrasyonu}
+
+\textbf{Sorun} \bel. Bobinin etkin alanı (sarım $\times$ alan) ve dönme yarıçapı geometriden ancak sınırlı doğrulukla
+hesaplanır; bobinlerin ortalama sarım konumu çerçeveye göre birkaç mrad dönük olabilir [Walckiers 2011, §8.3.1].
+Dipol üstündeki bütün harmonikler dönme yarıçapının doğru bilinmesine dayanır ve bu yarıçap, kalibrasyon ile kullanım
+arasında yatak değişirse değişebilir [Buzio 2011, §8].
+
+\textbf{Literatürdeki çözümler} \bel.
+(1) Etkin alan, bobini düzgün bir dipol alanında ters çevirerek (flip) ölçülür [Buzio 2011].
+(2) Dönme yarıçapı, bir referans kuadrupolün içinde bobini hassas biçimde kaydırarak ölçülür: kaydırma bir dipol
+yaratır; kuadrupol gücü, kaydırma miktarı ve ortaya çıkan dipolden etkin alan ve yarıçap analitik olarak bulunur
+[Buzio 2011, denk. 27--29; Arpaia 2012]. Buzio, merkezin önce yinelemeli olarak ortalanmasını, sonra 90$^\circ$ aralıklı
+dört ölçümle tutarlılığın sınanmasını öneriyor; ``her zaman olduğu gibi, artık ölçümler doğruluğun anahtarıdır''.
+(3) İyi kalibre edilmiş, $\sim$20~mm yarıçaplı bir bobinle dipolde ana alan için $\sim$\%0.02 mutlak doğruluk ve
+yüksek harmoniklerde ana alanın 10~ppm'inin altında hata elde edilebilir [Jain 2003].
+
+\textbf{Bu düzenek için} \yor. Bu düzenekte ``referans kuadrupol'' mıknatısın kendisi ve ``hassas kaydırma'' yerine
+akım asimetrisi kullanılıyor. Kalibrasyon matrisi merkezin akımla nasıl değiştiğini ölçüyor ama ölçeğin kendisi
+bobin geometrisinden geliyor. Literatürdeki (2) yöntemi doğrudan uygulanabilir: mıknatısı ya da bobin taşıyıcısını
+bir mikrometre tablasıyla bilinen miktarda kaydırmak, A7'deki ölçek/işaret sorusunu da cevaplar.
+
+\section{Eksenin ve açının dış referansa bağlanması}
+
+\textbf{Sorun} \bel. Dönen bobin, kuadrupolün eksenini \emph{bobinin dönme eksenine göre} ve ana alanın yönünü
+\emph{bobinin açı sıfırına göre} çok iyi ölçer: alan yönü tipik olarak 0.1~mrad'den iyi, eksen kısa bobinlerde
+0.01~mm doğrulukla bulunabilir. Zorluk, bu referansların mıknatısın dış referanslarına (fiducial) ya da yerçekimine
+bağlanmasıdır [Walckiers 2011, §8.3].
+
+\textbf{Literatürdeki çözümler} \bel.
+(1) \emph{Çevirme ölçümleri.} Mıknatıs ya da bobin takımı uçtan uca (düşey eksen etrafında 180$^\circ$) çevrilir;
+bilinmeyen sabit ofset bir konfigürasyonda eklenir, öbüründe çıkar ve ikisinin yarı toplamı ve yarı farkı hem
+aranan büyüklüğü hem ofseti verir. Açı sıfırı için [Walckiers 2011, §8.3.1], dönme ekseni üzerindeki bir optik hedefin
+ofseti ve manyetik merkezin dış koordinattaki yeri için [Buzio 2011, denk. 30]; dikey bileşen için mıknatıs baş aşağı
+çevrilir [Walckiers 2011, §8.3.2].
+(2) \emph{Koordinat ölçüm makinesi (CMM) ve lazer izleyici.} XFEL kuadrupollerinde dönen bobinle bulunan merkez
+CMM ile dış referanslara 50~µm'den iyi bağlanıyor [Hedqvist 2010]; LCLS kuadrupollerinde fiducial işlemi merkez noktası
+ile pitch, roll, yaw düzlemlerini içeriyor [Wolf 2009; Anderson 2009].
+(3) \emph{Gergin tel ve titreşen tel.} Tek gergin tel (single stretched wire), mıknatıs boyunca integre alanı ölçer
+ve eksen için referans yöntem sayılır [Walckiers 2011, §5; DiMarco 2000]. Titreşen tel (vibrating wire), alternatif
+akım taşıyan telin Lorentz kuvvetiyle titreşmesine dayanır ve kuadrupol ekseninde mikrometre altı duyarlılık verir
+[Temnykh 1997; Walckiers 2011, §7].
+(4) \emph{Uzunlamasına yapı.} Uzun mıknatıslarda tam boy bir bobin ve iki uç bobini birlikte kullanılır ya da bobin
+mıknatıs boyunca kaydırılır; eksenin eğikliği ölçülür [Walckiers 2011, §8.4; Jain 2003, ``Tilt in the measuring coil
+axis''].
+
+\textbf{Bu düzenek için} \yor. Planlar klasöründeki yerçekimi referansı istemi, ivmeölçer ve
+uçtan uca çevirmeyle, literatürdeki (1) yöntemiyle birebir örtüşüyor. Merkezin dış referansa bağlanması ve mıknatıs
+boyunca eksen için henüz bir plan yok.
+
+\section{Isıl ve uyarıma bağlı merkez kayması}
+\label{sec:l-isil}
+
+\textbf{Literatürdeki bulgular} \bel.
+XFEL kuadrupolleri için Stockholm'deki dönen bobin düzeneği (adım motoru, 1~Hz, artımlı enkoder, cıva temaslı kayar
+halka) merkezin göreli konumunu 1~µm'den iyi ölçüyor. Laboratuvar $\pm0.1$~°C'de tutuluyor, soğutma suyu $\pm0.5$~°C
+oynuyor; bu koşullarda FLASH mıknatısının ekseni 12 saatte $\pm$1~µm oynamış. Akım taranırken (5--75~A) merkezin
+kayması, mıknatıs malzemesine göre değişiyor; yumuşak manyetik malzemeli prototiplerde 5~µm'nin altında. Uzun süre
+ısıtılan mıknatısta y merkezindeki değişim sıcaklık değişimiyle ilişkilendiriliyor ve başka bir çalışmadaki ``çeliğin yüksekliğinin
+değişmesi'' açıklamasına atıf yapılıyor [Hellberg 2008]. Demet tabanlı hizalamanın (BBA) çalışması için XFEL'de eksenin akım \%10 değişince $\pm$5~µm'den az,
+LCLS'te akım değişirken $\pm$3~µm'den az kayması isteniyor [Hellberg 2008; Anderson 2009]. LCLS ölçüm laboratuvarının
+sıcaklık kararlılığı 0.1~°C [Wolf 2009].
+
+\textbf{Bu düzenek için} \yor. Burada 22~K'lik bobin ısınması ve 22~µm'lik soğuk başlangıç kayması var; ortam
+sıcaklığı ölçülmüyor. Hava çekirdekli mıknatısta demir yok, ama bobin taşıyıcısının (sigma profil) ve ölçüm bobininin
+ısıl genleşmesi var. Literatürdeki düzeneklerin bu kadar küçük kaymaları ancak sıcaklığı kontrol edip ısıl dengeyi
+bekleyerek gösterebildiği akılda tutulmalı. Bu düzenek için en ucuz yol, ölçümden önce mıknatısı nominal akımda
+ısıl dengeye getirmek ve sıcaklığı kaydetmek.
+
+\section{Ortam alanı ve polarite terslemesi}
+\label{sec:l-polarite}
+
+\bel{} pEDM halka tasarımında manyetik kuadrupollerin polaritesinin terslenmesi, sistematik etkileri bastırmak için
+temel bir simetridir [Lee 2026]. Bu düzenekte de polarite rölesi var ve README bir ``polarite doğrulaması'' rutini
+tanımlıyor.
+
+\yor{} Polarite terslenince kuadrupol alanı ve merkez kaçıklığından gelen dipol işaret değiştirir; ortam alanı, güç
+kaynağının sıfır kalıntısı ve (histerezisi ihmal edilirse) yakın çelikten gelen kalıcı alan değiştirmez. Bu yüzden
+\[
+  C_n^{(\pm)} = \pm C_n^\text{mıknatıs} + C_n^\text{ortam}
+  \quad\Rightarrow\quad
+  C_n^\text{mıknatıs} = \tfrac12\left(C_n^{(+)} - C_n^{(-)}\right)
+\]
+ile arka plan, akımları sıfıra indirmeden ve aynı ısıl durumda ayrılabilir. Ayrıca iki polaritede bulunan merkezlerin
+farkı, akıma bağlı ve polaritede işaret değiştirmeyen etkilerin (ör. çeliğin histerezisi, ısınma) bir teşhisidir. Bu
+yöntemin dönen bobin literatüründe bir arka plan yöntemi olarak yaygınlığını bu taramada belgelemedim; fizik açısından
+doğrudan çıkıyor.
+
+\section{Tartışma: literatür ile bu düzeneğin karşılaştırması}
+
+Tablo~\ref{tab:karsilastirma} yukarıdaki sınıfları bu düzenekle yan yana koyuyor.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{lYY}
+\toprule
+Hata sınıfı & Literatürdeki tipik çözüm & Bu düzenekte \\
+\midrule
+Ana harmoniğin baskınlığı & Kompanzasyonlu (bucked) bobin düzenekleri, 300--2000 bastırma & Tek teğet bobin; ikinci dik bobin var, karşılaştırma yapılmadı \\
+Açı / enkoder & Bobin miline rijit enkoder, enkoderle tetiklenen integratör, uçtan uca çevirme & Ayrı kartta enkoder, iki saat yazılımda eşleştiriliyor; tur başına hata ölçülmedi \\
+İntegratör ofseti, hız dalgası & Tam tur koşulu, ileri-geri ortalama, ofset algoritmaları & Akı yöntemi ve polinom; çözülmüş görünüyor \\
+Enine hareket, sehim & Rijit mil, kaliteli yatak; hız taraması ile teşhis; magneto-mekanik model & Şaft sabitlendi; 4/8~Hz'de 10~µm fark kaldı \\
+Bobin kalibrasyonu & Dipolde çevirme; referans kuadrupolde hassas kaydırma & Geometriden; bağımsız ölçek testi yok \\
+Dış referans & Çevirme ölçümleri, CMM/lazer izleyici, gergin/titreşen tel & Yok; yerçekimi için plan hazır \\
+Isıl kayma & $\pm$0.1--0.2~°C oda, ısıl denge, sıcaklık kaydı & Sıcaklık ölçülmüyor; soğuk başlangıçta 22~µm \\
+Arka plan & (demirsiz mıknatıslarda) ortam ölçümü, polarite terslemesi & Akımsız arka plan, her 3 noktada \\
+\bottomrule
+\end{tabularx}
+\caption{Literatürdeki çözümler ve bu düzeneğin durumu.}
+\label{tab:karsilastirma}
+\end{table}
+
+\yor{} İki fark öne çıkıyor. Birincisi, bu düzenek ``dönen bobin + kapalı çevrim akım düzeltmesi'' birleşimi; merkez
+burada yalnızca ölçülmüyor, akımlarla sıfırlanıyor. Bunun sonucu şu: ölçümdeki her \emph{sistematik} sahte dipol
+(enkoder hatası, 2/tur hareket, çelik) doğrudan merkezleme hatasına dönüşüyor, \emph{rastgele} hatalar ise
+ortalamayla küçülüyor. Literatürdeki ``önce ölçüm zincirini karakterize et'' adımı bu yüzden burada daha da önemli.
+İkincisi, düzeneğin elektronik mimarisi (döner kartta ADC, ayrı kartta enkoder, kayar halka üzerinden seri hat)
+literatürdeki ``enkoder darbesiyle tetiklenen integratör'' mimarisinden farklı; bu farkın bedeli A2--A4'teki sorunlar
+ve çözümü zaman damgası.
+
+\section{Sonuç}
+
+Taranan kaynaklar, dönen bobin sistemlerinin olgunlaşmasında üç adımı tekrar tekrar gösteriyor: (1) ölçüm
+zincirinin kendi hatalarını (açı, integratör, mekanik hareket) bağımsız testlerle ölçmek ve kompanzasyon, rijit
+mekanik ve iyi tetikleme ile küçültmek; (2) bobini bilinen bir alanda ya da bilinen bir kaydırmayla kalibre etmek; (3)
+ölçülen ekseni ve açıyı çevirme ölçümleriyle ve harici araçlarla dış referanslara bağlamak. Bu düzenek (1)'in ortasında:
+hız dalgası, integratör ofseti ve örnek kaybı için yazılımda iyi çözümler var, ama enkoderin tur başına hatası ve
+mekanik hareket bağımsız olarak ölçülmedi. (2) ve (3) henüz yapılmadı \yor.
+
+%=====================================================================
+\part{Öneriler}
+%=====================================================================
+
+Bu kısımda önerileri üç gruba ayırdım: donanıma dokunmadan hemen yapılabilecekler, kısa donanım testleri ve
+donanım değişiklikleri. Her öneride ne yapılacağını, neden yapılacağını ve sonucun nasıl doğrulanacağını
+yazdım. Donanım testlerinin hepsi motoru ya da akımları çalıştırıyor; her biri için ayrı onay gerekir.
+
+\section{Donanıma dokunmadan (yazılım ve analiz)}
+
+\textbf{Ö1. Sıçrama ölçütünü basamak ölçütüyle değiştirmek} (A2). Her aday noktada iki yanın medyan farkı; kenarlarda
+pencereyi kısaltmak; eşik $\sim$0.5 örnek. Kayıtlı verideki 41 sağlıklı ölçüm 0.08--0.25, kayıplar 1.27 ve 6.83
+veriyor \olc. Mevcut ölçüt bir süre günlükte yan yana yazılmaya devam edebilir. Doğrulama: mevcut testler
+(sistematik hata raporundaki kayıp benzetimleri) ve kayıtlı bütün ham dosyalarda iki ölçütün karşılaştırması.
+
+\textbf{Ö2. ``Üç ret $\to$ motor durur'' kuralını yumuşatmak} (A2, 18 Kasım raporu §6 madde 2). Ret durumunda ölçümü
+yeniden almak, motoru yalnızca ağır bozulmada (yüksek artık, rotor çevrimdışı, ardışık çok sayıda kayıp)
+durdurmak.
+
+\textbf{Ö3. Yakınsama ölçütünü gürültüye bağlamak} (D1). Örneğin: son $k$ (2--3) yinelemenin merkezlerinin ortalaması
+tolerans içinde ve ortalamanın standart hatası toleransın yarısından küçükse bitir; değilse $\alpha$'yı küçült.
+Literatürdeki ``artık ölçümler doğruluğun anahtarıdır'' ilkesiyle uyumlu [Buzio 2011]. Simülatörde gürültü ve 10--20~s'lik
+yavaş dalgalanma eklenerek denenebilir.
+
+\textbf{Ö4. Kalibrasyon denetimlerini kuadrupol çerçevesine taşımak} (D2) ve eski dokuz kalibrasyonu yeni denetimle
+yeniden değerlendirmek (planlarda madde 2).
+
+\textbf{Ö5. Ham verilerin yedeği} (E2). \kod{kayitlar/} ve \kod{calistirmalar/} için ikinci bir kopya (harici disk ya da
+bulut). Analizlerin hepsi bu verilere dayanıyor.
+
+\textbf{Ö6. Tek çekirdek} (E2). Üç çalıştırma yolunu ortak bir çekirdekte birleştirmek (planlarda madde 14). Bu,
+aşağıdaki testlerin hepsinin aynı kod yolundan geçmesini de sağlar.
+
+\section{Kısa donanım testleri (her biri ayrı onayla)}
+
+Aşağıdaki testlerin sırası, ucuzdan pahalıya ve en büyük belirsizlikten küçüğe göre. Hepsi mevcut düzenekle
+yapılabilir.
+
+\textbf{T1. İki bobin karşılaştırması: enkoder hatası testi} (A1; sistematik hata raporu §7 madde 5). Merkezlenmiş
+akımlarda ``Düz bobin A'' ve ``Düz bobin B'' ile, her biri kendi açı referansıyla, art arda 10'ar ölçüm (10~s).
+Beklenen: enkoder hatası yoksa iki bobin aynı merkezi verir; varsa farkları, hatanın büyüklüğünü ve yönünü verir
+(eski benzetimde bobin B'nin sahte kayması bobin A'nınkinin 90$^\circ$ döndürülmüşüdür). Süre: $\sim$10 dakika.
+Not: iki bobinin açı sıfırları farklı olduğundan karşılaştırma kuadrupol çerçevesinde ($\psi = \tfrac12\arg C_2$ kadar
+döndürülmüş) yapılmalı.
+
+\textbf{T2. Hız taraması} (A1, A6). Aynı akımlarda 4, 6, 8, 10, 12~Hz'de (enkoder hattının temiz kaldığı aralıkta) 10'ar
+ölçüm. Merkez hıza bağlıysa mekanik bir etki var. Ayrıca A1'deki tur başına açı dalgasının genliği hızla değişiyorsa
+gerçek hız dalgasıdır; sabit kalıyorsa enkoderin geometrik hatasıdır \yor.
+
+\textbf{T3. İleri-geri dönüş ve gecikme ölçümü} (A5). Yazılımdaki ``Gecikme ölç'' iki--üç kez; değer
+\kod{olcum.gecikme\_ms}'e yazılır. Aynı alan $+8$ ve $-8$~Hz'de ölçülür. Kalan fark, yöne bağlı bilinmeyen bir etkiyi
+gösterir. Yerçekimi referansı işinden önce gerekli.
+
+\textbf{T4. Polarite terslemesi ile merkez} (B1, B2; \S\ref{sec:l-polarite}). Merkezlenmiş akımlarda $+$ ve $-$
+polaritede ölçüm. İki merkezin farkı akıma bağlı ve polariteyle işaret değiştirmeyen etkileri, yarı farkları ise
+arka plansız harmonikleri verir. Ortam alanının bu yöntemle mi akımsız ölçümle mi daha iyi çıkarıldığı da
+görülür.
+
+\textbf{T5. Bilinen mekanik kaydırma: ölçek ve işaret} (A7; Buzio 2011; Arpaia 2012). Mıknatıs ya da bobin taşıyıcısı
+bir mikrometre tablasıyla $\pm x$ ve $\pm y$ yönünde 100--200~µm kaydırılır. Beklenen: merkez aynı büyüklükte ve
+beklenen işaret/yönde değişir; oran, bobinin dönme yarıçapının (ölçeğin) bir kalibrasyonudur. Kaydırma
+doğrulukla yapılamıyorsa en azından işaret ve yön sınanır.
+
+\textbf{T6. Tekrarlanabilirlik ve uzun ortalama.} Merkezlenmiş akımlarda 30 ölçüm (10~s); ortalamanın standart hatası ve
+Allan sapması. Bu, Ö3'teki ölçütün sayılarını verir ve 10--20~s'lik yavaş dalgalanmanın kaynağına ipucu olur.
+
+\textbf{T7. Çelik kontrolü} (B2). Sigma profil somunları ve cıvatalar bir mıknatısla kontrol edilir; çelik olanlar
+manyetik olmayan paslanmaz çelik (östenitik, A2/A4 sınıfı) ya da pirinç olanlarla değiştirilir. Önce ve sonra kısa bir merkezleme.
+
+\textbf{T8. Isıl izleme} (C1, C2). Mıknatısa ve ölçüm bobininin yakınına birkaç sıcaklık sensörü (ör. PT100 ya da
+DS18B20) ve bir bobin devresine düşük sıcaklık katsayılı bir şönt ile multimetre (ya da bir DCCT); soğuk başlangıçlı
+2--3 saatlik izleme. Merkez kayması sıcaklıkla mı, bağımsız ölçülen akımla mı gidiyor, ayrılır.
+
+\section{Donanım değişiklikleri}
+
+\textbf{H1. Firmware: zaman damgası ve örnek sayacı} (A2--A4). Her ADC örneğine bir sayaç, her enkoder okumasına
+ölçüldüğü anın (aynı saatle) zaman damgası. Bu, örnek kaybını kesin yakalar, okuma zamanı saçılımını (A3) ortadan
+kaldırır ve ``okuma saati'' tahminini gereksiz kılar. Literatürdeki enkoderle tetiklenen ya da zaman damgalı
+ölçümün karşılığı [Arpaia 2007; Walckiers 2011]. CRC yaması da bununla birlikte yüklenmeli.
+
+\textbf{H2. Enkoderin bobin miline rijit bağlanması ve index (Z) kanalı} (A1). Enkoder bobin milinin üzerinde
+değilse (motor tarafındaysa) aradaki kaplin her turda açı hatası verebilir; doğrudan bağlantı ya da burulmasız bir
+kaplin [Walckiers 2011, §9.2]. Index kanalı her oturumda aynı açı sıfırını verir; kalibrasyon matrisi döndürülmeden
+kullanılır, yerçekimi referansı ara sıra denetlenir.
+
+\textbf{H3. İvmeölçer ile yerçekimi referansı} (D3). Hazır plana göre; uçtan uca çevirme literatürdeki yöntemle aynı
+[Walckiers 2011, §8.3.1].
+
+\textbf{H4. USB yalıtımı ve yeniden bağlanma} (E1). Güç kaynaklarına giden USB kabloları motor sürücüsü ve kayar
+halkadan uzak; yalıtımlı USB hub ya da ferrit; programın kopan kaynağa kendiliğinden yeniden bağlanması. Mümkünse
+kaynaklara LAN ile bağlanmak.
+
+\textbf{H5. Kayar halka ve kablo sabitlemesi} (A4, A6). Hızı 15~Hz'in üstüne çıkarmak, dönme frekansını 0--6~Hz
+gürültü bandından uzaklaştırır ve sinyali büyütür; bunun önündeki engel kayar halka kutusunun mekanik kararlılığı.
+
+\textbf{H6. Uzun vade: dış referans ve eksen.} Merkezin mıknatısın dış referanslarına bağlanması (dönme ekseninde
+optik hedef ve çevirme, Buzio 2011) ve mıknatıs boyunca eksen için bobinin eksen boyunca kaydırılması ya da bir gergin
+tel ile çapraz kontrol [Walckiers 2011, §5]. pEDM'in 1--10~µm'lik hizalama hedefi için sonunda gerekli olacak \yor.
+
+\section{Önerilen sıra}
+
+\begin{enumerate}
+\item Ö1, Ö2, Ö5 (bir oturumda, donanımsız). Ö1 ve Ö2, bir sonraki lab gününde ölçümlerin yarısının reddedilmesini
+önler.
+\item İlk lab gününde: T1 (iki bobin), T2 (hız taraması), T3 (gecikme). Üçü birlikte bir saatten kısa sürer ve A1'deki
+en büyük belirsizliği cevaplar.
+\item Ö3 ve T6 (yakınsama ölçütü ve tekrarlanabilirlik).
+\item T4 (polarite), T7 (çelik), T5 (mekanik kaydırma).
+\item H1 ve H2 (firmware ve enkoder); ardından T1--T2 tekrarlanır.
+\item T8 (ısıl), H3 (ivmeölçer), H6 (dış referans).
+\end{enumerate}
+
+\appendix
+\section{Ek: enkoder açı hatasının merkeze etkisi}
+\label{ek:enkoder}
+
+Bu ekte denklem~(\ref{eq:enkoder})'ün nereden geldiğini adım adım gösteriyorum.
+
+Teğet bobinin iki iletkeni, dönen çerçevede $z_1 = R e^{i\alpha}$ ve $z_2 = R e^{-i\alpha}$ noktalarında
+($R = 20$~mm, $\alpha = 45^\circ$). Bobinin $n$. harmoniğe duyarlılığı
+\[
+  K_n = \frac{z_2^n - z_1^n}{n\, r_\text{ref}^{\,n-1}} = \frac{-2i\,R^n \sin(n\alpha)}{n\, r_\text{ref}^{\,n-1}}
+\]
+olur. Buradan $|K_1| = 2R\sin45^\circ = \sqrt2\,R$ ve $|K_2| = R^2/r_\text{ref}$ (çünkü $\sin 90^\circ = 1$). Saf bir
+kuadrupolde akı $\Phi(\theta) \propto \mathrm{Re}[K_2 C_2 e^{2i\theta}]$. Enkoder gerçek açı $\theta$ yerine
+$\theta + \varepsilon \sin\theta$ okursa, yazılım akıyı okunan açıya göre ayrıştırır. Birinci mertebede
+\[
+  e^{2i(\theta - \varepsilon\sin\theta)} \approx e^{2i\theta}\,(1 - 2i\varepsilon\sin\theta)
+  = e^{2i\theta} - \varepsilon\,(e^{3i\theta} - e^{i\theta}),
+\]
+yani akıda $\varepsilon K_2 C_2$ genlikli bir $e^{i\theta}$ terimi belirir. Yazılım bunu $C_1 K_1$ diye okur:
+$|C_1| = \varepsilon |K_2| |C_2| / |K_1|$. Merkez formülüne koyunca
+\[
+  |\delta z_c| = r_\text{ref}\,\frac{|C_1|}{|C_2|} = r_\text{ref}\,\varepsilon\,\frac{|K_2|}{|K_1|}
+  = r_\text{ref}\,\varepsilon\,\frac{R^2 / r_\text{ref}}{\sqrt2\,R} = \frac{R}{\sqrt2}\,\varepsilon .
+\]
+Sayıyla: $R/\sqrt2 = 14.14$~mm; 1 yay dakikası $= \pi/(180 \times 60) = 0.291$~mrad; çarpım
+$14.14~\text{mm} \times 0.291\times10^{-3} = 4.11$~µm. \kod{analiz.py}, projenin kendi \kod{olcum\_hesapla}
+işlevine bu hatayı taşıyan sentetik bir 8~Hz, 10~s'lik sinyal verip aynı sonucu buluyor: 1 yay dakikasında 4.11~µm,
+5 yay dakikasında 20.57~µm; faz 0$^\circ$ ve 90$^\circ$ için aynı \olc. Ekim'deki sistematik hata raporunun
+``1 yay dakikası $\to$ 5.8~µm'' sayısı, o zamanki (yanlış) bobin geometrisine (100 × 20~mm, eksene 20~mm) aitti;
+güncel geometride 4.1~µm \yor.
+
+\section{Ek: bu belgedeki sayıların kaynağı}
+
+\begin{itemize}
+\item \kod{analiz.py}: okuma saati artığı ve iki sıçrama ölçütü (18 Kasım 15:37 ve 16:30 oturumlarının bütün
+merkezleme ölçümleri), okuma zamanı saçılımı (12, 17, 18 Kasım), benzetim, tur içi açı dalgası (12 ve 18 Kasım), enkoder
+hatasının sahte merkezi. Çıktı: \kod{sonuclar.json}, \kod{sekil1\_sicrama.pdf}, \kod{sekil2\_aci\_dalgasi.pdf}.
+\item Diğer bütün sayılar depodaki raporlardan: \kod{donen\_bobin/OLCUM\_RAPORU\_2026-11-04.md},
+\kod{donen\_bobin/SISTEMATIK\_HATALAR\_RAPORU.md}, \kod{MERKEZLEME\_RAPORU\_2026-11-06.md},
+\kod{raporlar/kararlilik\_2026-11-12/}, \kod{raporlar/izleme\_2026-11-17/}, \kod{raporlar/merkezleme\_2026-11-18/},
+\kod{planlar/YAPILACAKLAR.md}.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+\bibitem{davies} W.~G. Davies, ``The theory of the measurement of magnetic multipole fields with rotating coil
+magnetometers'', \emph{Nucl. Instrum. Methods A} \textbf{311} (1992) 399--436. (Tam metin okunmadı.)
+\bibitem{jain} A. Jain, ``Harmonic coils'', USPAS ders notları, Santa Barbara, 2003; ayrıca CAS ``Measurement and
+Alignment of Accelerator and Detector Magnets'', CERN-98-05 (1998).
+\bibitem{walckiers} L. Walckiers, ``Magnetic measurement with coils and wires'', CAS ``Magnets'', Bruges 2009,
+CERN-2010-004; arXiv:1104.3784.
+\bibitem{buzio} M. Buzio, ``Fabrication and calibration of search coils'', CAS ``Magnets'', Bruges 2009, CERN-2010-004;
+arXiv:1104.0803.
+\bibitem{arpaia07} P. Arpaia, A. Masi, G. Spiezia, ``A digital integrator for fast and accurate measurement of magnetic
+flux by rotating coils'', \emph{IEEE Trans. Instrum. Meas.} \textbf{56} (2007) 216--220. (Özeti okundu.)
+\bibitem{arpaia12} P. Arpaia, M. Buzio, G. Golluccio, L. Walckiers, ``In situ calibration of rotating sensor coils for
+magnet testing'', \emph{Rev. Sci. Instrum.} \textbf{83} (2012) 013306, doi:10.1063/1.3675578. (Özeti okundu.)
+\bibitem{arpaiaofs} P. Arpaia ve diğ., ``Offset correction in a digital integrator for rotating coil measurements'',
+IMEKO World Congress, 2012. (Özeti okundu.)
+\bibitem{sorti} S. Sorti, C. Petrone, S. Russenschuck, F. Braghin, ``A magneto-mechanical model for rotating-coil
+magnetometers'', \emph{Nucl. Instrum. Methods A} \textbf{984} (2020) 164599. (Özeti okundu.)
+\bibitem{hellberg} F. Hellberg ve diğ., ``Investigation of quadrupole magnets for the XFEL project using a rotating coil
+setup'', FEL08, Gyeongju, TUPPH044.
+\bibitem{hedqvist} A. Hedqvist ve diğ., ``XFEL activities at MSL: undulator temperature compensation and quadrupole
+fiducialization'', FEL2010, Malmö, THPC12.
+\bibitem{wolf} Z. Wolf ve diğ., ``LCLS undulator system tuning and magnetic measurements'', PAC09, Vancouver,
+MO6PFP088.
+\bibitem{anderson} S. Anderson, K. Caban, H.-D. Nuhn, E. Reese, Z. Wolf, ``Magnetic measurement results of the LCLS
+undulator quadrupoles'', SLAC, OSTI 1022518. (Özeti okundu.)
+\bibitem{temnykh} A. Temnykh, ``Vibrating wire field-measuring technique'', \emph{Nucl. Instrum. Methods A}
+\textbf{399} (1997) 185--194. (Atıf yoluyla.)
+\bibitem{dimarco} J. DiMarco ve diğ., ``Field alignment of quadrupole magnets for the LHC interaction regions'',
+\emph{IEEE Trans. Appl. Supercond.} \textbf{10} (2000) 127--130. (Özeti okundu.)
+\bibitem{lee} J. Lee, S. Haciomeroglu, H. Huang, F. Meot, W. Morse, Z. Omarov, Y.~K. Semertzidis, ``Study of
+systematic effects in the proton EDM experiment with a symmetric-hybrid ring design'', \emph{Phys. Rev. Accel. Beams}
+\textbf{29} (2026) 094701.
+\end{thebibliography}
+
+\end{document}

@@ -26,7 +26,7 @@
 \title{Dönen bobinle elektriksel merkezleme:\\ sistemdeki sorunlar, literatürdeki sistematik hatalar ve öneriler\\[0.4em]
 \large Kayıtların ve raporların gözden geçirilmesi, literatür taraması (26 Kasım 2026)}
 \author{Hazırlayan: Claude (Anthropic)}
-\date{26 Kasım 2026 \\ \small [v2] aynı gün: \kod{DONEN\_BOBIN\_REHBERI.md}'ye atıflar eklendi}
+\date{26 Kasım 2026 \\ \small [v2] aynı gün: \kod{DONEN\_BOBIN\_REHBERI.md}'ye atıflar eklendi \\ {[v3]} 27 Kasım: kendi dönen bobin literatür koleksiyonunuzdan 7 PDF okundu; bucking değerlendirmesi düzeltildi}
 
 \begin{document}
 \maketitle
@@ -57,7 +57,11 @@ geometrisinde her 1 yay dakikalık (0.29~mrad) hata merkezi 4.1~µm kaydırır v
 \olc. Ham veride enkoder açısının düzgün dönmeden sapması tur başına bir kez 0.9--1.4 yay dakikası çıkıyor ve fazı
 ölçümden ölçüme sabit \olc. Bunun ne kadarı gerçek hız dalgası (zararsız), ne kadarı enkoder hatası (zararlı),
 eldeki veriyle ayrılamıyor; en kötü durumda 4--6~µm'lik bir sahte merkez demek \yor. Ayırt etmek için literatürde
-standart olan testler (iki bobin karşılaştırması, uçtan uca çevirme) var ve bu düzenekte yapılabilir.
+standart olan testler (iki bobin karşılaştırması, uçtan uca çevirme) var ve bu düzenekte yapılabilir. [v3] Ayrıca nedeni
+bilinmeden de çözülebilir: kuadrupol duyarlılığı sıfır olan bir bobin birleşimi (bucking) bu sızmayı bastırır; kendi
+koleksiyonunuzdaki makalelerde merkez böyle ölçülüyor. Bu bobin geometrisiyle sayısal benzetimde 4.11~µm'lik sahte
+merkez, ikinci bobinin etkin alanı \%0.1--5 yanlışken 0.003--0.145~µm'ye iniyor \olc{} (Bölüm~\ref{sec:l-bucking}, Ek~\ref{ek:bucking}).
+Ön koşul, iki bobinin eşzamanlı okunması; firmware tek ADC giriş çifti seçiyor görünüyor \hip.
 \item \textbf{``Okuma saati sıçraması'' ölçütü yapısal olarak sınırda.} Ölçüt, sağlıklı veride de
 0.46--0.70 veriyor ve pencere uzadıkça büyüyor \olc. Nedeni, enkoder okumalarının zamanlamasındaki yaklaşık
 45~µs'lik saçılım ile ölçütün bir ``en uç değer'' istatistiği olması \yor. Aynı veriye uyguladığım basit bir
@@ -213,7 +217,8 @@ sabitlenirken mekanik bağlantının değiştiğini düşündürüyor \hip. Tur 
 etkisi küçüktür (eski benzetimde 1 yay dakikasında 0.05~µm) \bel.
 
 \textbf{Neden önemli.} Bu hata, şu anki 5~µm'lik tolerans ile aynı büyüklükte ve merkezleme onu gördüğü merkeze
-katar. Yani ``merkez $(2.5,\,-1.4)$~µm'' sonucu, bu hata kadar yanlış olabilir.
+katar. Yani ``merkez $(2.5,\,-1.4)$~µm'' sonucu, bu hata kadar yanlış olabilir. [v3] Çözüm için nedenin bilinmesi şart
+değil: bucking ile bastırma benzetimi Bölüm~\ref{sec:l-bucking}'de ve Ek~\ref{ek:bucking}'de.
 
 \subsection{A2. ``Okuma saati sıçraması'' ölçütü yapısal olarak sınırda}
 \label{sec:a2}
@@ -302,7 +307,9 @@ veriyor; o iş başlamadan bir kez ölçülmeli.
 
 \subsection{A6. Mekanik: tek bobin, kompanzasyon yok, titreşim ve düşük frekans gürültü}
 
-\bel{} Bobin tek bir teğet bobin; ana sinyali iptal eden ikinci bir bobin (kompanzasyon, bucking) yok; rehber [v2]
+\bel{} Ana sinyali iptal eden bir bobin birleşimi (kompanzasyon, bucking) kullanılmıyor: ölçüm tek bir teğet bobinden (A)
+alınıyor. [v3] İkinci düz bobin (B) var, ama program kanalı sırayla seçiyor ve firmware ADC'nin tek bir giriş çiftini
+(INPMUX) okuyor görünüyor; yani iki bobin eşzamanlı okunmuyor \hip{} (\kod{src/rotor.cpp}). Rehber [v2]
 bunu büyük laboratuvarlardaki uygulamayla karşılaştırarak not ediyor (\kod{DONEN\_BOBIN\_REHBERI.md}, §6.2--6.3). Milde
 19.7~Hz'de bir titreşim ölçülmüş (12 Kasım raporu). Mıknatıssız ölçümde gerilimdeki 0.5--5~Hz gürültü, motor
 dönerken 6 kat artıyor ve akı artığının \%78'i 0--6~Hz bandında (4 Kasım raporu). 6 Kasım'da şaft sabitlenmeden
@@ -455,6 +462,15 @@ temperature stability rotating coil'', ``vibrating wire Temnykh'', ``field align
 Temnykh 1997, DiMarco 2000, Anderson 2009) yalnızca özetleri ya da başka kaynaklardaki atıfları okudum; bu kaynaklara
 dayanan cümleler buna göre ihtiyatlıdır.
 
+\textbf{[v3] Kendi koleksiyonunuz.} İlk sürümü yazarken \kod{\~{}/projeler/dönen bobin/MGFv0.5/papers/} klasöründeki ve
+masaüstündeki \kod{rotating coil elektroniği} klasöründeki dokümanların varlığından haberim yoktu; bu klasörlerde
+bulduklarımı ayrı bir adımda okudum. Metne çevirip tam okuduklarım: Spencer vd. 2005 (SLAC), Yang vd. 2021 (HEPS-TF),
+Zhou vd. 2010 (CSNS), Zhang vd. 2001 (SSRF), Rogacki vd. 2020 (CERN) ve Walckiers 2011 (zaten okunmuştu). Chen 2018
+(89 sayfalık yüksek lisans tezi, dönen tel yöntemi) için yalnızca özeti okudum. Aynı klasördeki not dosyalarından
+yararlanmadım: adında ya da ilk satırında ChatGPT/Gemini geçenler yapay zekâ üretimi ders notları, bağımsız literatür
+sayılmaz; iki dosyanın (\kod{Precision\_Quadrupole\_Metrology}, \kod{Quadrupole\_Harmonic\_Metrology}) metni çıkarılamadı
+(taranmış görüntü olabilir), okunmadı.
+
 \textbf{Kapsam dışı kalanlar.} INSPIRE-HEP, OSTI ve IEEE Xplore doğrudan sorgulanmadı; IMEKO ve IEEE TAS (MT
 konferansları) arşivleri tam metin taranmadı. \textbf{Dört bağımsız bobinin akımlarıyla elektriksel merkezleme} için
 doğrudan bir eşleşme bulamadım; yalnızca benzer fikirler var (çift bobinlerin akım oranıyla eksen kaydıran elektron
@@ -480,11 +496,40 @@ kutuplu bir mıknatısta \emph{enine titreşimin} ürettiği sahte harmonikler b
 ``Transverse vibrations'', ``Torsional errors'']. Kompanzasyon analog (sinyaller kayıttan önce toplanır) ya da sayısal
 (her bobin ayrı kaydedilir, toplama ölçülen katsayılarla yazılımda yapılır) olabilir [Jain 2003].
 
-\textbf{Bu düzenek için} \yor. Kompanzasyon yüksek harmonikleri ölçmekte kesin bir kazanç. Merkez ölçümünde ise
-dikkat gerekir: merkez için $C_1$ ve $C_2$'nin \emph{kendisi} gerekir ve bunlar kompanze olmayan (``mutlak'') bobinden
-okunur. Yani kompanzasyon bu düzenekte merkezdeki sahte dipolü doğrudan gidermez; ama iki bobin karşılaştırması
-(A1), hız ve titreşim teşhisi ve yüksek harmonikler için çok değerli. Elde zaten birbirine dik iki ``düz bobin'' var;
-ayrı kanallardan kaydedilebiliyorlarsa sayısal karşılaştırma için donanım hazır.
+\textbf{[v3] Kendi koleksiyonunuzdaki makalelerden} \bel.
+\begin{itemize}
+\item SLAC'te mikrometre altı merkez kararlılığı için kurulan düzenekte iki bobin var: şiddet ölçümünde seri toplanıyor,
+\emph{merkez ve harmonik ölçümünde seri zıt bağlanıyor (``bucked'')}, böylece ana kuadrupol alanı kısmen sönüyor ve
+geriye kalan tek terimlerin sinyal/tam ölçek oranı iyileşiyor. Merkez, dipolün kuadrupole oranından bulunuyor
+[Spencer 2005, §II.C].
+\item IHEP'te (HEPS-TF) iki bobin sinyali, aynı enkoder tetiklerinde iki ayrı integratör kanalına kaydediliyor; bucked
+sinyal, FFT'den bulunan bir ağırlıkla iki mutlak sinyalin toplanmasıyla \emph{yazılımda} üretiliyor (bucking oranı
+$\sim$110). Merkez tekrarlanabilirliği farklı günlerde yatayda 1.5, düşeyde 2.5~µm [Yang 2021]. CSNS'te aynı
+yaklaşım: $\Phi_\text{bucked} = \Phi_\text{dış} - f\,\Phi_\text{iç}$, $f = 1.008$ FFT'den, bucking oranı 128;
+``kabul edilebilir değer yaklaşık 100'' [Zhou 2010]. SSRF'de de bucking oranı $\sim$100 [Zhang 2001].
+\item CERN tarayıcısında kompanzasyon, bağlı bütün bobinler aynı titreşim kiplerine maruz kaldığı için mekanik titreşimin
+ve yer değiştirmelerin etkisini azaltıyor; iki en dış bobini zıt kutuplarla bağlayan ``gradyan bobin düzeni'' bobin
+konumlandırma hatalarına duyarsız ve iki kat büyük sinyal veriyor [Rogacki 2020, §1 ve §4.2].
+\end{itemize}
+
+\textbf{[v3] Düzeltme: bu düzenek için} \yor. İlk sürümde ``kompanzasyon merkezdeki sahte dipolü doğrudan gidermez''
+demiştim; bu yanlıştı. Jain'in kuralına göre enkoder (burulma) hatasının ürettiği sahte harmonik, bobinin $n$.
+harmoniğe duyarlılığıyla orantılıdır; kuadrupolde $n = 2$. Bucked bir bobin birleşiminin kuadrupol duyarlılığı
+$K_2 \approx 0$ olduğundan enkoderin kuadrupol sinyalini dipole sızdırması da kalmaz. Merkez için gereken dipol bucked
+birleşimden, $C_2$ ise tek bobinden okunur (Spencer ve Yang'ın yaptığı gibi). Bunu bu düzeneğin geometrisiyle sınadım
+(\kod{bucking\_enkoder.py}, Ek~\ref{ek:bucking}). Saf kuadrupol, 8~Hz, tur başına 1 yay dakikası enkoder hatası: tek
+bobinde sahte merkez 4.11~µm. İkinci bobin ilkinin $90^\circ$ ya da $180^\circ$ döndürülmüş kopyası ve ağırlık eşit
+etkin alanı varsayarak kuadrupolü sıfırlıyorsa, ikinci bobinin etkin alanı \%0.1, \%0.5, \%1, \%5 yanlışken sahte
+merkez $90^\circ$ için 0.003, 0.015, 0.029, 0.145~µm ($180^\circ$ için biraz daha küçük) \olc. Yani bucking, enkoder
+hatasının \emph{nedeni} bilinmese de etkisini yaklaşık 28 ila 2000 kat bastırıyor.
+
+Bunun iki ön koşulu var ve ikisi de doğrulanmadı. (1) İki bobinin \emph{aynı zaman ekseninde} kaydedilmesi:
+firmware tek bir INPMUX değeriyle bir ADC giriş çifti okuyor ve program kanalı sırayla seçiyor; ADS1263'ün ikinci
+ADC'siyle eşzamanlı okuma bu çalışmada araştırılmadı \hip. Alternatif, iki bobini tek girişe seri zıt bağlamaktır
+(analog bucking); bu elle yeniden kablolama demek. (2) İki bobinin mildeki açısal konumu: rehber bir yerde
+``simetrik'', başka yerde ``birbirine dik'' diyor; benzetimde ikisi de çalışıyor ama dipol ölçeği bobinler arası
+açıya bağlı, bu açının bilinmesi gerekir. Bunun dışında iki bobin karşılaştırması (A1), hız ve titreşim teşhisi ve
+yüksek harmonikler için de değerli.
 
 \section{Açı ve enkoder hataları}
 \label{sec:l-enkoder}
@@ -509,7 +554,12 @@ arasında toplanır; CERN'ün ``Fast Digital Integrator'' (FDI) bu amaçla geli�
 örneklenen sistemlerde her enkoder darbesinin \emph{zamanı} kaydedilir ve akı bu zamanlara enterpole edilir.
 (3) Açı sıfırının kalibrasyonu için mıknatıs ya da bobin+enkoder takımı uçtan uca çevrilir [Walckiers 2011,
 §8.3.1; Buzio 2011, §8].
-(4) Kompanzasyonlu bobin düzenekleri gerekli açı hassasiyetini azaltır [Walckiers 2011, §9.3].
+(4) Kompanzasyonlu bobin düzenekleri gerekli açı hassasiyetini azaltır [Walckiers 2011, §9.3]; [v3] bu düzenekte
+doğrudan sınaması Bölüm~\ref{sec:l-bucking}'de. (5) [v3] Enkoder darbelerini gerilimle \emph{aynı veri toplama
+cihazında, aynı zaman ekseninde} örneklemek: CSNS düzeneğinde 8192 darbelik enkoder dinamik sinyal toplayıcının bir
+kanalına veriliyor, tetik noktaları yazılımda bulunuyor ve akı 16 darbelik gruplar üzerinden integre ediliyor; integral
+aralığı süresinin standart sapması $1.57\times10^{-4}$~s [Zhou 2010, §4]. SLAC düzeneğinde bobin bir yönde 13, ters
+yönde 13 tur dönüyor, yalnız ortadaki 8 tur kullanılıyor ve bu dört kez tekrarlanıyor [Spencer 2005, §II.A].
 
 \textbf{Bu düzenek için} \yor. Bu düzenekte açı, ayrı bir karttaki enkoderden 1~ms'de bir okunup başka bir karta
 gönderiliyor ve ADC örnekleri ayrı bir saatle alınıyor. Yazılım iki saati yeniden eşleştiriyor (okuma saati). Bu,
@@ -571,6 +621,11 @@ dört ölçümle tutarlılığın sınanmasını öneriyor; ``her zaman olduğu 
 (3) İyi kalibre edilmiş, $\sim$20~mm yarıçaplı bir bobinle dipolde ana alan için $\sim$\%0.02 mutlak doğruluk ve
 yüksek harmoniklerde ana alanın 10~ppm'inin altında hata elde edilebilir [Jain 2003].
 
+(4) [v3] HEPS-TF'de bobin yüksek duyarlıklı bir tablayla $y$ yönünde 0.145~mm kaydırılınca ölçülen merkez $y$'de
+0.1446~mm, $x$'te 0.0033~mm değişmiş [Yang 2021]: ölçek, işaret ve yön doğrulamasının kendisi (bizim T5). CERN
+tarayıcısında dönme yarıçapı bobini 10~mm kaydırarak kalibre ediliyor; 10~µm konumlama doğruluğu \%0.1'lik, beş
+tekrarla \%0.2'lik tekrarlanabilirlik veriyor [Rogacki 2020, §4.2].
+
 \textbf{Bu düzenek için} \yor. Bu düzenekte ``referans kuadrupol'' mıknatısın kendisi ve ``hassas kaydırma'' yerine
 akım asimetrisi kullanılıyor. Kalibrasyon matrisi merkezin akımla nasıl değiştiğini ölçüyor ama ölçeğin kendisi
 bobin geometrisinden geliyor. Literatürdeki (2) yöntemi doğrudan uygulanabilir: mıknatısı ya da bobin taşıyıcısını
@@ -600,6 +655,13 @@ akım taşıyan telin Lorentz kuvvetiyle titreşmesine dayanır ve kuadrupol eks
 mıknatıs boyunca kaydırılır; eksenin eğikliği ölçülür [Walckiers 2011, §8.4; Jain 2003, ``Tilt in the measuring coil
 axis''].
 
+(5) [v3] \emph{CMM, hassas tabla ve lazer izleyici.} HEPS-TF'de bobin mıknatısın mekanik eksenine CMM ve iki eksenli
+hassas tablalarla 10~µm içinde hizalanıyor [Yang 2021]; CERN tarayıcısında milin retroreflektörlerini izleyen lazer
+izleyici mekanik dönme eksenini buluyor; enkoderin yanına bir eğim ölçer (level meter) konuyor ve alan açısı, mıknatısı
+iki yandan ölçüp $\alpha = (\varphi_1 - \varphi_2)/2$ (gerçek yön), $\varepsilon = (\varphi_1 + \varphi_2)/2$ (bobin
+ofseti) ile ayrılıyor [Rogacki 2020, §4.3]. Bu, bizim yerçekimi referansı planının (ivmeölçer ve uçtan uca çevirme)
+CERN'de kullanılan biçimiyle aynı.
+
 \textbf{Bu düzenek için} \yor. Planlar klasöründeki yerçekimi referansı istemi, ivmeölçer ve
 uçtan uca çevirmeyle, literatürdeki (1) yöntemiyle birebir örtüşüyor. Merkezin dış referansa bağlanması ve mıknatıs
 boyunca eksen için henüz bir plan yok.
@@ -617,11 +679,24 @@ değişmesi'' açıklamasına atıf yapılıyor [Hellberg 2008]. Demet tabanlı 
 LCLS'te akım değişirken $\pm$3~µm'den az kayması isteniyor [Hellberg 2008; Anderson 2009]. LCLS ölçüm laboratuvarının
 sıcaklık kararlılığı 0.1~°C [Wolf 2009].
 
+\textbf{[v3] SLAC düzeneği} \bel{} [Spencer 2005]: tek ölçüm belirsizliği 0.02~µm'den küçük, bir saatte 0.1~µm'den küçük,
+24 saat ve üstünde 1~µm'den küçük; bu, düzeneğin mekaniği ve ortamı dört yılda iyileştirilerek elde edilmiş. Bulunan
+nedenler: ortam sıcaklığı 0.8~°C değişince $x$ merkezi 3~µm kaymış (mıknatısın üstünde durduğu kızağın yayı);
+0.55~°C'lik 16 saatlik değişim, vidalı ayaklı granit sehpalarda 6~µm; ayaklar alüminyum-granit bloklarla değişince
+kayma bitmiş. Soğutma suyu sıcaklığı mıknatıs çeliğinin yüksekliğini değiştirdiği için $y$ merkezinde 1.5~µm/°C;
+su giriş sıcaklığı $\pm0.075$~°C'de tutulmuş. Bağıl nem 3 saatte \%44'ten \%29'a inince merkez 2.4~µm oynamış
+(mekanizma bulunamamış). Titreşim: granit masa kauçuk ayaklar yerine çelik krikolar üstünde durunca ölçüm hatası üç
+kat büyümüş (0.02--0.09~µm $\to$ 0.06--0.19~µm). Yatak: topun milin ucuna eksenel basıncı mili bozup merkezi günde
+birkaç µm gezdirmiş; basınçsız safir halka yatak sorunu çözmüş. Altı termokupl izleniyor, oda $\pm$0.1~°C'de.
+
 \textbf{Bu düzenek için} \yor. Burada 22~K'lik bobin ısınması ve 22~µm'lik soğuk başlangıç kayması var; ortam
 sıcaklığı ölçülmüyor. Hava çekirdekli mıknatısta demir yok, ama bobin taşıyıcısının (sigma profil) ve ölçüm bobininin
 ısıl genleşmesi var. Literatürdeki düzeneklerin bu kadar küçük kaymaları ancak sıcaklığı kontrol edip ısıl dengeyi
 bekleyerek gösterebildiği akılda tutulmalı. Bu düzenek için en ucuz yol, ölçümden önce mıknatısı nominal akımda
-ısıl dengeye getirmek ve sıcaklığı kaydetmek.
+ısıl dengeye getirmek ve sıcaklığı kaydetmek. [v3] SLAC'in sayıları (derece başına birkaç µm, saatlerce süren kızak ve
+ayak etkileri) bu düzenekteki 22~µm'lik soğuk başlangıç kaymasının ve 12 Kasım'daki onlarca µm/saatin büyüklük olarak
+mekanik destek ve ortam sıcaklığı etkileriyle açıklanabilir düzeyde olduğunu gösteriyor \yor; ama o düzenekte neden
+bulunmuştu, buradakiler için bulunmadı: ortam sıcaklığı ve nemi burada ölçülmüyor.
 
 \section{Ortam alanı ve polarite terslemesi}
 \label{sec:l-polarite}
@@ -652,7 +727,7 @@ Tablo~\ref{tab:karsilastirma} yukarıdaki sınıfları bu düzenekle yan yana ko
 \toprule
 Hata sınıfı & Literatürdeki tipik çözüm & Bu düzenekte \\
 \midrule
-Ana harmoniğin baskınlığı & Kompanzasyonlu (bucked) bobin düzenekleri, 300--2000 bastırma & Tek teğet bobin; ikinci dik bobin var, karşılaştırma yapılmadı \\
+Ana harmoniğin baskınlığı & Kompanzasyonlu (bucked) bobin düzenekleri; analog ya da yazılımda (dijital) bucking, 100--2000 bastırma & Tek teğet bobin; ikinci bobin var ama eşzamanlı okunmuyor; bucking denenmedi \\
 Açı / enkoder & Bobin miline rijit enkoder, enkoderle tetiklenen integratör, uçtan uca çevirme & Ayrı kartta enkoder, iki saat yazılımda eşleştiriliyor; tur başına hata ölçülmedi \\
 İntegratör ofseti, hız dalgası & Tam tur koşulu, ileri-geri ortalama, ofset algoritmaları & Akı yöntemi ve polinom; çözülmüş görünüyor \\
 Enine hareket, sehim & Rijit mil, kaliteli yatak; hız taraması ile teşhis; magneto-mekanik model & Şaft sabitlendi; 4/8~Hz'de 10~µm fark kaldı \\
@@ -681,7 +756,9 @@ zincirinin kendi hatalarını (açı, integratör, mekanik hareket) bağımsız 
 mekanik ve iyi tetikleme ile küçültmek; (2) bobini bilinen bir alanda ya da bilinen bir kaydırmayla kalibre etmek; (3)
 ölçülen ekseni ve açıyı çevirme ölçümleriyle ve harici araçlarla dış referanslara bağlamak. Bu düzenek (1)'in ortasında:
 hız dalgası, integratör ofseti ve örnek kaybı için yazılımda iyi çözümler var, ama enkoderin tur başına hatası ve
-mekanik hareket bağımsız olarak ölçülmedi. (2) ve (3) henüz yapılmadı \yor.
+mekanik hareket bağımsız olarak ölçülmedi. (2) ve (3) henüz yapılmadı \yor. [v3] Kendi koleksiyonunuzdaki makaleler bu
+tabloyu doğruluyor ve bir değerlendirmemi değiştiriyor: merkez ölçümü için bucking, enkoder hatasının etkisini
+bastırabilen bir araç; ilk sürümde bunu küçümsemiştim.
 
 %=====================================================================
 \part{Öneriler}
@@ -758,6 +835,14 @@ manyetik olmayan paslanmaz çelik (östenitik, A2/A4 sınıfı) ya da pirinç ol
 DS18B20) ve bir bobin devresine düşük sıcaklık katsayılı bir şönt ile multimetre (ya da bir DCCT); soğuk başlangıçlı
 2--3 saatlik izleme. Merkez kayması sıcaklıkla mı, bağımsız ölçülen akımla mı gidiyor, ayrılır.
 
+\textbf{T9 [v3]. Dijital bucking ile merkez} (A1'e doğrudan çözüm). Önce donanımsız kontrol: iki bobinin mildeki açısal
+konumu (çizim; rehberdeki ``simetrik'' ile ``birbirine dik'' çelişkisi) ve firmware'in iki ADC giriş çiftini eşzamanlı
+örnekleyip örnekleyemediği (\kod{src/rotor.cpp}, ADS1263'ün ikinci ADC'si). Mümkünse: A ve B'yi aynı zaman ekseninde
+kaydet; ağırlığı kuadrupolü sıfırlayacak biçimde bul (Zhou: $f = 1.008$; Yang: $\sim$110 bastırma); merkezi bucked
+dipolden ve tek bobin $C_2$'sinden hesapla; T1'deki tek bobin merkezleriyle karşılaştır. Beklenti: bucked merkez enkoder
+hatasından bağımsızdır; tek bobin merkeziyle farkı, enkoder hatasının büyüklüğünü verir. Mümkün değilse analog seçenek:
+iki bobini tek kanala seri zıt bağlamak (kablolama değişikliği; ayrıca onay gerekir).
+
 \section{Donanım değişiklikleri}
 
 \textbf{H1. Firmware: zaman damgası ve örnek sayacı} (A2--A4). Her ADC örneğine bir sayaç, her enkoder okumasına
@@ -791,6 +876,8 @@ tel ile çapraz kontrol [Walckiers 2011, §5]. pEDM'in 1--10~µm'lik hizalama he
 önler.
 \item İlk lab gününde: T1 (iki bobin), T2 (hız taraması), T3 (gecikme). Üçü birlikte bir saatten kısa sürer ve A1'deki
 en büyük belirsizliği cevaplar. Rehber bunları Ekim'de ``lab'da ilk iş'' olarak önermişti [v2].
+\item [v3] T9'un donanımsız ön kontrolü (bobin açısı, eşzamanlı okuma): bunu lab gününden önce yap; olumluysa T1'den
+sonra T9 denenir ve A1 nedeni ayrılmadan da çözülmüş olur.
 \item Ö3 ve T6 (yakınsama ölçütü ve tekrarlanabilirlik).
 \item T4 (polarite), T7 (çelik), T5 (mekanik kaydırma).
 \item H1 ve H2 (firmware ve enkoder); ardından T1--T2 tekrarlanır.
@@ -829,12 +916,47 @@ işlevine bu hatayı taşıyan sentetik bir 8~Hz, 10~s'lik sinyal verip aynı so
 güncel geometride 4.1~µm \yor. [v2] Rehberdeki ``yaklaşık 6~µm'' sayısı da aynı eski benzetimden gelir
 (\kod{DONEN\_BOBIN\_REHBERI.md}, §0 ve §6.1).
 
+\section{Ek: bucking ve enkoder hatası [v3]}
+\label{ek:bucking}
+
+Bu ek, Bölüm~\ref{sec:l-bucking}'deki sayıların nasıl bulunduğunu adım adım gösteriyor. Önce Ek~A'daki sonuca
+dönelim: tur başına $\varepsilon$ kadar enkoder hatası, saf kuadrupol sinyalinin $\varepsilon K_2 C_2$ genlikli bir
+$e^{i\theta}$ terimi üretmesine, yani sahte dipole yol açar. Burada $K_2$ bobinin kuadrupole duyarlılığıdır.
+
+İkinci bobin B, ilkinin mil üzerinde $\varphi$ kadar dönmüş bir kopyası olsun. Duyarlılıkları $K_n^{B} = r\,K_n^{A}\,e^{in\varphi}$
+olur ($r$: etkin alan oranı). Ağırlıklı toplam $\Phi_\text{bk} = \Phi_A + w\,\Phi_B$ için kuadrupol duyarlılığı
+$K_2(1 + w r e^{2i\varphi})$'dir. Ağırlık $w = -1/(r e^{2i\varphi})$ seçilirse bu sıfırdır ve enkoder hatasının
+sızdırdığı sahte dipol de sıfırdır. Dipol duyarlılığı ise $K_1(1 + w r e^{i\varphi}) = K_1(1 - e^{-i\varphi})$ olur:
+alan oranı $r$ ağırlığın içine girdiği için düşer; yalnızca bobinler arası $\varphi$ açısının bilinmesi gerekir
+\yor{} (cebirsel türetme). Ağırlık gerçek sinyalden (kuadrupolü sıfırlayarak) bulunursa bu durum gerçekleşir.
+
+\kod{bucking\_enkoder.py}, ağırlığı \emph{eşit alan varsayımıyla} ($r = 1$) sabit tutup B'nin etkin alanını $\delta$
+kadar bozarak daha kötü bir durumu benzetiyor: kalan kuadrupol duyarlılığı $\delta K_2$, yani bastırma oranı $1/\delta$.
+Bobin geometrisi ve ölçüm koşulları projeden: 5 sarım, 135~mm, iletkenler 20~mm yarıçapta $\pm45^\circ$; saf kuadrupol
+$|C_2| = 2.5$~mT, 8~Hz, 10~s, 7200 örnek/s; hata $\varepsilon = 1$ yay dakikası. Sonuçlar:
+
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+B'nin alan hatası $\delta$ & \%0.1 & \%0.5 & \%1 & \%5 \\
+\midrule
+$\varphi = 90^\circ$, sahte merkez (µm) & 0.003 & 0.015 & 0.029 & 0.145 \\
+$\varphi = 180^\circ$, sahte merkez (µm) & 0.002 & 0.010 & 0.021 & 0.103 \\
+bastırma ($90^\circ$) & $\times$1414 & $\times$283 & $\times$141 & $\times$28 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tek bobinde (bucking yok) aynı hata 4.11~µm veriyor \olc. Benzetim yalnızca bu bir hata türünü (tur başına açı hatası)
+içerir; gürültü, ADC ofseti, iki kanalın zamanlama farkı ve ağırlığın ölçümden belirlenmesindeki belirsizlik yok.
+Gerçek bir sistemde bastırma bunlarla sınırlanır; literatürde ulaşılan 100--130'luk bucking oranları [Zhou 2010; Yang 2021]
+bu tablonun \%1 satırına karşılık gelir.
+
 \section{Ek: bu belgedeki sayıların kaynağı}
 
 \begin{itemize}
 \item \kod{analiz.py}: okuma saati artığı ve iki sıçrama ölçütü (18 Kasım 15:37 ve 16:30 oturumlarının bütün
 merkezleme ölçümleri), okuma zamanı saçılımı (12, 17, 18 Kasım), benzetim, tur içi açı dalgası (12 ve 18 Kasım), enkoder
-hatasının sahte merkezi. Çıktı: \kod{sonuclar.json}, \kod{sekil1\_sicrama.pdf}, \kod{sekil2\_aci\_dalgasi.pdf}.
+hatasının sahte merkezi. Çıktı: \kod{sonuclar.json}, \kod{sekil1\_sicrama.pdf}, \kod{sekil2\_aci\_dalgasi.pdf}. [v3] \kod{bucking\_enkoder.py}: Ek~\ref{ek:bucking}'deki tablo.
 \item Diğer bütün sayılar depodaki raporlardan:
   \begin{itemize}
   \item \kod{donen\_bobin/}: \kod{OLCUM\_RAPORU\_2026-11-04.md}, \kod{SISTEMATIK\_HATALAR\_RAPORU.md},
@@ -873,6 +995,19 @@ undulator quadrupoles'', SLAC, OSTI 1022518. (Özeti okundu.)
 \textbf{399} (1997) 185--194. (Atıf yoluyla.)
 \bibitem{dimarco} J. DiMarco ve diğ., ``Field alignment of quadrupole magnets for the LHC interaction regions'',
 \emph{IEEE Trans. Appl. Supercond.} \textbf{10} (2000) 127--130. (Özeti okundu.)
+\bibitem{spencer} C.~M. Spencer, S.~D. Anderson, D.~R. Jensen, Z.~R. Wolf, ``A rotating coil apparatus with sub-micrometer
+magnetic center measurement stability'', SLAC-PUB-11473 (2005); IEEE Trans. Appl. Supercond. için. (Tam metin okundu.)
+\bibitem{yang} M. Yang ve diğ., ``A rotating coil measurement system based on CMM for high-gradient small-aperture quadrupole
+in HEPS-TF'', \emph{Radiat. Detect. Technol. Methods} \textbf{5} (2021) 8--14, doi:10.1007/s41605-020-00211-y. (Tam metin okundu.)
+\bibitem{zhou} J.~X. Zhou ve diğ., ``A harmonic coil measurement system based on a dynamic signal acquisition device'',
+\emph{Nucl. Instrum. Methods A} \textbf{624} (2010) 549--553. (Tam metin okundu.)
+\bibitem{zhang} J.~D. Zhang ve diğ., ``Design and fabrication of a rotating coil magnetic measurement system'',
+APAC 2001, Beijing. (Tam metin okundu.)
+\bibitem{rogacki} P. Rogacki, L. Fiscarelli, S. Russenschuck, K. Hameyer, ``Development of a rotating-coil scanner for
+superconducting accelerator magnets'', \emph{J. Sens. Sens. Syst.} \textbf{9} (2020) 99--107, doi:10.5194/jsss-9-99-2020.
+(Tam metin okundu.)
+\bibitem{chen} Y.-C. Chen, ``Conceptual design of rotating wire system with bucking using multichannel lock-in
+amplifier'', yüksek lisans tezi, Indiana University, 2018. (Yalnızca özeti okundu.)
 \bibitem{lee} J. Lee, S. Haciomeroglu, H. Huang, F. Meot, W. Morse, Z. Omarov, Y.~K. Semertzidis, ``Study of
 systematic effects in the proton EDM experiment with a symmetric-hybrid ring design'', \emph{Phys. Rev. Accel. Beams}
 \textbf{29} (2026) 094701.

@@ -45,6 +45,11 @@ onay bekle. Donanıma dokunma.
   0.08–0.25, kayıplar 1.27 ve 6.83; 16:30'un ilk ölçümündeki kayıp pencerenin son 0.1 s'sinde). Testler
   (`python3 -m pytest -q tests` ve `donen_bobin/host` içinde aynı komut) geçmeli; kayıp benzetimlerine test ekle.
 - **Ö2: üç ret kuralı.** Ret durumunda ölçümü yeniden al; motoru yalnızca ağır bozulmada durdur.
+- **T9 ön kontrolü (rapor v3, Ek B):** iki düz bobinin (A: AIN2-AIN3, B: AIN6-AIN7) mildeki açısal konumunu belgelerden/çizimden bul
+  (rehberde "simetrik" ve "birbirine dik" diye iki ifade var) ve `donen_bobin/src/rotor.cpp`'de ADS1263'ün iki girişi eşzamanlı örnekleyip
+  örnekleyemediğine bak (şu an tek INPMUX çifti). Sonucu kullanıcıya bildir; firmware/kablolama değişikliği için Telegram'dan onay iste.
+  Rapor: kuadrupolü sıfırlayan dijital bucking, enkoder hatasından gelen sahte merkezi benzetimde 28–2000 kat bastırıyor
+  (`raporlar/sistematik_hatalar_2026-11-26/bucking_enkoder.py`).
 - Bunlar yapılamadıysa testleri mevcut `main` ile yap; o zaman ret satırlarını say (eşik 0.9 donanımda ilk kez
   deneniyor).
 
@@ -83,6 +88,11 @@ mı (6 Kasım'da 4 ile 8 Hz arasında y'de ~10 µm fark vardı); (b) enkoder aç
 genliği (raporun `analiz.py` yöntemi; 18 Kasım'da 1/tur 0.9–1.4, 2/tur 1.5–2.0 yay dakikası, fazı sabit) hızla değişiyor
 mu: değişiyorsa gerçek hız dalgası, sabitse enkoderin geometrik hatası. (c) Okuma saati artığının std'si (raporda 0.43
 örnek ≈ 45 µs ek saçılım) hıza bağlı mı.
+
+**T9. Dijital bucking ile merkez (yalnız ön kontrol olumluysa, ~20 dk).** A ve B'yi aynı zaman ekseninde kaydet; ağırlığı kuadrupolü
+sıfırlayacak biçimde FFT'den bul (literatür: f = 1.008, bucking oranı ~100); merkezi bucked dipolden ve tek bobin C₂'sinden hesapla;
+T1'deki tek bobin merkezleriyle karşılaştır. Fark, enkoder hatasının büyüklüğüdür. Mümkün değilse atla (analog bucking kablolama
+değişikliği ister; ayrı onay).
 
 **İsteğe bağlı (zaman ve kullanıcı uygunsa; her biri ayrı onay):**
 - **T4. Polarite:** I0'da + ve − polaritede 5'er ölçüm (röleyi kullanıcı değiştirir, akımlar sıfırken). Merkezlerin farkı

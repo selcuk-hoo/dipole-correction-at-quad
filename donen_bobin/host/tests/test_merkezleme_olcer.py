@@ -370,7 +370,7 @@ def test_surekli_olcum_csv_ve_istatistik(kurulum, p):
     assert not p.kilit_dosyasi.exists()
 
     satirlar = list(csv.reader(dongu.kayit.yol.open(encoding="utf-8")))
-    assert satirlar[0][:3] == ["zaman", "tur", "kanal"] and satirlar[0][-4:] == ["a6_T", "ayiklanan_aci", "kayip_ornek", "eslesme_yayilimi_us"]
+    assert satirlar[0][:3] == ["zaman", "tur", "kanal"] and satirlar[0][-5:] == ["a6_T", "ayiklanan_aci", "kayip_ornek", "eslesme_yayilimi_us", "saat_basamagi"]
     for sutun in ("gecikme_ms", "cift_yon", "artik_orani", "saat_sicramasi", "aci_yontemi"):
         assert sutun in satirlar[0]
     assert len(satirlar) == 1 + 5 and {s[1] for s in satirlar[1:]} == {"surekli"}
@@ -659,18 +659,49 @@ def test_merkezlemeye_yazarken_cerceve_kilitli(kurulum):
     assert "UYARI: ölçüm çerçevesi" in gunluk[-1]
 
 
-def test_artigi_yuksek_olcum_merkezlemeye_yazilmaz(kurulum, p):
-    dunya, dongu, gunluk = kurulum
+def _kayipli_artik(kurulum) -> float:
+    """kayip=30 ile bir ölçümün artık oranı (eşik engellemeden)."""
+    dunya, dongu, _ = kurulum
     dunya.kayip = 30  # örnek kaybı: akı integrali bozulur
-    # sahte açıda saat sıçraması yok; mutlak taban kapalı: yalnızca bağıl eşik sınanır
-    dongu.p = dataclasses.replace(dongu.p, artik_esigi=5e-3, artik_tabani_Vs=0.0)
+    dongu.p = dataclasses.replace(dongu.p, artik_esigi=1.0, artik_tabani_Vs=0.0)
+    dongu.otomatik_yaz_ayarla(False)
     dongu.baglan()
     dongu.baslat()
-    calistir(dunya, dongu, 6.0 + 2.1 * 3)
+    calistir(dunya, dongu, 6.0 + 2.1)
+    artik = dongu.son_sonuc.artik_orani
+    dongu.otomatik_yaz_ayarla(True)
+    return artik
+
+
+def test_agir_ret_uc_kezde_motoru_durdurur(kurulum, p):
+    """Uydurma büsbütün tutmuyorsa (eşiğin 10 katından fazla) 3 retten sonra durur."""
+    dunya, dongu, gunluk = kurulum
+    artik = _kayipli_artik(kurulum)
+    dongu.p = dataclasses.replace(dongu.p, artik_esigi=artik / 30)  # mutlak taban kapalı
+    gunluk.clear()
+    calistir(dunya, dongu, 2.1 * 4)
     assert not p.kilit_dosyasi.exists() and dongu.olcum_sayisi == 0
-    assert sum(m.startswith("Ölçüm reddedildi") for m in gunluk) == 3
-    assert dongu.durum in (Durum.DURDURULUYOR, Durum.HATA) and "artığı" in dongu.hata_metni
+    assert sum(m.startswith("Ölçüm reddedildi (ağır)") for m in gunluk) == 3
+    assert dongu.durum in (Durum.DURDURULUYOR, Durum.HATA) and "uydurma tutmadı" in dongu.hata_metni
     assert dongu.saglik and "artığı" in dongu.saglik[0]
+
+
+def test_gecici_ret_motoru_durdurmaz_olcum_yeniden_alinir(kurulum, p):
+    """26 Kasım raporu Ö2: eşiği biraz aşan ölçümler reddedilir ve yeniden
+    alınır; motor ancak üst üste MAX_ARDISIK_RED retten sonra durur."""
+    from mgf.olcum_dongusu import MAX_ARDISIK_RED
+
+    dunya, dongu, gunluk = kurulum
+    artik = _kayipli_artik(kurulum)
+    dongu.p = dataclasses.replace(dongu.p, artik_esigi=artik / 3)  # ret, ama ağır değil
+    gunluk.clear()
+    calistir(dunya, dongu, 2.1 * 4)
+    assert sum(m.startswith("Ölçüm reddedildi, yeniden alınıyor") for m in gunluk) >= 3
+    assert dongu.donuyor and not dongu.hata_metni
+    calistir(dunya, dongu, 2.1 * (MAX_ARDISIK_RED - 2))
+    assert not p.kilit_dosyasi.exists() and dongu.olcum_sayisi == 0
+    assert dongu.durum in (Durum.DURDURULUYOR, Durum.HATA)
+    assert f"Üst üste {MAX_ARDISIK_RED} ölçüm reddedildi" in dongu.hata_metni
 
 
 def test_rs485_hata_sayaci_bildirilir(kurulum):

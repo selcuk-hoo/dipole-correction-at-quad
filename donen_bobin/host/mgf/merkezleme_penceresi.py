@@ -806,12 +806,13 @@ class MerkezlemePenceresi(QMainWindow):
         oran = s.tepe_V / self.p.tam_olcek_V
         self.lbl_tepe.setText(f"{s.tepe_V * 1e3:.2f} mV (tam ölçeğin %{100 * oran:.0f})")
         self.lbl_tepe.setStyleSheet(f"color: {self._renk('kotu' if d.doyma_uyarisi else 'yazi')};")
-        sicrama = "—" if np.isnan(s.saat_sicramasi) else f"{s.saat_sicramasi:.2f}"
-        self.lbl_artik.setText(f"{s.artik_orani:.1e} / {sicrama}")
-        self.lbl_artik.setToolTip(
-            f"Uydurma artığı (eşik {self.p.artik_esigi:.0e}) / okuma saati sıçraması, örnek "
-            f"(eşik {self.p.sicrama_esigi:g}; tek örnek kaybı ~1)"
-        )
+        if s.kayip_ornek >= 0:  # protokol 3: kayıp sayaçtan kesin
+            ikinci, ipucu = f"{s.kayip_ornek} kayıp", "kaybolan ADC örneği (sayaçtan, doldurulur)"
+        else:
+            ikinci = "—" if np.isnan(s.saat_basamagi) else f"{s.saat_basamagi:.2f}"
+            ipucu = f"okuma saati basamağı, örnek (eşik {self.p.basamak_esigi:g}; sağlıklı ~0.1-0.25, tek kayıp ~1)"
+        self.lbl_artik.setText(f"{s.artik_orani:.1e} / {ikinci}")
+        self.lbl_artik.setToolTip(f"Uydurma artığı (eşik {self.p.artik_esigi:.0e}) / {ipucu}")
         self.lbl_artik.setStyleSheet(f"color: {self._renk('kotu' if d.saglik else 'yazi')};")
         uyarilar = []
         if d.doyma_uyarisi:

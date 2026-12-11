@@ -66,7 +66,14 @@ DURMUS_HIZ_HZ = 0.2
 KANAL_GECIS_S = 0.25  # kanal değişiminden sonra atılan veri süresi
 GECMIS_UZUNLUGU = 20  # ortalama ± σ için tutulan son ölçüm sayısı
 MIN_PENCERE_S = 0.5
-MAX_ARDISIK_RED = 3  # sağlıksız bu kadar ölçümden sonra durdurulur
+# Ret kuralı (26 Kasım raporu Ö2, 11.12.2026): reddedilen ölçüm yeniden alınır.
+# Motor yalnızca kalıcı bir bozuklukta durur: uydurmanın tamamen tutmadığı
+# ("ağır": yanlış kanal, sinyal yok, doyma) ölçümler üst üste MAX_ARDISIK_AGIR_RED
+# kez, ya da her türlü ret (ör. tek tük örnek kaybı) üst üste MAX_ARDISIK_RED kez.
+# Eskiden her türlü 3 ret motoru durduruyordu (18 Kasım 16:30'da sağlıklı ölçümlerle).
+MAX_ARDISIK_RED = 10
+MAX_ARDISIK_AGIR_RED = 3
+AGIR_ARTIK_KATI = 10.0  # artık, hem bağıl eşiğin hem mutlak tabanın bu katını aşarsa ağır
 # Durma kararı için en az bu kadar beklenir: hız, saniyede bir gelen durum
 # paketinden okunur; daha önce okunan değer durdurma komutundan eski olabilir.
 MIN_DURMA_BEKLEMESI_S = 1.2
@@ -147,6 +154,7 @@ class OlcumDongusu:
         self._yarim: Veri | None = None  # gecikme ölçümünün ilk yönü
         self._beklenen_isaret: float | None = None  # ters çevirmeden sonra ölçülen hızın işareti
         self._ardisik_red = 0
+        self._ardisik_agir_red = 0
         self._yazim_cercevesi: tuple | None = None
         self._akis: deque[tuple[float, int]] = deque()  # (saat, toplam örnek)
 
@@ -442,6 +450,7 @@ class OlcumDongusu:
         self.gecmisi_sifirla()
         self._beklenen_isaret = None
         self._ardisik_red = 0
+        self._ardisik_agir_red = 0
         self.conn.send_command(protocol.CMD_SET_SERVO, 1)
         self._hiz_gonder()
         self.gunluk(f"Motor başlatıldı: {self.yon * self.hedef_hiz_hz:+g} Hz")
@@ -653,13 +662,23 @@ class OlcumDongusu:
             self._yarim = None
 
     def _saglik_reddi(self, sonuc: OlcumSonucu) -> bool:
-        """Merkezleme'ye yazılacak ölçüm için sağlık kontrolü."""
+        """Merkezleme'ye yazılacak ölçüm için sağlık kontrolü. Reddedilen ölçüm
+        bir sonraki pencereyle yeniden alınır; motor yalnızca kalıcı bozuklukta
+        durdurulur (bkz. MAX_ARDISIK_RED, MAX_ARDISIK_AGIR_RED)."""
         if not self.saglik:
             self._ardisik_red = 0
+            self._ardisik_agir_red = 0
             return False
         self._ardisik_red += 1
-        self.gunluk("Ölçüm reddedildi: " + "; ".join(self.saglik))
-        if self._ardisik_red >= MAX_ARDISIK_RED:
+        agir = (sonuc.artik_orani > AGIR_ARTIK_KATI * self.p.artik_esigi
+                and sonuc.artik_rms_Vs > AGIR_ARTIK_KATI * self.p.artik_tabani_Vs)
+        self._ardisik_agir_red = self._ardisik_agir_red + 1 if agir else 0
+        self.gunluk(("Ölçüm reddedildi (ağır)" if agir else "Ölçüm reddedildi, yeniden alınıyor") + ": "
+                    + "; ".join(self.saglik))
+        if self._ardisik_agir_red >= MAX_ARDISIK_AGIR_RED:
+            self.hata_bildir(f"Üst üste {MAX_ARDISIK_AGIR_RED} ölçümde uydurma tutmadı ({self.saglik[0]}); "
+                             "kanal, sinyal ya da doyma sorunu.")
+        elif self._ardisik_red >= MAX_ARDISIK_RED:
             self.hata_bildir(f"Üst üste {MAX_ARDISIK_RED} ölçüm reddedildi ({self.saglik[0]}).")
         return True
 
@@ -846,4 +865,6 @@ def ozet(s: OlcumSonucu) -> str:
     return (
         f"b0={s.c1.real:+.3e} a0={s.c1.imag:+.3e} b1={s.c2.real:+.3e} a1={s.c2.imag:+.3e} T, "
         f"G={s.gradyen_T_m:.4f} T/m, x_c={z.real:+.1f} µm, y_c={z.imag:+.1f} µm"
+        + (f", kayıp {s.kayip_ornek}" if s.kayip_ornek >= 0
+           else f", basamak {s.saat_basamagi:.2f} (eski sıçrama {s.saat_sicramasi:.2f})")
     )

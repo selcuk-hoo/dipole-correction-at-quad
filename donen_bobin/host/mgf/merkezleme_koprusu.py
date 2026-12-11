@@ -74,6 +74,11 @@ _PARCA = 50_000  # normal denklemler bu kadar örneklik parçalarla kurulur (bel
 _SURUKLENME_DERECESI = 3  # akıdaki zaman polinomu: ADC ofsetinin integrali ve sürüklenmesi
 _OKUMA_SAATI_SAPMA_SINIRI = 0.45  # örnek; düzgün varış titreşimi ~0.29 (0..1 tekdüze)
 _SICRAMA_PENCERESI = 41  # okuma; okuma saati artığının kayan medyanı bu kadar okumada
+# Basamak ölçütü (26 Kasım raporu, A2/Ö1): her aday noktada iki yanındaki bu kadar
+# okumanın medyan farkı; kenarlarda pencere kısalır ama en az _BASAMAK_KENARI okuma.
+_BASAMAK_YANI = 400
+_BASAMAK_KENARI = 50
+_BASAMAK_ADIMI = 25
 _BOZUK_ACI_CARPANI = 3.0  # okuma; komşu okumalar arası tipik adımın bu katından sapan okuma bozuk
 _BOZUK_ACI_TABANI_DERECE = 1.0  # motor dururken (adım ~0) bile bu kadarlık sapma bozuk sayılır
 
@@ -126,7 +131,8 @@ class Parametreler:
     gecikme_s: float
     artik_esigi: float
     artik_tabani_Vs: float
-    sicrama_esigi: float
+    sicrama_esigi: float  # eski ölçüt; artık reddetmez, yalnız günlükte karşılaştırma
+    basamak_esigi: float
     r_ref_m: float
     kilit_dosyasi: Path
     kayit_dizini: Path
@@ -179,6 +185,7 @@ def parametreleri_yukle(yol: Path | str | None = None) -> Parametreler:
             artik_esigi=float(o.get("artik_esigi", 2e-2)),
             artik_tabani_Vs=float(o.get("artik_tabani_uVs", 0.36)) * 1e-6,
             sicrama_esigi=float(o.get("sicrama_esigi", 0.6)),
+            basamak_esigi=float(o.get("basamak_esigi", 0.5)),
             r_ref_m=float(o["r_ref_mm"]) * 1e-3,
             kilit_dosyasi=_repo_yolu(o["kilit_dosyasi"]),
             kayit_dizini=_repo_yolu(o["kayit_dizini"]),
@@ -257,6 +264,9 @@ class OlcumSonucu:
     # ADC örnek sayısındaki kalıcı kayma. Kaybolan her örnek ~1 ekler;
     # sağlıklı veride ~0.2. Merdiven yoksa ölçülemez (nan).
     saat_sicramasi: float = math.nan
+    # Basamak ölçütü (örnek; bkz. basamak_olcutu): sağlıklı ~0.1-0.25, tek kayıpta
+    # ~1. Sağlık kontrolü bunu kullanır; saat_sicramasi yalnız karşılaştırma için.
+    saat_basamagi: float = math.nan
     # Bozuk (komşularından onarılan) enkoder okuması sayısı; bkz. bozuk_acilari_ayikla
     ayiklanan_aci: int = 0
     artik_rms_Vs: float = 0.0  # akı uydurmasının artığının rms'i (faz belirsizliği için)
@@ -396,7 +406,29 @@ def bozuk_acilari_ayikla(aci_derece: np.ndarray) -> tuple[np.ndarray, int]:
     return duz, sayi
 
 
-def aci_merdivenini_duzelt(acilmis: np.ndarray) -> tuple[np.ndarray, int, int, str, float]:
+def basamak_olcutu(artik: np.ndarray, yan: int = _BASAMAK_YANI, kenar: int = _BASAMAK_KENARI,
+                   adim: int = _BASAMAK_ADIMI) -> float:
+    """Okuma saati artığındaki kalıcı basamağın büyüklüğü (örnek).
+
+    Kaybolan bir ADC örneği artıkta kalıcı bir basamak bırakır (sonraki bütün
+    okumalar bir örnek erken görünür). Her aday noktada iki yanındaki `yan`
+    okumanın medyan farkı alınır, en büyüğü döner. Kenarlarda pencere kısalır
+    (16:30'un kaybı pencerenin son 0.1 s'sindeydi) ama en az `kenar` okuma kalır.
+    Eski ölçüt (kayan medyanın tepe-tepesi) bir uç değer istatistiğiydi ve
+    pencere uzadıkça kendiliğinden büyüyordu; 18 Kasım'ın 41 sağlıklı ölçümünde
+    eski 0.45-0.70, bu ölçüt 0.08-0.25; gerçek kayıplarda 1.27 ve 6.83."""
+    r = np.asarray(artik, dtype=float)
+    n = len(r)
+    if n < 2 * kenar:
+        return math.nan
+    en = 0.0
+    for i in range(kenar, n - kenar + 1, adim):
+        b = min(yan, i, n - i)
+        en = max(en, abs(float(np.median(r[i:i + b])) - float(np.median(r[i - b:i]))))
+    return en
+
+
+def aci_merdivenini_duzelt(acilmis: np.ndarray) -> tuple[np.ndarray, int, int, str, float, float]:
     """Enkoder açısındaki merdiveni giderir.
 
     Stator enkoderi ~1 ms'de bir okuyup rotora gönderir; rotor her ADC örneğine
@@ -416,12 +448,13 @@ def aci_merdivenini_duzelt(acilmis: np.ndarray) -> tuple[np.ndarray, int, int, s
     taze noktalar bir örnek erken görünür. Uydurmanın artığının kayan medyanındaki
     tepe-tepe değişim ("sıçrama") bunu tekil titreşimlerden ayırır.
 
-    Dönen (açı, ilk, son, yöntem, sıçrama): yalnızca ilk..son arasındaki
-    örnekler geçerli.
+    Dönen (açı, ilk, son, yöntem, sıçrama, basamak): yalnızca ilk..son arasındaki
+    örnekler geçerli. sıçrama: eski ölçüt (yalnız karşılaştırma için); basamak:
+    `basamak_olcutu` (sağlık kontrolü bunu kullanır).
     """
     taze = np.flatnonzero(np.diff(acilmis) != 0) + 1
     if len(taze) < 4:
-        return acilmis, 0, len(acilmis), "yok", math.nan
+        return acilmis, 0, len(acilmis), "yok", math.nan, math.nan
     d = np.diff(taze)
     # Okuma aralığı (örnek): ortalama; atlanan okumalar (2x, 3x aralık)
     # yuvarlanarak sayılır ve ortalama bir kez yeniden hesaplanır. (Medyan
@@ -440,6 +473,7 @@ def aci_merdivenini_duzelt(acilmis: np.ndarray) -> tuple[np.ndarray, int, int, s
         if len(artik) >= 2 * _SICRAMA_PENCERESI:
             kayan = np.lib.stride_tricks.sliding_window_view(artik, _SICRAMA_PENCERESI)
             sicrama = float(np.ptp(np.median(kayan, axis=1)))
+        basamak = basamak_olcutu(artik)
         if np.std(artik) <= _OKUMA_SAATI_SAPMA_SINIRI:
             # Taze nokta, varıştan SONRAKİ ilk örnektir (0..1 örnek geç; ortalama
             # yarım örnek): okuma anı için yarım örnek geri gidilir. Kalan iletim
@@ -447,11 +481,11 @@ def aci_merdivenini_duzelt(acilmis: np.ndarray) -> tuple[np.ndarray, int, int, s
             konum = konum - 0.5
             ilk, son = int(np.ceil(konum[0])), int(np.floor(konum[-1])) + 1
             duz = kubik_enterpolasyon(np.arange(len(acilmis), dtype=float), konum, acilmis[taze])
-            return duz, ilk, son, "okuma saati", sicrama
+            return duz, ilk, son, "okuma saati", sicrama, basamak
     else:
-        sicrama = math.nan
+        sicrama = basamak = math.nan
     duz = kubik_enterpolasyon(np.arange(len(acilmis), dtype=float), taze.astype(float), acilmis[taze])
-    return duz, int(taze[0]), int(taze[-1]) + 1, "enterpolasyon", sicrama
+    return duz, int(taze[0]), int(taze[-1]) + 1, "enterpolasyon", sicrama, basamak
 
 
 # ---------------------------------------------------------------------------
@@ -624,7 +658,7 @@ def olcum_hesapla(
     aki = -dt * (np.cumsum(v) - 0.5 * v - 0.5 * v[0])
     aci, ayiklanan = bozuk_acilari_ayikla(aci)
     acilmis = np.unwrap(np.radians(aci))
-    yontem, sicrama = "yok", math.nan
+    yontem, sicrama, basamak = "yok", math.nan, math.nan
     zd: ZamanDamgasiAcisi | None = None
     if aci_duzelt and zamanlama is not None:
         # Protokol 3: açı DRDY anında, okuma anlarından; kayıplar doldurulmuş.
@@ -633,7 +667,7 @@ def olcum_hesapla(
         acilmis, v, yontem = zd.aci_rad, zd.gerilim_V, "zaman damgası"
         aki = -dt * (np.cumsum(v) - 0.5 * v - 0.5 * v[0])
     elif aci_duzelt:
-        acilmis, ilk, son, yontem, sicrama = aci_merdivenini_duzelt(acilmis)
+        acilmis, ilk, son, yontem, sicrama, basamak = aci_merdivenini_duzelt(acilmis)
         acilmis, aki, v = acilmis[ilk:son], aki[ilk:son], v[ilk:son]
     if gecikme_s:
         # Her gerilim örneği, açı örneğinden gecikme_s önceki ana aittir
@@ -711,6 +745,7 @@ def olcum_hesapla(
         aci_yontemi=yontem,
         gecikme_s=gecikme_s,
         saat_sicramasi=sicrama,
+        saat_basamagi=basamak,
         ayiklanan_aci=ayiklanan,
         kayip_ornek=-1 if zd is None else zd.kayip_ornek,
         en_uzun_bosluk=-1 if zd is None else zd.en_uzun_bosluk,
@@ -760,6 +795,7 @@ def cift_yon_birlestir(ileri: OlcumSonucu, geri: OlcumSonucu) -> OlcumSonucu:
         artik_orani=max(ileri.artik_orani, geri.artik_orani),
         artik_rms_Vs=max(ileri.artik_rms_Vs, geri.artik_rms_Vs),
         saat_sicramasi=float(np.fmax(ileri.saat_sicramasi, geri.saat_sicramasi)),
+        saat_basamagi=float(np.fmax(ileri.saat_basamagi, geri.saat_basamagi)),
         kayip_ornek=-1 if min(ileri.kayip_ornek, geri.kayip_ornek) < 0 else ileri.kayip_ornek + geri.kayip_ornek,
         en_uzun_bosluk=max(ileri.en_uzun_bosluk, geri.en_uzun_bosluk),
         eslesme_yayilimi_us=float(np.fmax(ileri.eslesme_yayilimi_us, geri.eslesme_yayilimi_us)),
@@ -822,9 +858,9 @@ def saglik_sorunlari(sonuc: OlcumSonucu, p: "Parametreler") -> list[str]:
             f"{sonuc.kayip_ornek} ADC örneği kayboldu (en uzun boşluk {sonuc.en_uzun_bosluk}; "
             f"sınır %{KAYIP_ORANI_SINIRI * 100:g} ve {KAYIP_BOSLUK_SINIRI} ardışık)"
         )
-    if sonuc.saat_sicramasi > p.sicrama_esigi:  # nan: ölçülemedi, engellemez
+    if sonuc.saat_basamagi > p.basamak_esigi:  # nan: ölçülemedi, engellemez
         sorunlar.append(
-            f"okuma saati sıçraması {sonuc.saat_sicramasi:.2f} örnek > eşik {p.sicrama_esigi:.2f} "
+            f"okuma saati basamağı {sonuc.saat_basamagi:.2f} örnek > eşik {p.basamak_esigi:.2f} "
             "(büyük olasılıkla ADC örneği kaybı)"
         )
     return sorunlar
@@ -947,7 +983,7 @@ class OlcumKaydi:
                     ["zaman", "tur", "kanal", "hiz_hz", "tur_sayisi", "tepe_mV", "faz_ofseti_derece",
                      "gecikme_ms", "cift_yon", "artik_orani", "saat_sicramasi", "aci_yontemi", "G_T_m", "x_c_um", "y_c_um"]
                     + [f"{ad}{n}_T" for n in range(1, len(sonuc.harmonikler) + 1) for ad in ("b", "a")]
-                    + ["ayiklanan_aci", "kayip_ornek", "eslesme_yayilimi_us"]
+                    + ["ayiklanan_aci", "kayip_ornek", "eslesme_yayilimi_us", "saat_basamagi"]
                 )
             z = sonuc.merkez_m * 1e6
             yazici.writerow(
@@ -956,7 +992,8 @@ class OlcumKaydi:
                  f"{sonuc.gecikme_s * 1e3:.4f}", int(sonuc.cift_yon), f"{sonuc.artik_orani:.2e}",
                  f"{sonuc.saat_sicramasi:.3f}", sonuc.aci_yontemi, f"{sonuc.gradyen_T_m:.6g}", f"{z.real:.3f}", f"{z.imag:.3f}"]
                 + [f"{x:.6e}" for c in sonuc.harmonikler for x in (c.real, c.imag)]
-                + [sonuc.ayiklanan_aci, sonuc.kayip_ornek, f"{sonuc.eslesme_yayilimi_us:.1f}"]
+                + [sonuc.ayiklanan_aci, sonuc.kayip_ornek, f"{sonuc.eslesme_yayilimi_us:.1f}",
+                   f"{sonuc.saat_basamagi:.3f}"]
             )
         self.satir_sayisi += 1
 

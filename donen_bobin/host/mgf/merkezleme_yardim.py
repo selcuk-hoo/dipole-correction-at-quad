@@ -99,9 +99,11 @@ firmware'de (protokol 3) bunun yerine kayıp örnekler sayaçtan kesin sayılır
 kendisine göre (<code>olcum.artik_esigi</code>) ya da mutlak olarak
 (<code>olcum.artik_tabani_uVs</code>, nominal kuadrupol sinyalinin %2'si) küçük olmalıdır;
 mutlak taban, akım sıfırken alınan arka plan ölçümlerinin (zayıf alan, büyük bağıl oran)
-reddedilmemesi içindir. Artığı iki ölçütü de, ya da sıçraması
-<code>olcum.sicrama_esigi</code>'ni aşan ölçüm merkezleme'ye yazılmaz; üst üste 3 kez olursa
-motor durdurulur.</p>
+reddedilmemesi içindir. Artığı iki ölçütü de, ya da okuma saati basamağı
+<code>olcum.basamak_esigi</code>'ni aşan ölçüm merkezleme'ye yazılmaz ve bir sonraki pencereyle
+yeniden alınır. Motor yalnızca kalıcı bozuklukta durdurulur: uydurma büsbütün tutmuyorsa
+(artık eşiğin 10 katından fazla: yanlış kanal, sinyal yok, doyma) üst üste 3 retten, her türlü
+retten ise üst üste 10 retten sonra.</p>
 <p><b>Çerçeve kilidi:</b> "Merkezleme'ye yaz" açıkken ve motor dönerken bobin, hız, referans
 ve gecikme değiştirilemez; merkezleme'nin kalibrasyonu bu çerçevede yapılır.</p>
 <p><b>Günlük:</b> olaylar, uyarılar ve her ölçümün özeti.</p>

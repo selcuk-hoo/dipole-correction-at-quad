@@ -194,7 +194,34 @@ def test_tek_ornek_kaybi_okuma_saatinden_yakalanir(model, tohum):
     b = bobin()
     s = mk.olcum_hesapla(*model.veri(b, kayip=1, tohum=tohum), SPS, b, model.r_ref)
     assert s.saat_sicramasi > 0.8
-    assert any("sıçrama" in m for m in mk.saglik_sorunlari(s, p))
+    assert s.saat_basamagi > 0.6  # eşik 0.5
+    assert any("basamağı" in m for m in mk.saglik_sorunlari(s, p))
+
+
+@pytest.mark.parametrize("sure_s", [2.0, 10.0])
+def test_basamak_olcutu_saglikli_saciliamda_esigin_altinda(model, sure_s):
+    """26 Kasım raporu A2: okuma anında ~45 µs saçılım varken eski ölçüt 10 s'de
+    eşiğe yaklaşıyordu (benzetimde 0.57); basamak ölçütü sağlıklı veride küçük
+    kalır, tek kayıpta ~1 olur."""
+    p = mk.parametreleri_yukle()
+    b = bobin()
+    for tohum in range(3):
+        s = mk.olcum_hesapla(*model.veri(b, f_hz=8.0, sure_s=sure_s, titresim_s=45e-6, tohum=tohum),
+                             SPS, b, model.r_ref)
+        assert s.saat_basamagi < 0.3, (sure_s, tohum, s.saat_basamagi, s.saat_sicramasi)
+        assert not any("basamağı" in m for m in mk.saglik_sorunlari(s, p))
+        k = mk.olcum_hesapla(*model.veri(b, f_hz=8.0, sure_s=sure_s, titresim_s=45e-6, tohum=tohum, kayip=1),
+                             SPS, b, model.r_ref)
+        assert k.saat_basamagi > 0.7, (sure_s, tohum, k.saat_basamagi)
+
+
+def test_basamak_olcutu_kenardaki_kaybi_yakalar():
+    """16:30'un kaybı pencerenin son 0.1 s'sindeydi (10 000 okumanın 9 889.'u)."""
+    rng = np.random.default_rng(0)
+    r = rng.uniform(-0.5, 0.5, 10_000) + rng.normal(0, 0.3, 10_000)
+    assert mk.basamak_olcutu(r) < 0.3
+    r[9_889:] -= 1.0
+    assert mk.basamak_olcutu(r) > 0.7
 
 
 def test_ornek_kaybi_artikla_yakalanir(model):

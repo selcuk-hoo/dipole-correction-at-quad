@@ -131,8 +131,19 @@ def main(argv: list[str] | None = None) -> int:
     iptal = {"neden": None}
     signal.signal(signal.SIGTERM, lambda *_: iptal.update(neden="SIGTERM"))
     t_bas = time.monotonic()
+    yokla = {"son": time.monotonic()}
+    KAYNAK_YOKLAMA_S = 60.0
 
     def kontrol() -> None:
+        # Güç kaynaklarını dakikada bir yokla: 11.12'de USB hub'ı 16:18'de
+        # sıfırlandı ve bu ancak 17:20'deki ilk komutta fark edildi. Kopma
+        # sürücüde yeniden bağlanmayla onarılır; akım ayardan saparsa durulur.
+        if grup is not None and time.monotonic() - yokla["son"] > KAYNAK_YOKLAMA_S:
+            yokla["son"] = time.monotonic()
+            olculen = grup.akimlari_oku()
+            if np.any(np.abs(olculen - akim_simdi["I"]) > 3 * kfg.guc_kaynaklari.akim_tolerans_A):
+                raise RuntimeError(f"akımlar ayardan sapmış: ölçülen {np.round(olculen, 4).tolist()}, "
+                                   f"ayar {np.round(akim_simdi['I'], 4).tolist()}")
         if iptal["neden"]:
             raise RuntimeError(f"iptal: {iptal['neden']}")
         if time.monotonic() - t_bas > g.zaman_asimi_dk * 60:
@@ -215,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         return satir
 
     grup = None
+    kaynaklar_kayit: list = []
     ozet: dict = {"I0_A": I0.tolist(), "I0_kaynagi": kaynak_adi, "bloklar": bloklar, "klasor": str(klasor)}
 
     def akim(I: np.ndarray) -> None:
@@ -240,6 +252,7 @@ def main(argv: list[str] | None = None) -> int:
         ozet["gecikme_ms_baslangic"] = d.gecikme_s * 1e3
         yaz(f"Dönen bobin hazır: {d.engine.motor_speed:+.3f} Hz; pencere kayıtları {d.oturum.klasor()}")
         grup = _kaynak_grubu_kur(kfg, canli=True, gunluk=KomutGunlugu(), bekle=qt_bekle)
+        kaynaklar_kayit = list(grup.kaynaklar)
         grup.baslat()
         telegram_bildir("Lab testleri başladı", f"bloklar: {', '.join(bloklar)}")
         t_akim = None
@@ -357,6 +370,7 @@ def main(argv: list[str] | None = None) -> int:
             bobin.close()
         except Exception as hata:  # noqa: BLE001
             yaz(f"Bobin kapanışında hata: {hata!r}")
+        ozet["kaynak_yeniden_baglanma"] = [getattr(k, "yeniden_baglanma_sayisi", 0) for k in kaynaklar_kayit]
         ozet.update(olcum_sayisi=sayac["olcum"], saglik_uyarisi_ya_da_ret=sayac["red"],
                     gecikme_ms_son=d.gecikme_s * 1e3, sure_dk=round((time.monotonic() - t_bas) / 60, 1))
         (klasor / "ozet.json").write_text(json.dumps(ozet, ensure_ascii=False, indent=2), encoding="utf-8")

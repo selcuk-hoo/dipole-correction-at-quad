@@ -29,6 +29,7 @@ import math
 import re
 import threading
 import time
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
@@ -160,8 +161,33 @@ class _TemelKaynak:
         return kod != 0, metin
 
 
+YENIDEN_BAGLANMA_BEKLEMESI_S = 20.0
+
+
+def _baglanti_hatasi_mi(hata: BaseException) -> bool:
+    """USB/seri bağlantının koptuğunu gösteren hata mı (zaman aşımı DEĞİL).
+
+    11 Aralık 2026 16:18: güç kaynaklarının bağlı olduğu USB hub'ı, 2 dakikalık
+    EPROTO (-71) hatalarından sonra sıfırlandı; dört kaynak yeni ttyACM
+    numaralarıyla geri geldi, açık bağlantılar 'write failed: [Errno 5]' verdi.
+    17 Kasım'daki "akım okuması 13-26 dk sonra kesiliyor" (rapor E1) büyük
+    olasılıkla aynı olay."""
+    metin = repr(hata)
+    if isinstance(hata, TimeoutError) or "VI_ERROR_TMO" in metin or "Timeout" in type(hata).__name__:
+        return False  # zaman aşımı: yanıt kayması mantığı ilgilenir
+    if isinstance(hata, OSError):  # serial.SerialException de OSError'dır
+        return True
+    return any(k in metin for k in ("Errno 5", "Girdi/Çıktı", "Input/output", "No such file",
+                                     "disconnected", "VI_ERROR_IO", "VI_ERROR_CONN_LOST",
+                                     "VI_ERROR_RSRC_NFOUND", "SerialException"))
+
+
 class GucKaynagi(_TemelKaynak):
-    """Tek bir ITECH IT-M3233 (pyvisa, `@py` backend, seri port)."""
+    """Tek bir ITECH IT-M3233 (pyvisa, `@py` backend, seri port).
+
+    Bağlantı koparsa (USB hub sıfırlanması) kendiliğinden yeniden bağlanır ve
+    komutu bir kez tekrarlar; kaynak bu arada çıkışını ve akımını korur.
+    """
 
     def __init__(self, adres: str, gunluk: KomutGunlugu | None = None) -> None:
         super().__init__(adres, gunluk)
@@ -175,6 +201,7 @@ class GucKaynagi(_TemelKaynak):
             ) from hata
         self._rm = pyvisa.ResourceManager("@py")
         self._cihaz = self._rm.open_resource(adres)
+        self.yeniden_baglanma_sayisi = 0
         # MEAS:CURR? ~0.7 s. 12 Kasım'daki yanıt kaymasında (*IDN? -> '0', SYST:ERR?
         # -> '6.74978') hiçbir sorgu 2 s'ye yaklaşmamıştı; neden eş zamanlı erişim
         # görünüyor (bkz. _ORTAK_KILIT). Daha uzun zaman aşımı yalnız ihtiyat.
@@ -190,9 +217,51 @@ class GucKaynagi(_TemelKaynak):
     # ------------------------------------------------------------------
     # Alt seviye
     # ------------------------------------------------------------------
+    def _seri_yolu(self) -> Path | None:
+        """ASRL/dev/serial/by-id/...::INSTR -> /dev/serial/by-id/... (yoksa None)."""
+        if self.adres.startswith("ASRL/") and self.adres.endswith("::INSTR"):
+            return Path(self.adres[len("ASRL"):-len("::INSTR")])
+        return None
+
+    def _yeniden_baglan(self, neden: BaseException) -> None:
+        """Eski bağlantıyı kapatır, aynı (seri numaralı) adres yeniden görününce
+        açar ve uzaktan kumandaya alır. Çıkışa ve akım ayarına dokunmaz."""
+        self._kaydet(f"UYARI: bağlantı koptu ({neden!r}); yeniden bağlanılıyor", gonderildi=False)
+        try:
+            self._cihaz.close()
+        except Exception:  # noqa: BLE001 - zaten kopuk
+            pass
+        yol = self._seri_yolu()
+        bitis = time.monotonic() + YENIDEN_BAGLANMA_BEKLEMESI_S
+        son_hata: BaseException = neden
+        while time.monotonic() < bitis:
+            if yol is not None and not yol.exists():
+                time.sleep(0.5)
+                continue
+            try:
+                self._cihaz = self._rm.open_resource(self.adres)
+                self._cihaz.timeout = SORGU_ZAMAN_ASIMI_MS
+                self._cihaz.write("SYST:REM")
+                self.yeniden_baglanma_sayisi += 1
+                self._kaydet(f"(yeniden bağlandı, {self.yeniden_baglanma_sayisi}. kez)", gonderildi=False)
+                return
+            except Exception as hata:  # noqa: BLE001
+                son_hata = hata
+                time.sleep(1.0)
+        raise GucKaynagiHatasi(
+            f"{self.adres}: bağlantı koptu, {YENIDEN_BAGLANMA_BEKLEMESI_S:g} s içinde yeniden bağlanılamadı "
+            f"({son_hata!r})"
+        ) from neden
+
     def _yaz(self, komut: str, hata_kontrolu: bool = False) -> None:
         with self._kilit:
-            self._cihaz.write(komut)
+            try:
+                self._cihaz.write(komut)
+            except Exception as hata:  # noqa: BLE001
+                if not _baglanti_hatasi_mi(hata):
+                    raise
+                self._yeniden_baglan(hata)
+                self._cihaz.write(komut)
             self._kaydet(komut)
             if hata_kontrolu:
                 self.hatalari_kontrol_et(komut)
@@ -217,6 +286,9 @@ class GucKaynagi(_TemelKaynak):
                     yanit = self._cihaz.query(komut)
                 except Exception as hata:  # noqa: BLE001 - pyvisa zaman aşımı vb.
                     self._kaydet(komut, yanit=f"(sorgu hatası: {hata!r})")
+                    if _baglanti_hatasi_mi(hata) and deneme == 1:
+                        self._yeniden_baglan(hata)
+                        continue
                     time.sleep(GEC_YANIT_BEKLEMESI_S)
                     self._okuma_tamponunu_bosalt()
                     if deneme == 2:

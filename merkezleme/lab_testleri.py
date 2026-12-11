@@ -5,8 +5,9 @@
 
 Bloklar (raporlar/sistematik_hatalar_2026-11-26, Kısım III; planlar/LAB_TESTLERI_PROMPT.md):
   hazirlik  motor 8 Hz, akımsız arka plan (bobin A ve B, 3'er)
-  T3        I0'da "gecikme ölç" ×3; sonra +8 ve −8 Hz'de 5'er ölçüm
   isinma    I0'da, akımlar açıldıktan --isinma-dk dakika geçene kadar sürekli ölçüm (bobin A)
+  T3        I0'da "gecikme ölç" ×3; sonra +8/−8 Hz dönüşümlü 3 çevrim × 2 ölçüm (ısınma
+            kayması iki yöne eşit dağılsın: 11.12 kısa denemesinde ilk dakikalarda ~18 µm)
   T6        I0'da art arda 30 ölçüm (tekrarlanabilirlik, Allan)
   T1        I0'da A×10, B×10, A×10; I0 + %0.5 H'de A×6, B×6, A×6 (enkoder hatası)
   T2        I0'da 4, 6, 8, 10, 12 Hz, her hızda 8 ölçüm (bobin A), sonra 8 Hz
@@ -39,7 +40,7 @@ KOK = Path(__file__).resolve().parents[1]
 HOST = KOK / "donen_bobin" / "host"
 KANAL_A = "Düz bobin A (AIN2-AIN3)"
 KANAL_B = "Düz bobin B (AIN6-AIN7)"
-TUM_BLOKLAR = ("hazirlik", "T3", "isinma", "T6", "T1", "T2", "skew", "kapanis")
+TUM_BLOKLAR = ("hazirlik", "isinma", "T3", "T6", "T1", "T2", "skew", "kapanis")
 
 
 def _son_merkezlenmis_akimlar() -> tuple[str, np.ndarray]:
@@ -57,7 +58,9 @@ def main(argv: list[str] | None = None) -> int:
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument("--bloklar", default=",".join(TUM_BLOKLAR))
     a.add_argument("--akimlar", help="I1,I2,I3,I4 (A); yoksa son merkezlenmiş çalıştırmanın akımları")
-    a.add_argument("--isinma-dk", type=float, default=60.0, help="akımlar açıldıktan sonra T6'ya kadar")
+    a.add_argument("--isinma-dk", type=float, default=60.0, help="akımlar açıldıktan sonra T3'e kadar")
+    a.add_argument("--gecikme-ms", type=float, default=None,
+                   help="bu çalışma için ADC-enkoder gecikmesi (yaml'a yazılmaz); 11.12 ölçümü 0.396")
     a.add_argument("--zaman-asimi-dk", type=float, default=240.0)
     a.add_argument("--kisa", action="store_true",
                    help="deneme: her blok 1-2 ölçüm, ısınma yok, T2 iki hız, skew yalnız H (~10-15 dk)")
@@ -174,6 +177,9 @@ def main(argv: list[str] | None = None) -> int:
         if d.kanal != kanal:
             if not d.kanal_sec(kanal):
                 raise RuntimeError(f"kanal seçilemedi: {kanal}")
+            # tek_olcum() başlangıcı "şimdi"ye çeker ve kanal_sec'in geçiş
+            # atlamasını ezer: ADC'nin kanal geçişindeki örnekler karışmasın
+            bekle(1.0)
         bekle_kosul(hazir, 120, "ölçüme hazır")
         yakalanan.pop("tek", None)
         d.tek_olcum()
@@ -222,6 +228,9 @@ def main(argv: list[str] | None = None) -> int:
         bobin.baglan()
         bekle_kosul(lambda: d.durum is not Durum.BAGLI_DEGIL, 20, "Pico'ya bağlanma")
         d.otomatik_yaz_ayarla(False)
+        if g.gecikme_ms is not None:
+            d.gecikme_s = g.gecikme_ms * 1e-3
+            d.gecikme_kaynagi = "lab_testleri --gecikme-ms"
         d.kanal_sec(KANAL_A)
         d.hiz_ayarla(8.0)
         d.baslat()
@@ -263,10 +272,12 @@ def main(argv: list[str] | None = None) -> int:
                     yaz(f"T3 gecikme {i + 1}: {gecikmeler[-1]}")
                     hiz(8.0, 1)
                 ozet["T3_gecikmeler"] = gecikmeler
-                for yon in (1, -1):
-                    hiz(8.0, yon)
-                    for i in range(say(5)):
-                        olc(blok, f"{yon * 8:+d} Hz {i + 1}")
+                for cevrim in range(1 if g.kisa else 3):
+                    for yon in (1, -1):
+                        hiz(8.0, yon)
+                        bekle(10)
+                        for i in range(say(2)):
+                            olc(blok, f"{yon * 8:+d} Hz c{cevrim + 1} {i + 1}")
                 hiz(8.0, 1)
             elif blok == "isinma":
                 akim_ac()

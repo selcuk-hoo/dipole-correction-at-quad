@@ -260,6 +260,12 @@ class OlcumSonucu:
     # Bozuk (komşularından onarılan) enkoder okuması sayısı; bkz. bozuk_acilari_ayikla
     ayiklanan_aci: int = 0
     artik_rms_Vs: float = 0.0  # akı uydurmasının artığının rms'i (faz belirsizliği için)
+    # Protokol 3 (zaman damgası) tanıları; eski firmware'de -1 / nan.
+    # kayip_ornek: DRDY sayacındaki boşluklar (doldurulan örnek); kesin sayımdır.
+    kayip_ornek: int = -1
+    en_uzun_bosluk: int = -1
+    eslesme_yayilimi_us: float = math.nan  # enkoder varışlarının en hızlı varışın üstündeki medyanı
+    olculen_ornek_periyodu_s: float = math.nan  # DRDY aralığı, rotor saatiyle
     # Çift yönde: ölçülen gecikmenin belirsizliği (1σ, artıktan tahmin)
     gecikme_belirsizligi_s: float = math.nan
     # Çizim için: pencerenin (ofsetli) açısı, sürüklenmesi çıkarılmış akı
@@ -448,6 +454,150 @@ def aci_merdivenini_duzelt(acilmis: np.ndarray) -> tuple[np.ndarray, int, int, s
     return duz, int(taze[0]), int(taze[-1]) + 1, "enterpolasyon", sicrama
 
 
+# ---------------------------------------------------------------------------
+# Protokol 3: zaman damgalı örnekler
+# ---------------------------------------------------------------------------
+# Firmware her örnekle birlikte şunları gönderir (mgf_protocol.h,
+# FusedSamplePacket): DRDY sayacı (kesmede sayılır; boşluk = kayıp dönüşüm),
+# DRDY anı (rotor saati), örneğe yapıştırılan enkoder değerinin statorda
+# okunduğu an (stator saati) ve o değerin rotora ulaştığı an (rotor saati).
+ZAMANLAMA_DTYPE = np.dtype([
+    ("ornek_no", "<u2"), ("bayrak", "u1"),
+    ("t_drdy_us", "<u4"), ("enc_t_us", "<u4"), ("enc_rx_us", "<u4"),
+])
+_BAYRAK_DRDY_BELIRSIZ = 0x04  # RDATA1 gönderilirken DRDY geldi: örnek numarası +1 olabilir
+_ESLEME_KUTUSU_US = 50_000.0  # iki saati eşlerken alt zarf bu genişlikte kutulardan
+_ESLEME_ZARF_TOLERANSI_US = 20.0  # zarfın doğrusundan bu kadar yukarıdaki kutu dışarıda
+# Doldurulan (kaybolan) örnekler: tek tük kayıp akıyı ölçülemeyecek kadar az
+# bozar (bir örneklik doğrusal doldurma; harmonikler örnekleme hızının çok
+# altında). Daha çoğu ya da uzun bir boşluk ölçümü reddettirir.
+KAYIP_ORANI_SINIRI = 1e-3
+KAYIP_BOSLUK_SINIRI = 3
+
+
+def _sayaci_ac(x: np.ndarray, bit: int) -> np.ndarray:
+    """Taşan (2^bit'te sıfırlanan) bir sayacı int64'e açar. Ardışık iki değer
+    arasındaki gerçek fark yarım aralıktan küçük olmalıdır."""
+    x = np.asarray(x, dtype=np.int64)
+    if len(x) == 0:
+        return x
+    m = 1 << bit
+    d = (np.diff(x) + m // 2) % m - m // 2
+    return np.concatenate(([x[0]], x[0] + np.cumsum(d)))
+
+
+@dataclass(frozen=True)
+class ZamanDamgasiAcisi:
+    aci_rad: np.ndarray  # açılmış açı, düzgün örnek ızgarasında (DRDY anında)
+    gerilim_V: np.ndarray  # aynı ızgarada; kaybolan örnekler doğrusal doldurulmuş
+    kayip_ornek: int  # doldurulan örnek sayısı
+    en_uzun_bosluk: int  # ardışık kayıp örnek
+    cift_ornek: int  # DRDY belirsizliğinde iki kez okunmuş (atılan) örnek
+    eslesme_yayilimi_us: float  # okuma->varış süresinin zarfın üstündeki medyanı (tanı)
+    ornek_periyodu_s: float  # DRDY aralığı, rotor saatiyle ölçülen
+
+
+def zaman_damgasindan_aci(
+    aci_derece: np.ndarray, gerilim_V: np.ndarray, zamanlama: np.ndarray,
+) -> ZamanDamgasiAcisi:
+    """Protokol 3 zaman damgalarından her ADC örneğinin açısı.
+
+    1. Örnek zamanları: DRDY sayacı kesin sıra numarasıdır; DRDY anları
+       sayaca karşı bir doğruya uydurulur (kesme gecikmesinin saçılımı ortalanır).
+       Sayaçtaki boşluklar kaybolan dönüşümlerdir; gerilim o noktalarda
+       doğrusal doldurulur ve sayılır.
+    2. Saat eşleme: her enkoder okuması için (statorda okunduğu an s, rotora
+       vardığı an r) bilinir. r - s = saat farkı + iletim + bekleme; bekleme
+       hep pozitiftir, en hızlı varışlar (alt zarf) saat farkını ve kaymasını
+       verir. Zarfın kalan sabiti (en kısa iletim) bir açı ofsetidir: referans
+       mıknatıs ve çift yönlü gecikme ölçümü onu yutar.
+    3. Açı: okuma anları rotor saatine taşınır, açı örnek anlarına kübik
+       enterpolasyonla aktarılır.
+    """
+    z = np.asarray(zamanlama)
+    aci = np.asarray(aci_derece, dtype=np.float64)
+    v = np.asarray(gerilim_V, dtype=np.float64)
+    if not (len(z) == len(aci) == len(v)) or len(z) < 100:
+        raise ValueError("Zaman damgaları veriyle uyumsuz ya da yetersiz")
+
+    # DRDY belirsizliği: RDATA1 sırasında yeni dönüşüm geldiyse örnek iki kez
+    # okunmuş olabilir (aynı ham değer) ve bir önceki dönüşüm kaybolmuştur.
+    belirsiz = (z["bayrak"][:-1] & _BAYRAK_DRDY_BELIRSIZ) != 0
+    cift = np.flatnonzero(belirsiz & (v[:-1] == v[1:]))
+    if len(cift):
+        tut = np.ones(len(z), bool)
+        tut[cift] = False
+        z, aci, v = z[tut], aci[tut], v[tut]
+
+    no = _sayaci_ac(z["ornek_no"], 16)
+    adim = np.diff(no)
+    if np.any(adim <= 0):
+        raise ValueError("Örnek sayacı ileri gitmiyor (zaman damgaları bozuk)")
+    t = _sayaci_ac(z["t_drdy_us"], 32).astype(np.float64)
+    x = (no - no[0]).astype(np.float64)
+    katsayi = np.polyfit(x, t, 1)
+    artik = t - np.polyval(katsayi, x)
+    sapma = np.median(np.abs(artik - np.median(artik)))
+    iyi = np.abs(artik - np.median(artik)) <= max(5.0 * sapma, 3.0)
+    if np.count_nonzero(iyi) >= 10:
+        katsayi = np.polyfit(x[iyi], t[iyi], 1)
+    # ADC durup yeniden başladıysa (kanal/ayar değişimi) sayaç kesintisiz
+    # sürer ama zaman atlar: doğrunun çeyrek periyottan uzağındaki örnekler
+    # birkaç kesme gecikmesinden fazlaysa pencere tek parça değildir.
+    uzak = np.abs(t - np.polyval(katsayi, x)) > 0.25 * katsayi[0]
+    if np.count_nonzero(uzak) > max(3, 0.01 * len(t)):
+        raise ValueError(
+            f"DRDY zamanları düzenli değil ({np.count_nonzero(uzak)} örnek doğrudan uzak): "
+            "pencerede ADC durup başlamış olabilir"
+        )
+    izgara = np.arange(no[-1] - no[0] + 1, dtype=np.float64)
+    t_izgara = np.polyval(katsayi, izgara)
+    v_izgara = np.interp(izgara, x, v)
+    bosluk = adim - 1
+
+    # Enkoder okumaları: enc_t değiştiği her örnek yeni bir okumanın ilk örneği
+    s_hepsi = _sayaci_ac(z["enc_t_us"], 32)
+    r_hepsi = _sayaci_ac(z["enc_rx_us"], 32)
+    k = np.concatenate(([0], np.flatnonzero(np.diff(s_hepsi) != 0) + 1))
+    if len(k) < 4:
+        raise ValueError("Pencerede yeterli enkoder okuması yok (motor dönüyor mu?)")
+    s = s_hepsi[k].astype(np.float64)
+    r = r_hepsi[k].astype(np.float64)
+    if np.any(np.diff(s) <= 0):
+        raise ValueError("Enkoder okuma zamanları ileri gitmiyor (zaman damgaları bozuk)")
+    d = r - s
+    kutu = np.floor((s - s[0]) / _ESLEME_KUTUSU_US).astype(np.int64)
+    basla = np.flatnonzero(np.r_[True, np.diff(kutu) != 0])
+    bitir = np.r_[basla[1:], len(s)]
+    secilen = np.array([b + int(np.argmin(d[b:e])) for b, e in zip(basla, bitir)])
+    if len(secilen) >= 3:
+        zarf = np.polyfit(s[secilen] - s[0], d[secilen], 1)
+        alt = d[secilen] - np.polyval(zarf, s[secilen] - s[0])
+        secilen = secilen[alt <= np.min(alt) + _ESLEME_ZARF_TOLERANSI_US]
+        if len(secilen) >= 2:
+            zarf = np.polyfit(s[secilen] - s[0], d[secilen], 1)
+    else:
+        zarf = np.array([0.0, float(np.min(d))])
+    ust = d - np.polyval(zarf, s - s[0])
+    r_okuma = s + np.polyval(zarf, s - s[0])  # okuma anı, rotor saatinde
+
+    aci_okuma = np.unwrap(np.radians(aci[k]))
+    icerde = (t_izgara >= r_okuma[0]) & (t_izgara <= r_okuma[-1])
+    if np.count_nonzero(icerde) < 100:
+        raise ValueError("Enkoder okumaları örnek penceresini kapsamıyor")
+    ilk, son = int(np.argmax(icerde)), len(icerde) - int(np.argmax(icerde[::-1]))
+    aci_izgara = kubik_enterpolasyon(t_izgara[ilk:son], r_okuma, aci_okuma)
+    return ZamanDamgasiAcisi(
+        aci_rad=aci_izgara,
+        gerilim_V=v_izgara[ilk:son],
+        kayip_ornek=int(np.sum(bosluk)),
+        en_uzun_bosluk=int(np.max(bosluk, initial=0)),
+        cift_ornek=len(cift),
+        eslesme_yayilimi_us=float(np.median(ust)),
+        ornek_periyodu_s=float(katsayi[0]) * 1e-6,
+    )
+
+
 def olcum_hesapla(
     aci_derece: np.ndarray,
     gerilim_V: np.ndarray,
@@ -457,6 +607,7 @@ def olcum_hesapla(
     faz_ofseti_derece: float = 0.0,
     aci_duzelt: bool = True,
     gecikme_s: float = 0.0,
+    zamanlama: np.ndarray | None = None,
 ) -> OlcumSonucu:
     """Bobin gerilimi ve enkoder açısından C_1..C_6'yı (Tesla) hesaplar.
 
@@ -474,7 +625,14 @@ def olcum_hesapla(
     aci, ayiklanan = bozuk_acilari_ayikla(aci)
     acilmis = np.unwrap(np.radians(aci))
     yontem, sicrama = "yok", math.nan
-    if aci_duzelt:
+    zd: ZamanDamgasiAcisi | None = None
+    if aci_duzelt and zamanlama is not None:
+        # Protokol 3: açı DRDY anında, okuma anlarından; kayıplar doldurulmuş.
+        # Akı için nominal dt kullanılır (ölçülen periyot tanı olarak saklanır).
+        zd = zaman_damgasindan_aci(aci, v, zamanlama)
+        acilmis, v, yontem = zd.aci_rad, zd.gerilim_V, "zaman damgası"
+        aki = -dt * (np.cumsum(v) - 0.5 * v - 0.5 * v[0])
+    elif aci_duzelt:
         acilmis, ilk, son, yontem, sicrama = aci_merdivenini_duzelt(acilmis)
         acilmis, aki, v = acilmis[ilk:son], aki[ilk:son], v[ilk:son]
     if gecikme_s:
@@ -554,6 +712,10 @@ def olcum_hesapla(
         gecikme_s=gecikme_s,
         saat_sicramasi=sicrama,
         ayiklanan_aci=ayiklanan,
+        kayip_ornek=-1 if zd is None else zd.kayip_ornek,
+        en_uzun_bosluk=-1 if zd is None else zd.en_uzun_bosluk,
+        eslesme_yayilimi_us=math.nan if zd is None else zd.eslesme_yayilimi_us,
+        olculen_ornek_periyodu_s=math.nan if zd is None else zd.ornek_periyodu_s,
         aci_derece=np.degrees(teta) % 360.0,
         aki_Vs=aki - surukleme,
         fourier=np.concatenate(([0.0], katsayi[m_pol:])),
@@ -598,6 +760,9 @@ def cift_yon_birlestir(ileri: OlcumSonucu, geri: OlcumSonucu) -> OlcumSonucu:
         artik_orani=max(ileri.artik_orani, geri.artik_orani),
         artik_rms_Vs=max(ileri.artik_rms_Vs, geri.artik_rms_Vs),
         saat_sicramasi=float(np.fmax(ileri.saat_sicramasi, geri.saat_sicramasi)),
+        kayip_ornek=-1 if min(ileri.kayip_ornek, geri.kayip_ornek) < 0 else ileri.kayip_ornek + geri.kayip_ornek,
+        en_uzun_bosluk=max(ileri.en_uzun_bosluk, geri.en_uzun_bosluk),
+        eslesme_yayilimi_us=float(np.fmax(ileri.eslesme_yayilimi_us, geri.eslesme_yayilimi_us)),
         ayiklanan_aci=ileri.ayiklanan_aci + geri.ayiklanan_aci,
         gecikme_s=psi / (2 * math.pi * abs(ileri.hiz_hz)),
         gecikme_belirsizligi_s=sigma_psi / (2 * math.pi * abs(ileri.hiz_hz)),
@@ -606,23 +771,27 @@ def cift_yon_birlestir(ileri: OlcumSonucu, geri: OlcumSonucu) -> OlcumSonucu:
 
 
 def cift_yon_hesapla(
-    ileri: tuple[np.ndarray, np.ndarray],
-    geri: tuple[np.ndarray, np.ndarray],
+    ileri: tuple,
+    geri: tuple,
     ornekleme_sps: float,
     bobin: BobinGeometrisi,
     r_ref_m: float,
     faz_ofseti_derece: float = 0.0,
     gecikme_s: float = 0.0,
 ) -> OlcumSonucu:
-    """İki zıt yönlü ham veriden ((açı, gerilim) çiftleri) birleşik ölçüm.
+    """İki zıt yönlü ham veriden ((açı, gerilim) ya da (açı, gerilim,
+    zamanlama) demetleri) birleşik ölçüm.
 
     Önce verilen gecikmeyle analiz edilir ve kalan gecikme iki yön arasındaki
     faz farkından ölçülür; sonra toplam gecikmeyle analiz tekrarlanır. Sonucun
     `gecikme_s` alanı toplam (ölçülen) gecikmedir."""
     def hesapla(gecikme: float) -> OlcumSonucu:
         return cift_yon_birlestir(*(
-            olcum_hesapla(a, v, ornekleme_sps, bobin, r_ref_m, faz_ofseti_derece, gecikme_s=gecikme)
-            for a, v in (ileri, geri)
+            olcum_hesapla(
+                yon[0], yon[1], ornekleme_sps, bobin, r_ref_m, faz_ofseti_derece, gecikme_s=gecikme,
+                zamanlama=yon[2] if len(yon) > 2 else None,
+            )
+            for yon in (ileri, geri)
         ))
 
     # Kalan gecikme birleştirmede ölçülür (faz farkından); ikinci geçişte
@@ -645,6 +814,13 @@ def saglik_sorunlari(sonuc: OlcumSonucu, p: "Parametreler") -> list[str]:
             f"uydurma artığı {sonuc.artik_orani:.1e} > eşik {p.artik_esigi:.1e} ve "
             f"{sonuc.artik_rms_Vs * 1e6:.2f} µV·s > taban {p.artik_tabani_Vs * 1e6:.2f} µV·s "
             "(açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?)"
+        )
+    if sonuc.kayip_ornek > 0 and (
+        sonuc.kayip_ornek > KAYIP_ORANI_SINIRI * sonuc.ornek_sayisi or sonuc.en_uzun_bosluk > KAYIP_BOSLUK_SINIRI
+    ):
+        sorunlar.append(
+            f"{sonuc.kayip_ornek} ADC örneği kayboldu (en uzun boşluk {sonuc.en_uzun_bosluk}; "
+            f"sınır %{KAYIP_ORANI_SINIRI * 100:g} ve {KAYIP_BOSLUK_SINIRI} ardışık)"
         )
     if sonuc.saat_sicramasi > p.sicrama_esigi:  # nan: ölçülemedi, engellemez
         sorunlar.append(
@@ -771,7 +947,7 @@ class OlcumKaydi:
                     ["zaman", "tur", "kanal", "hiz_hz", "tur_sayisi", "tepe_mV", "faz_ofseti_derece",
                      "gecikme_ms", "cift_yon", "artik_orani", "saat_sicramasi", "aci_yontemi", "G_T_m", "x_c_um", "y_c_um"]
                     + [f"{ad}{n}_T" for n in range(1, len(sonuc.harmonikler) + 1) for ad in ("b", "a")]
-                    + ["ayiklanan_aci"]
+                    + ["ayiklanan_aci", "kayip_ornek", "eslesme_yayilimi_us"]
                 )
             z = sonuc.merkez_m * 1e6
             yazici.writerow(
@@ -780,16 +956,17 @@ class OlcumKaydi:
                  f"{sonuc.gecikme_s * 1e3:.4f}", int(sonuc.cift_yon), f"{sonuc.artik_orani:.2e}",
                  f"{sonuc.saat_sicramasi:.3f}", sonuc.aci_yontemi, f"{sonuc.gradyen_T_m:.6g}", f"{z.real:.3f}", f"{z.imag:.3f}"]
                 + [f"{x:.6e}" for c in sonuc.harmonikler for x in (c.real, c.imag)]
-                + [sonuc.ayiklanan_aci]
+                + [sonuc.ayiklanan_aci, sonuc.kayip_ornek, f"{sonuc.eslesme_yayilimi_us:.1f}"]
             )
         self.satir_sayisi += 1
 
 
 def ham_veriyi_kaydet(
     yol: Path, aci_derece: np.ndarray, gerilim_V: np.ndarray, ornekleme_sps: float,
-    bilgi: dict[str, object],
+    bilgi: dict[str, object], zamanlama: np.ndarray | None = None,
 ) -> Path:
-    """Ham örnekleri (zaman, enkoder açısı, gerilim) `yol`daki CSV'ye yazar.
+    """Ham örnekleri (zaman, enkoder açısı, gerilim; protokol 3'te ayrıca
+    zaman damgaları) `yol`daki CSV'ye yazar.
     Başta `#` ile başlayan satırlarda koşullar (`bilgi`) ve özet bulunur;
     `numpy.loadtxt(yol, delimiter=",", skiprows=...)` ya da `comments="#"` ile okunur."""
     yol = Path(yol)
@@ -806,10 +983,28 @@ def ham_veriyi_kaydet(
             f"std_V={o.std_V:.9e} min_V={o.en_kucuk_V:.9e} max_V={o.en_buyuk_V:.9e} tepe_V={o.tepe_V:.9e}\n"
         )
         yazici = csv.writer(f)
-        yazici.writerow(["zaman_s", "aci_derece", "gerilim_V"])
-        for ti, ai, vi in zip(t, np.asarray(aci_derece, dtype=np.float64), v):
-            yazici.writerow([f"{ti:.6f}", f"{ai:.5f}", f"{vi:.9e}"])
+        aci = np.asarray(aci_derece, dtype=np.float64)
+        if zamanlama is None:
+            yazici.writerow(["zaman_s", "aci_derece", "gerilim_V"])
+            for ti, ai, vi in zip(t, aci, v):
+                yazici.writerow([f"{ti:.6f}", f"{ai:.5f}", f"{vi:.9e}"])
+        else:
+            # Protokol 3: ham zaman damgaları (sayaçlar taşar; bkz. ZAMANLAMA_DTYPE)
+            alanlar = list(ZAMANLAMA_DTYPE.names)
+            yazici.writerow(["zaman_s", "aci_derece", "gerilim_V", *alanlar])
+            for ti, ai, vi, zi in zip(t, aci, v, np.asarray(zamanlama)):
+                yazici.writerow([f"{ti:.6f}", f"{ai:.5f}", f"{vi:.9e}", *(int(zi[a]) for a in alanlar)])
     return yol
+
+
+def son_veri_zamanli(engine, n_ornek: int) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+    """Son `n_ornek` örnek: (açı °, değer, zamanlama ya da None). Eski
+    firmware'de (ya da zaman damgası taşımayan örnek varsa) zamanlama None."""
+    al = getattr(engine, "get_latest_data_zamanli", None)
+    if al is None:
+        enc, adc = engine.get_latest_data(n_ornek)
+        return enc, adc, None
+    return al(n_ornek)
 
 
 def kuadrupol_olcumu_yaz(engine, p: Parametreler) -> OlcumSonucu:
@@ -817,13 +1012,13 @@ def kuadrupol_olcumu_yaz(engine, p: Parametreler) -> OlcumSonucu:
     saniyelik verisinden ölçer ve kilide yazar. Kanal ve motor hızını makro
     betiği önceden ayarlamış olmalıdır."""
     n_ornek = max(100, int(p.pencere_s * engine.live_rate_sps * 1.05))
-    enc, adc = engine.get_latest_data(n_ornek)
+    enc, adc, zamanlama = son_veri_zamanli(engine, n_ornek)
     if engine.current_data_mode != 1:
         raise RuntimeError("Veri kipi Voltage olmalı (RAW kipte gerilim bilinmiyor)")
     ham_aci = (np.asarray(enc) + engine.phase_offset_deg) % 360.0
     sonuc = olcum_hesapla(
         ham_aci, adc, engine.live_rate_sps, p.bobin, p.r_ref_m, p.faz_ofseti_derece,
-        gecikme_s=p.gecikme_s,
+        gecikme_s=p.gecikme_s, zamanlama=zamanlama,
     )
     sorunlar = saglik_sorunlari(sonuc, p)
     if sorunlar:

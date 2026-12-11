@@ -370,7 +370,7 @@ def test_surekli_olcum_csv_ve_istatistik(kurulum, p):
     assert not p.kilit_dosyasi.exists()
 
     satirlar = list(csv.reader(dongu.kayit.yol.open(encoding="utf-8")))
-    assert satirlar[0][:3] == ["zaman", "tur", "kanal"] and satirlar[0][-2:] == ["a6_T", "ayiklanan_aci"]
+    assert satirlar[0][:3] == ["zaman", "tur", "kanal"] and satirlar[0][-4:] == ["a6_T", "ayiklanan_aci", "kayip_ornek", "eslesme_yayilimi_us"]
     for sutun in ("gecikme_ms", "cift_yon", "artik_orani", "saat_sicramasi", "aci_yontemi"):
         assert sutun in satirlar[0]
     assert len(satirlar) == 1 + 5 and {s[1] for s in satirlar[1:]} == {"surekli"}
@@ -683,6 +683,17 @@ def test_rs485_hata_sayaci_bildirilir(kurulum):
     dongu.engine.rs485_error_count = 9
     calistir(dunya, dongu, 0.1)
     assert any("2 bozuk ADC örneği" in m for m in gunluk)
+
+
+def test_enkoder_crc_sayaci_bildirilir(kurulum):
+    dunya, dongu, gunluk = kurulum
+    dongu.baglan()
+    dongu.engine.enc_crc_error_count = 65534  # sayaç 16 bit, taşar
+    calistir(dunya, dongu, 0.2)
+    assert not any("enkoder" in m for m in gunluk)  # ilk değer yalnızca kaydedilir
+    dongu.engine.enc_crc_error_count = 3
+    calistir(dunya, dongu, 0.1)
+    assert any("rotor 5 bozuk enkoder güncellemesi" in m for m in gunluk)
 
 
 # ---------------------------------------------------------------------------

@@ -1,6 +1,8 @@
 # Bekleyen güncelleme: enkoder paketine CRC
 
-**Durum (6 Kasım 2026):** hazır ama uygulanmadı. Kod 4 Kasım'da yazılıp test edildi (commit `6937741`). Donanıma henüz yüklenemediği için 6 Kasım'da geri alındı. Firmware de bilgisayardaki program da şu an eski hâlinde. Bu klasörde güncelleme tek bir yama olarak duruyor ve istendiğinde iki tarafa birlikte uygulanıyor.
+**Durum (11 Aralık 2026): koda uygulandı** (`firmware-zaman-damgasi` dalı, commit 68f8902) ve protokol 3 zaman damgalarıyla birlikte genişletildi (paket 14 bayt). Pico'lara yükleme için artık `donen_bobin/pico_yukle.sh` kullanılır; bu klasördeki betikler tarihî.
+
+**Eski durum (6 Kasım 2026):** hazır ama uygulanmadı. Kod 4 Kasım'da yazılıp test edildi (commit `6937741`). Donanıma henüz yüklenemediği için 6 Kasım'da geri alındı. Firmware de bilgisayardaki program da şu an eski hâlinde. Bu klasörde güncelleme tek bir yama olarak duruyor ve istendiğinde iki tarafa birlikte uygulanıyor.
 
 ## Ne değişiyor
 

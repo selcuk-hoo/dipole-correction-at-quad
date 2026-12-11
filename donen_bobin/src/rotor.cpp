@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "ads1263.h"
+#include "crc.h"
 #include "mgf_protocol.h"
 #include "rs485_dma.h"
 #include "rs485_framing.h"
@@ -63,6 +64,9 @@ volatile bool stream_paused = false;
 
 uint16_t error_count = 0;
 uint16_t current_error_threshold = 20;
+// Encoder updates dropped for CRC mismatch. Kept apart from error_count: line
+// noise at high speed must not trigger the watchdog reboot.
+uint16_t enc_crc_error_count = 0;
 uint32_t sample_count = 0;
 uint32_t tx_overflow_count = 0;
 
@@ -73,6 +77,10 @@ static constexpr uint16_t ERROR_THRESHOLDS[16] = {
 
 // --- Encoder Cache (latest value from stator) ---
 volatile int32_t enc_curr = 0;
+// Protocol 3: stator read time of enc_curr (stator clock) and when it was
+// parsed here (rotor clock). The host maps the two clocks with these pairs.
+volatile uint32_t enc_curr_t_us = 0;
+volatile uint32_t enc_curr_rx_us = 0;
 volatile bool encoder_valid = false;
 volatile uint32_t encoder_last_update_ms = 0;
 volatile bool encoder_stale = true;
@@ -173,6 +181,12 @@ void onDataReady(const ads1263_data_event_t *event) {
     flags |= 0x02;
   pkt.flags = flags;
   pkt.adc_crc = event->crc_byte; // Pass through ADS1263 checksum
+  if (event->drdy_ambiguous)
+    pkt.flags |= 0x04;
+  pkt.sample_idx = (uint16_t)event->drdy_count;
+  pkt.t_drdy_us = event->drdy_time_us;
+  pkt.enc_t_us = enc_curr_t_us;
+  pkt.enc_rx_us = enc_curr_rx_us;
 
   queue_tx(RS485_TYPE_FUSED, &pkt.adc_value, sizeof(FusedSamplePacket) - 3);
 }
@@ -251,10 +265,19 @@ void onCalibrationComplete(const ads1263_cal_event_t *event) {
 // ===== RX PACKET PARSER CALLBACK =====
 void handle_incoming(uint8_t type, const uint8_t *pkt, size_t len) {
   if (type == RS485_TYPE_ENC_UPDATE) {
+    // CRC covers type..seq; a corrupted angle is dropped (the host
+    // interpolates over a missing update, but not over a wrong one)
+    if (crc8(&pkt[2], sizeof(EncUpdatePacket) - 3) != pkt[sizeof(EncUpdatePacket) - 1]) {
+      enc_crc_error_count++;
+      return;
+    }
+    uint32_t rx_us = time_us_32();
     EncUpdatePacket enc_pkt;
-    memcpy(&enc_pkt.encoder, &pkt[3], 6); // encoder(4) + seq(2)
+    memcpy(&enc_pkt.encoder, &pkt[3], 10); // encoder(4) + seq(2) + t_us(4)
 
     enc_curr = enc_pkt.encoder;
+    enc_curr_t_us = enc_pkt.t_us;
+    enc_curr_rx_us = rx_us;
     encoder_valid = true;
     encoder_last_update_ms = millis_now();
     encoder_stale = false;
@@ -632,6 +655,7 @@ int main() {
       status.sample_cnt = sample_count;
       status.uptime = now_ms;
       status.adc_state = ads.getState();
+      status.enc_crc_err = enc_crc_error_count;
       queue_tx(RS485_TYPE_STATUS, &status.err_cnt,
                sizeof(StatusPacketRS485) - 3);
     }

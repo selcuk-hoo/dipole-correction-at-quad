@@ -16,11 +16,16 @@
  */
 
 #include "ads1263.h"
+#include "hardware/sync.h"
 
 ADS1263* ADS1263::_instance = nullptr;
 
 void ADS1263::drdy_isr_handler(uint gpio, uint32_t events) {
     if (_instance && gpio == _instance->_drdy_pin) {
+        // Time first: this is the conversion's timestamp (ISR latency ~1 us,
+        // constant enough; the host fits a line through these anyway).
+        _instance->_drdy_time_us = time_us_32();
+        _instance->_drdy_count = _instance->_drdy_count + 1;
         _instance->_drdy_triggered = true;
     }
 }
@@ -47,7 +52,8 @@ ADS1263::ADS1263(uint8_t cs_pin, uint8_t drdy_pin, uint8_t rst_pin, uint8_t star
       _continuous_mode(false), _adc2_enabled(false), _crc_enabled(false),
       _init_step(0), _init_retry_count(0), _single_conv_pending(false),
       _device_id(0), _last_status_byte(0), _last_raw_data(0), _gpio_values(0),
-      _drdy_triggered(false)
+      _drdy_triggered(false), _drdy_time_us(0), _drdy_count(0),
+      _read_drdy_time_us(0), _read_drdy_count(0), _read_drdy_ambiguous(false)
 {
     memset(&_callbacks, 0, sizeof(_callbacks));
     initializeRegisterCache();
@@ -819,9 +825,22 @@ void ADS1263::executeSPIDataRead() {
     if (_crc_enabled) read_len = 6;
     #endif
     
+    // The data register is latched when RDATA1 is decoded: a DRDY edge before
+    // the command byte means newer data. Snapshot the edge counter with IRQs
+    // off right before the command and check it again right after; if they
+    // differ, the edge fell inside the ~1 us command window and the sample's
+    // index is ambiguous by one (flagged; the host resolves it from its
+    // neighbours).
     gpio_put(_cs_pin, 0);
     uint8_t cmd = ADS1263_CMD_RDATA1;
+    uint32_t irq = save_and_disable_interrupts();
+    uint32_t count_before = _drdy_count;
+    uint32_t time_before = _drdy_time_us;
+    restore_interrupts(irq);
     spi_write_blocking(_spi, &cmd, 1);
+    _read_drdy_count = count_before;
+    _read_drdy_time_us = time_before;
+    _read_drdy_ambiguous = (_drdy_count != count_before);
     spi_read_blocking(_spi, 0x00, buf, read_len);
     gpio_put(_cs_pin, 1);
     
@@ -1019,6 +1038,9 @@ void ADS1263::dispatchDataReady(int32_t raw, uint8_t status, bool is_temp, uint8
         event.status = parseStatus(status);
         event.timestamp_us = time_us_32();
         event.crc_byte = crc_byte;
+        event.drdy_time_us = _read_drdy_time_us;
+        event.drdy_count = _read_drdy_count;
+        event.drdy_ambiguous = _read_drdy_ambiguous;
         _callbacks.data_cb(&event);
     }
 }

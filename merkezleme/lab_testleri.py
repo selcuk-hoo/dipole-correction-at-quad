@@ -167,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
 
     alanlar = ["zaman", "t_s", "blok", "etiket", "kanal", "hedef_hz", "hiz_hz", "gecikme_ms",
                "I1_A", "I2_A", "I3_A", "I4_A", "x_um", "y_um", "psi_mrad", "artik_orani", "saat_sicramasi",
-               "aci_yontemi", "saglik", *(f"{ad}{n}_T" for n in range(1, 7) for ad in ("b", "a"))]
+               "saat_basamagi", "aci_yontemi", "saglik", *(f"{ad}{n}_T" for n in range(1, 7) for ad in ("b", "a"))]
     with csv_yolu.open("w", newline="", encoding="utf-8") as f:
         csv.DictWriter(f, fieldnames=alanlar).writeheader()
     sayac = {"olcum": 0, "red": 0}
@@ -200,6 +200,7 @@ def main(argv: list[str] | None = None) -> int:
             "x_um": round(z.real, 3), "y_um": round(z.imag, 3),
             "psi_mrad": round(0.5 * math.atan2(c[1].imag, c[1].real) * 1e3, 4),
             "artik_orani": f"{s.artik_orani:.3e}", "saat_sicramasi": f"{s.saat_sicramasi:.3f}",
+            "saat_basamagi": f"{s.saat_basamagi:.3f}",
             "aci_yontemi": s.aci_yontemi, "saglik": "; ".join(saglik),
             **{f"{ad}{n}_T": f"{(c[n - 1].real if ad == 'b' else c[n - 1].imag):.6e}"
                for n in range(1, 7) for ad in ("b", "a")},
@@ -209,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
         with csv_yolu.open("a", newline="", encoding="utf-8") as f:
             csv.DictWriter(f, fieldnames=alanlar).writerow(satir)
         yaz(f"{blok} {etiket} [{kanal[:11]}]: ({satir['x_um']:+.1f}, {satir['y_um']:+.1f}) µm, "
-            f"ψ = {satir['psi_mrad']:+.2f} mrad, sıçrama {satir['saat_sicramasi']}"
+            f"ψ = {satir['psi_mrad']:+.2f} mrad, basamak {satir['saat_basamagi']}"
             + (f"  SAĞLIK: {satir['saglik']}" if saglik else ""))
         return satir
 

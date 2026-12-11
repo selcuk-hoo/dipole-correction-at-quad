@@ -21,7 +21,8 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \title{26 Kasım raporunun önerileri: 11 Aralık 2026'da yapılanlar\\[0.3em]
-\large Yazılım düzeltmeleri, lab ölçümleri (ısınma, gecikme, dönüş yönü, tekrarlanabilirlik) ve USB sorunu}
+\large Yazılım düzeltmeleri, lab ölçümleri (ısınma, gecikme, dönüş yönü, tekrarlanabilirlik) ve USB sorunu\\
+\normalsize [v2, aynı akşam: USB sorununun nedeni masanın yeri; E1 ile ilişkilendirme düzeltildi]}
 \author{Hazırlayan: Claude (Anthropic)}
 \date{11 Aralık 2026}
 
@@ -48,10 +49,11 @@ adaylardan biri \hip.
 $\pm$0.5~µm; kuadrupol açısının saçılımı 0.11~mrad \olc.
 \item \textbf{Isınma:} akımlar açılınca merkez bir saatte 20~µm kayıyor, zaman sabiti $\sim$21~dakika \olc.
 \item \textbf{Gecikme ilk kez ölçüldü:} 0.396--0.402~ms \olc. Yapılandırmada 0 yazıyordu.
-\item \textbf{İki ölçüm USB hub'ı yüzünden kesildi.} Güç kaynaklarının bağlı olduğu hub, motor dönerken
-dakikalar içinde yüzlerce protokol hatası verip kendini sıfırlıyor \olc. Motor dururken hata yok. 17 Kasım'daki
-``akım okuması kesiliyor'' sorunu da büyük olasılıkla bu \yor. İki bobinin karşılaştırması (T1), hız taraması
-(T2) ve skew adımları bu yüzden yapılamadı.
+\item \textbf{Üç ölçüm USB hub'ı yüzünden kesildi.} Güç kaynaklarının bağlı olduğu hub, motor dönerken
+dakikalar içinde yüzlerce protokol hatası verip kendini sıfırladı \olc. Önceki lab günlerinde (12, 17, 18 Kasım) bu
+hub'da tek hata yok. Bugün masa motora 20--30~cm yaklaştırılmıştı; geri çekilince 12 dakikalık motorlu bir
+denemede 6 tek tük hata oldu, kopma olmadı \olc. İki bobinin karşılaştırması (T1), hız taraması (T2) ve skew
+adımları bu yüzden yapılamadı; Pazartesi'ye kaldı.
 \end{enumerate}
 
 \section{Yazılımda yapılanlar}
@@ -225,7 +227,9 @@ Dakika & Hata & O sırada \\
 15:38 & 7 & kısa deneme, motor dönüyor \\
 16:16--16:18 & 1048 & ısınmanın 8. dakikası; 16:18:09'da hub sıfırlandı \\
 17:29--17:32 & 1963 & motor döneli 30~s, akımlar \textbf{henüz kapalı} \\
-17:35 sonrası & 0 & motor durdu, akımlar açık \\
+17:35--17:45 & 0 & motor durdu, akımlar açık \\
+17:47 & 10 & üçüncü deneme, motor döneli 2~dk; bir kaynak yanıtsız kaldı \\
+17:58--18:10 & 6 & masa geri çekildi; yalnız motor, 4--12~Hz, 12~dk, akımlar kapalı \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -235,17 +239,25 @@ devam etti. İlk ölçümde bu ancak bir saat sonra, kaynaklara ilk komut gönde
 akımları sıfırlayamadı; çıkışları elle kapattım. İkinci ölçümde yeni yeniden bağlanma iki kopmayı kurtardı ama
 17:32'deki hata yağmurunda bir kaynak hiç yanıt vermedi; betik bu kez güvenle kapandı.
 
-Yorum \yor: hatalar akımlar kapalıyken de başladı ve motor durunca kesildi. Parazitin kaynağı büyük olasılıkla
-motor sürücüsü. Hub ve kablolar motordan bir metre uzakta olduğu için, yol kablolardan çok ortak toprak ya da güç
-hattı olabilir \hip. 17 Kasım'daki ``akım okuması 13--26 dakika sonra kesiliyor'' (E1) da büyük olasılıkla
-aynı olay. Çözüm önerileri: kaynakları hub yerine doğrudan bilgisayara bağlamak (dizüstünde iki port var: en az
-ikisi), yalıtımlı (isolated) bir USB hub, kablolara ferrit, ya da kaynakları LAN üzerinden sürmek. Motor sürücüsünün
-toprağı ve güç kaynağı ayrı prizlere alınırsa fark olup olmadığı da denenebilir.
+Üçüncü denemede (17:47) bir kaynak (0001, bobin 2) yanıt vermeyi kesti ve 9.6~A'da kaldı; betik onu
+sıfırlayamadı. Hub çıkarılıp takılınca bağlantı geri geldi ve akım yazılımla rampa ile sıfırlandı.
+
+Neden \yor: aynı motor ve aynı hub 12 Kasım'da 4 saat, 17 ve 18 Kasım'da saatlerce hatasız çalıştı (çekirdek
+günlüğünde o günler hiç ``clear tt'' hatası yok \olc). Bugünkü fark, masanın motora 20--30~cm yaklaştırılmasıydı
+(hub motordan 60--70~cm uzakta kaldı). Hatalar yalnız motor dönerken çıktı; motor dururken akımlar açıkken bile
+yoktu. Masa geri çekilince hatalar neredeyse kayboldu. Dizüstünün şarja takılı olması neden değil: en yoğun iki
+patlama (17:29 ve 17:47) dizüstü pildeyken oldu \olc. Bu yüzden motor (ya da sürücüsü ve kablosu) ile hub arasındaki
+geometriye duyarlı bir parazit bağlantısı en olası açıklama \hip. 26 Kasım raporundaki E1 (17 Kasım'da akım
+okumasının kesilmesi) ise bununla ilgili değil: o gün çekirdek günlüğünde hiç USB hatası yok. [Bu belgenin ilk
+sürümünde ikisini ilişkilendirmiştim; düzelttim.]
+
+Öneriler: masayı (hub'ı) motordan uzak tutmak; mümkünse kaynakları hub yerine doğrudan bilgisayara bağlamak, ferrit
+ya da yalıtımlı (isolated) bir USB hub. Yazılım tarafında yeniden bağlanma tek tük kopmaları kurtarıyor.
 
 \section{Yapılamayanlar ve sonraki adımlar}
 
 \begin{itemize}
-\item \textbf{T1 (iki bobin), T2 (hız taraması), skew adımları:} USB sorunu çözülünce. Betik hazır:
+\item \textbf{T1 (iki bobin), T2 (hız taraması), skew adımları:} Pazartesi, masa motordan uzakta. Betik hazır:
 \kod{python3 -m merkezleme.lab\_testleri} \kod{--bloklar hazirlik,isinma,}\allowbreak\kod{T1,T2,skew,kapanis}. T3'teki 24~µm'lik yön
 farkının nedenini bunlar ayıracak.
 \item \textbf{1.6~mm'nin nedeni:} akım kablolarının yeri değişti mi (düzeneğe bakarak); çelik parça için merkezi iki

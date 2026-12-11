@@ -3445,3 +3445,302 @@ Ara 11 17:32:38 selcuk-inspiron kernel: usb 3-2.4: Product: IT-M3233
 Ara 11 17:32:38 selcuk-inspiron kernel: usb 3-2.4: Manufacturer: ITECH Electronics
 Ara 11 17:32:38 selcuk-inspiron kernel: usb 3-2.4: SerialNumber: 803981033797250003
 Ara 11 17:32:38 selcuk-inspiron kernel: cdc_acm 3-2.4:1.0: ttyACM3: USB ACM device
+Ara 11 17:39:50 selcuk-inspiron kernel: usb 3-2: USB disconnect, device number 7
+Ara 11 17:39:50 selcuk-inspiron kernel: usb 3-2.1: USB disconnect, device number 84
+Ara 11 17:39:50 selcuk-inspiron kernel: usb 3-2.2: USB disconnect, device number 85
+Ara 11 17:39:50 selcuk-inspiron kernel: usb 3-2.3: USB disconnect, device number 86
+Ara 11 17:39:50 selcuk-inspiron kernel: usb 3-2.4: USB disconnect, device number 87
+Ara 11 17:39:56 selcuk-inspiron kernel: usb 3-2: new high-speed USB device number 88 using xhci_hcd
+Ara 11 17:39:56 selcuk-inspiron kernel: usb 3-2: New USB device found, idVendor=2148, idProduct=7022, bcdDevice= 1.00
+Ara 11 17:39:56 selcuk-inspiron kernel: usb 3-2: New USB device strings: Mfr=0, Product=1, SerialNumber=0
+Ara 11 17:39:56 selcuk-inspiron kernel: usb 3-2: Product: USB2.0 HUB
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.1: new full-speed USB device number 89 using xhci_hcd
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.1: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.1: Product: IT-M3233
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.1: Manufacturer: ITECH Electronics
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.1: SerialNumber: 803981033797250004
+Ara 11 17:39:57 selcuk-inspiron kernel: cdc_acm 3-2.1:1.0: ttyACM0: USB ACM device
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.2: new full-speed USB device number 90 using xhci_hcd
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.2: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.2: Product: IT-M3233
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.2: Manufacturer: ITECH Electronics
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.2: SerialNumber: 803981033797250001
+Ara 11 17:39:57 selcuk-inspiron kernel: cdc_acm 3-2.2:1.0: ttyACM1: USB ACM device
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.3: new full-speed USB device number 91 using xhci_hcd
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.3: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.3: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.3: Product: IT-M3233
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.3: Manufacturer: ITECH Electronics
+Ara 11 17:39:57 selcuk-inspiron kernel: usb 3-2.3: SerialNumber: 803981033797250002
+Ara 11 17:39:57 selcuk-inspiron kernel: cdc_acm 3-2.3:1.0: ttyACM2: USB ACM device
+Ara 11 17:39:58 selcuk-inspiron kernel: usb 3-2.4: new full-speed USB device number 92 using xhci_hcd
+Ara 11 17:39:58 selcuk-inspiron kernel: usb 3-2.4: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:39:58 selcuk-inspiron kernel: usb 3-2.4: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:39:58 selcuk-inspiron kernel: usb 3-2.4: Product: IT-M3233
+Ara 11 17:39:58 selcuk-inspiron kernel: usb 3-2.4: Manufacturer: ITECH Electronics
+Ara 11 17:39:58 selcuk-inspiron kernel: usb 3-2.4: SerialNumber: 803981033797250003
+Ara 11 17:39:58 selcuk-inspiron kernel: cdc_acm 3-2.4:1.0: ttyACM3: USB ACM device
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2.1: USB disconnect, device number 89
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2.2: USB disconnect, device number 90
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2.3: USB disconnect, device number 91
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2.4: USB disconnect, device number 92
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2: reset high-speed USB device number 88 using xhci_hcd
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2.1: new full-speed USB device number 93 using xhci_hcd
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2.1: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2.1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2.1: Product: IT-M3233
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2.1: Manufacturer: ITECH Electronics
+Ara 11 17:43:26 selcuk-inspiron kernel: usb 3-2.1: SerialNumber: 803981033797250004
+Ara 11 17:43:26 selcuk-inspiron kernel: cdc_acm 3-2.1:1.0: ttyACM0: USB ACM device
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.2: new full-speed USB device number 94 using xhci_hcd
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.2: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.2: Product: IT-M3233
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.2: Manufacturer: ITECH Electronics
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.2: SerialNumber: 803981033797250001
+Ara 11 17:43:27 selcuk-inspiron kernel: cdc_acm 3-2.2:1.0: ttyACM1: USB ACM device
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.3: new full-speed USB device number 95 using xhci_hcd
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.3: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.3: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.3: Product: IT-M3233
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.3: Manufacturer: ITECH Electronics
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.3: SerialNumber: 803981033797250002
+Ara 11 17:43:27 selcuk-inspiron kernel: cdc_acm 3-2.3:1.0: ttyACM2: USB ACM device
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.4: new full-speed USB device number 96 using xhci_hcd
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.4: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.4: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.4: Product: IT-M3233
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.4: Manufacturer: ITECH Electronics
+Ara 11 17:43:27 selcuk-inspiron kernel: usb 3-2.4: SerialNumber: 803981033797250003
+Ara 11 17:43:27 selcuk-inspiron kernel: cdc_acm 3-2.4:1.0: ttyACM3: USB ACM device
+Ara 11 17:43:37 selcuk-inspiron kernel: usb 3-2.1: USB disconnect, device number 93
+Ara 11 17:43:37 selcuk-inspiron kernel: usb 3-2.2: USB disconnect, device number 94
+Ara 11 17:43:37 selcuk-inspiron kernel: usb 3-2.3: USB disconnect, device number 95
+Ara 11 17:43:37 selcuk-inspiron kernel: usb 3-2.4: USB disconnect, device number 96
+Ara 11 17:43:37 selcuk-inspiron kernel: usb 3-2: reset high-speed USB device number 88 using xhci_hcd
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.1: new full-speed USB device number 97 using xhci_hcd
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.1: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.1: Product: IT-M3233
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.1: Manufacturer: ITECH Electronics
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.1: SerialNumber: 803981033797250004
+Ara 11 17:43:38 selcuk-inspiron kernel: cdc_acm 3-2.1:1.0: ttyACM0: USB ACM device
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.2: new full-speed USB device number 98 using xhci_hcd
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.2: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.2: Product: IT-M3233
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.2: Manufacturer: ITECH Electronics
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.2: SerialNumber: 803981033797250001
+Ara 11 17:43:38 selcuk-inspiron kernel: cdc_acm 3-2.2:1.0: ttyACM1: USB ACM device
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.3: new full-speed USB device number 99 using xhci_hcd
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.3: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.3: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.3: Product: IT-M3233
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.3: Manufacturer: ITECH Electronics
+Ara 11 17:43:38 selcuk-inspiron kernel: usb 3-2.3: SerialNumber: 803981033797250002
+Ara 11 17:43:39 selcuk-inspiron kernel: cdc_acm 3-2.3:1.0: ttyACM2: USB ACM device
+Ara 11 17:43:39 selcuk-inspiron kernel: usb 3-2.4: new full-speed USB device number 100 using xhci_hcd
+Ara 11 17:43:39 selcuk-inspiron kernel: usb 3-2.4: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:43:39 selcuk-inspiron kernel: usb 3-2.4: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:43:39 selcuk-inspiron kernel: usb 3-2.4: Product: IT-M3233
+Ara 11 17:43:39 selcuk-inspiron kernel: usb 3-2.4: Manufacturer: ITECH Electronics
+Ara 11 17:43:39 selcuk-inspiron kernel: usb 3-2.4: SerialNumber: 803981033797250003
+Ara 11 17:43:39 selcuk-inspiron kernel: cdc_acm 3-2.4:1.0: ttyACM3: USB ACM device
+Ara 11 17:47:24 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:47:24 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9071) error -71
+Ara 11 17:47:24 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9061) error -71
+Ara 11 17:47:24 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9041) error -71
+Ara 11 17:47:24 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:47:24 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9071) error -71
+Ara 11 17:47:24 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9061) error -71
+Ara 11 17:47:27 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:47:27 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9071) error -71
+Ara 11 17:47:27 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9041) error -71
+Ara 11 17:47:46 selcuk-inspiron kernel: usb 3-2-port3: disabled by hub (EMI?), re-enabling...
+Ara 11 17:47:46 selcuk-inspiron kernel: usb 3-2.3: USB disconnect, device number 99
+Ara 11 17:47:46 selcuk-inspiron kernel: usb 3-2.3: new full-speed USB device number 101 using xhci_hcd
+Ara 11 17:47:46 selcuk-inspiron kernel: usb 3-2.3: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:47:46 selcuk-inspiron kernel: usb 3-2.3: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:47:46 selcuk-inspiron kernel: usb 3-2.3: Product: IT-M3233
+Ara 11 17:47:46 selcuk-inspiron kernel: usb 3-2.3: Manufacturer: ITECH Electronics
+Ara 11 17:47:46 selcuk-inspiron kernel: usb 3-2.3: SerialNumber: 803981033797250002
+Ara 11 17:47:46 selcuk-inspiron kernel: cdc_acm 3-2.3:1.0: ttyACM4: USB ACM device
+Ara 11 17:50:01 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:50:36 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:50:36 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (0050) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:10 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:11 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:12 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:13 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2: USB disconnect, device number 88
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2.1: USB disconnect, device number 97
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2.2: USB disconnect, device number 98
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2.3: USB disconnect, device number 101
+Ara 11 17:51:14 selcuk-inspiron kernel: usb 3-2.4: USB disconnect, device number 100
+Ara 11 17:51:17 selcuk-inspiron kernel: usb 3-2: new high-speed USB device number 102 using xhci_hcd
+Ara 11 17:51:17 selcuk-inspiron kernel: usb 3-2: New USB device found, idVendor=2148, idProduct=7022, bcdDevice= 1.00
+Ara 11 17:51:17 selcuk-inspiron kernel: usb 3-2: New USB device strings: Mfr=0, Product=1, SerialNumber=0
+Ara 11 17:51:17 selcuk-inspiron kernel: usb 3-2: Product: USB2.0 HUB
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.1: new full-speed USB device number 103 using xhci_hcd
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.1: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.1: Product: IT-M3233
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.1: Manufacturer: ITECH Electronics
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.1: SerialNumber: 803981033797250004
+Ara 11 17:51:18 selcuk-inspiron kernel: cdc_acm 3-2.1:1.0: ttyACM0: USB ACM device
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.2: new full-speed USB device number 104 using xhci_hcd
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.2: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.2: Product: IT-M3233
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.2: Manufacturer: ITECH Electronics
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.2: SerialNumber: 803981033797250001
+Ara 11 17:51:18 selcuk-inspiron kernel: cdc_acm 3-2.2:1.0: ttyACM1: USB ACM device
+Ara 11 17:51:18 selcuk-inspiron kernel: usb 3-2.3: new full-speed USB device number 105 using xhci_hcd
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.3: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.3: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.3: Product: IT-M3233
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.3: Manufacturer: ITECH Electronics
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.3: SerialNumber: 803981033797250002
+Ara 11 17:51:19 selcuk-inspiron kernel: cdc_acm 3-2.3:1.0: ttyACM2: USB ACM device
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.4: new full-speed USB device number 106 using xhci_hcd
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.4: New USB device found, idVendor=2ec7, idProduct=320c, bcdDevice= 2.00
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.4: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.4: Product: IT-M3233
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.4: Manufacturer: ITECH Electronics
+Ara 11 17:51:19 selcuk-inspiron kernel: usb 3-2.4: SerialNumber: 803981033797250003
+Ara 11 17:51:19 selcuk-inspiron kernel: cdc_acm 3-2.4:1.0: ttyACM3: USB ACM device
+Ara 11 17:58:32 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9071) error -71
+Ara 11 17:58:42 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9041) error -71
+Ara 11 17:58:45 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9061) error -71
+Ara 11 17:58:45 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9051) error -71
+Ara 11 18:06:55 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9061) error -71
+Ara 11 18:07:47 selcuk-inspiron kernel: usb 3-2: clear tt 1 (9071) error -71

@@ -1,5 +1,15 @@
 # Sonradan yapılacaklar
 
+## Pazartesi (14 Aralık 2026) için: kaldığımız yer
+
+`rapor-onerileri` dalı. Rapor: `raporlar/lab_testleri_2026-12-11/rapor.pdf`.
+- Kalan lab testleri: `python3 -m merkezleme.lab_testleri --bloklar hazirlik,isinma,T1,T2,skew,kapanis --isinma-dk 45 --gecikme-ms 0.402`
+  (uzun sürdüğü için `systemd-run --user ... systemd-inhibit ...` ile; onay Telegram'dan). Masa motordan uzak olmalı
+  (11.12'de masa 20-30 cm yaklaşınca güç kaynaklarının USB hub'ı çöktü; geri çekilince düzeldi).
+- T3'te bulunan 24 µm'lik dönüş yönü farkını T1/T2 ayıracak.
+- Merkez 18.11 akımlarında 1.6 mm uzakta: kablolar/çelik/mekanik? (raporda §2.1).
+- Gecikmeyi yaml'a yazmak (0.402 ms) kullanıcıya sorulacak; Ö3 T6 sonuçlarıyla; H1 firmware yüklemesi.
+
 *Son güncelleme: 18 Kasım 2026 (Claude). Her maddede neden ve nereden çıktığı yazılı; yapılınca
 silin ya da "yapıldı" diye işaretleyin.*
 

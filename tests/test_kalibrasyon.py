@@ -217,8 +217,10 @@ def test_kotu_kalibrasyon_supheli_isaretlenir(kfg, mod_bazi):
     assert any("M sütunu" in neden for neden in sonuc.supheli_nedenleri)
 
 
-def test_mod_bilesen_eslesmesi_ters_ise_uyarir(kfg, mod_bazi):
-    """H modu x_c yerine y_c'yi etkiliyorsa konvansiyon/numaralandırma uyarısı verilir."""
+def test_bobin_cercevesinde_h_yc_tek_basina_supheli_degil(kfg, mod_bazi):
+    """26 Kasım raporu Ö4: bobin çerçevesi enkoder sıfırıyla döndüğü için H'nin
+    y_c'yi etkilemesi tek başına şüphe nedeni değildir; kuadrupol açısı yoksa
+    çerçeve denetimi yapılmaz (eskiden burada "konvansiyon ters" uyarısı çıkardı)."""
     from merkezleme.kalibrasyon import BilesenFiti, ModFiti, kalibrasyonu_kur
 
     def fit_uret(mod: str, egimler: tuple[float, float, float]) -> ModFiti:
@@ -239,12 +241,9 @@ def test_mod_bilesen_eslesmesi_ters_ise_uyarir(kfg, mod_bazi):
         return ModFiti(mod=mod, epsilonlar=(-0.005, 0.005), bilesenler=bilesenler)
 
     fitler = {
-        "H": fit_uret("H", (0.0, -0.04, 0.0)),  # ters: y_c'yi etkiliyor
-        "V": fit_uret("V", (-0.04, 0.0, 0.0)),
+        "H": fit_uret("H", (0.0, -0.04, 0.0)),
+        "V": fit_uret("V", (0.04, 0.0, 0.0)),
         "Q": fit_uret("Q", (0.0, 0.0, 1.0)),
     }
-    sonuc = kalibrasyonu_kur(
-        fitler, mod_bazi, kfg.kalibrasyon, kfg.duzeltme, 0.1, modulator_acik=False
-    )
-    assert sonuc.supheli
-    assert any("konvansiyonu ters olabilir" in n for n in sonuc.supheli_nedenleri)
+    sonuc = kalibrasyonu_kur(fitler, mod_bazi, kfg.kalibrasyon, kfg.duzeltme, 0.1, modulator_acik=False)
+    assert not any("ters" in n or "eksen" in n for n in sonuc.supheli_nedenleri)

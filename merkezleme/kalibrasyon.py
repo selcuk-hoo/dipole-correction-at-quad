@@ -556,6 +556,117 @@ def _m_sutunu_orani(fitler: dict[str, ModFiti]) -> float | None:
     return max(oranlar) if oranlar else None
 
 
+# Kuadrupol çerçevesinde mod tepkileri (26 Kasım raporu Ö4, 11.12.2026).
+# Bobin çerçevesi enkoder sıfırıyla oturumdan oturuma döndüğü için "H -> x_c"
+# beklentisi orada anlamsızdı (6-18 Kasım kalibrasyonlarının çoğu bu yüzden
+# "şüpheli" işaretliydi). Merkez tepkileri z·e^{iψ} (ψ = ½·arg C₂) ile
+# döndürülünce çerçeveden bağımsız olur. Denetlenen: H ve V tepkileri bir
+# kuadrupol ekseni üzerinde mi, birbirine dik mi, yönlülükleri (V, H'nin +90°'si)
+# simülatördeki gibi mi (ters ise bobin sırası ayna olabilir), büyüklükleri
+# benzer mi. ψ'nin 90° kayması (C₂'nin işareti; ör. ölçüm bobini kutupları)
+# merkezlemeyi etkilemez ve denetlenmez: gerçek kalibrasyonların hepsinde H ve
+# V simülatöre göre 90° dönük çıkıyor.
+BEKLENEN_V_EKSI_H_DERECE = 90.0  # simülatör: H 180°, V -90° (tests/test_kalibrasyon_cercevesi.py)
+CERCEVE_ACI_ESIGI_DERECE = 15.0
+HV_ORAN_ARALIGI = (0.7, 1.4)
+
+
+def cerceve_tepkileri(R: np.ndarray, mod_bazi: ModBazi, kuadrupol_acisi_rad: float) -> dict[str, complex]:
+    """H ve V modlarının merkez tepkisi (birim ε başına, metre) kuadrupol
+    çerçevesinde. R'den alınır: kayıtlı kalibrasyon döndürülünce (`dondurulmus`)
+    R döner ama mod fitleri dönmez."""
+    don = complex(math.cos(kuadrupol_acisi_rad), math.sin(kuadrupol_acisi_rad))
+    z = R[0] + 1j * R[1]
+    return {mod: complex(z @ mod_bazi.mod_vektoru(mod)) * don for mod in ("H", "V")}
+
+
+def cerceve_denetimi(R: np.ndarray, mod_bazi: ModBazi, kuadrupol_acisi_rad: float | None) -> list[str]:
+    """Kuadrupol çerçevesinde H/V denetimi; ψ bilinmiyorsa boş."""
+    if kuadrupol_acisi_rad is None:
+        return []
+    u = cerceve_tepkileri(R, mod_bazi, kuadrupol_acisi_rad)
+    if abs(u["H"]) == 0 or abs(u["V"]) == 0:
+        return ["H ya da V modu merkezi hiç kaydırmıyor"]
+    aci = {m: math.degrees(math.atan2(v.imag, v.real)) for m, v in u.items()}
+    nedenler = []
+    for m in ("H", "V"):
+        sapma = (aci[m] + 45.0) % 90.0 - 45.0
+        if abs(sapma) > CERCEVE_ACI_ESIGI_DERECE:
+            nedenler.append(f"{m} modunun merkez tepkisi kuadrupol ekseninden {sapma:+.1f}° sapık")
+    fark = (aci["V"] - aci["H"]) % 360.0
+    if abs(fark - BEKLENEN_V_EKSI_H_DERECE) > CERCEVE_ACI_ESIGI_DERECE:
+        if abs(fark - (360.0 - BEKLENEN_V_EKSI_H_DERECE)) <= CERCEVE_ACI_ESIGI_DERECE:
+            nedenler.append(f"H/V yönlülüğü simülatörün tersi (V−H = {fark:.0f}°); bobin sırası ayna olabilir")
+        else:
+            nedenler.append(f"H ve V merkez tepkileri dik değil (V−H = {fark:.0f}°)")
+    oran = abs(u["V"]) / abs(u["H"])
+    if not HV_ORAN_ARALIGI[0] <= oran <= HV_ORAN_ARALIGI[1]:
+        nedenler.append(f"|V|/|H| tepki oranı {oran:.2f} (beklenen ~1)")
+    return nedenler
+
+
+def _ana_bilesenler(mod: str, fit: ModFiti) -> set[str]:
+    if mod == "Q":
+        return {"g"}
+    if mod in ("H", "V"):
+        ex, ey = abs(fit.bilesenler["x_c"].egim), abs(fit.bilesenler["y_c"].egim)
+        m = math.hypot(ex, ey)
+        return {ad for ad, e in (("x_c", ex), ("y_c", ey)) if m > 0 and e >= 0.3 * m}
+    return set()
+
+
+def supheli_nedenleri(
+    R: np.ndarray,
+    fitler: dict[str, ModFiti],
+    kosul_olcekli: float,
+    m_orani: float | None,
+    mod_bazi: ModBazi,
+    ayar: KalibrasyonYapilandirmasi,
+    duzeltme: DuzeltmeYapilandirmasi,
+    kuadrupol_acisi_rad: float | None,
+) -> list[str]:
+    nedenler: list[str] = []
+    if kosul_olcekli > ayar.kosul_sayisi_esigi:
+        nedenler.append(
+            f"Ölçekli koşul sayısı {kosul_olcekli:.1f} > eşik {ayar.kosul_sayisi_esigi:.1f}"
+        )
+    if m_orani is not None and m_orani > ayar.m_sutunu_esigi_bagil:
+        nedenler.append(
+            f"M sütunu küçük değil (oran {m_orani:.3f} > eşik {ayar.m_sutunu_esigi_bagil:.3f}); "
+            "monopol modu dipole/gradyene sızdırıyor olabilir"
+        )
+    # Doğrusallık yalnız modun ASIL tepkisinde aranır (Ö4): H/V -> merkez
+    # (bobin çerçevesinde ağırlıklı bileşen(ler)), Q -> g. H/V'nin g'ye ve M'nin
+    # merkeze etkisi ikinci derecedendir, R²'leri doğası gereği düşüktür;
+    # M'nin sızıntısını "M sütunu" denetimi yakalar.
+    for mod, fit in fitler.items():
+        ana = _ana_bilesenler(mod, fit)
+        bozuk = [
+            f"{ad} (R^2 = {b.r2:.4f})"
+            for ad, b in fit.bilesenler.items()
+            if ad in ana and b.tepki_veriyor and b.lineer_mi is False and b.r2 is not None
+        ]
+        if bozuk:
+            nedenler.append(f"{mod} modu fiti lineer değil: " + ", ".join(bozuk))
+    # Q gradyeni değiştirmeli (çerçeveden bağımsız: |merkez| ve g)
+    if "Q" in fitler:
+        tepkiler = {ad: abs(b.egim) / _bilesen_olcegi(ad, duzeltme) for ad, b in fitler["Q"].bilesenler.items()}
+        en_buyuk = max(tepkiler, key=lambda ad: tepkiler[ad])
+        if en_buyuk != "g":
+            nedenler.append(f"Q modu en çok {en_buyuk} bileşenini etkiliyor (g bekleniyordu)")
+    nedenler.extend(cerceve_denetimi(R, mod_bazi, kuadrupol_acisi_rad))
+    return nedenler
+
+
+def kalibrasyonu_yeniden_denetle(
+    kal: "KalibrasyonSonucu", mod_bazi: ModBazi, ayar: KalibrasyonYapilandirmasi,
+    duzeltme: DuzeltmeYapilandirmasi,
+) -> list[str]:
+    """Kayıtlı bir kalibrasyonun şüphe nedenleri, bugünkü denetimlerle."""
+    return supheli_nedenleri(kal.R, kal.fitler, _olcekli_kosul_sayisi(kal.R, duzeltme),
+                             _m_sutunu_orani(kal.fitler), mod_bazi, ayar, duzeltme, kal.kuadrupol_acisi_rad)
+
+
 def kalibrasyonu_kur(
     fitler: dict[str, ModFiti],
     mod_bazi: ModBazi,
@@ -563,6 +674,7 @@ def kalibrasyonu_kur(
     duzeltme: DuzeltmeYapilandirmasi,
     gradyen_hedefi_T_m: float,
     modulator_acik: bool,
+    kuadrupol_acisi_rad: float | None = None,
 ) -> KalibrasyonSonucu:
     """Mod fitlerinden R'yi kurar, tanıları hesaplar ve şüpheli olup olmadığına karar verir."""
     egimler = {mod: fit.egim for mod, fit in fitler.items()}
@@ -581,37 +693,7 @@ def kalibrasyonu_kur(
     r_eff = dxc_deps_H / dg_deps_Q
 
     m_orani = _m_sutunu_orani(fitler)
-
-    nedenler: list[str] = []
-    if kosul_olcekli > ayar.kosul_sayisi_esigi:
-        nedenler.append(
-            f"Ölçekli koşul sayısı {kosul_olcekli:.1f} > eşik {ayar.kosul_sayisi_esigi:.1f}"
-        )
-    if m_orani is not None and m_orani > ayar.m_sutunu_esigi_bagil:
-        nedenler.append(
-            f"M sütunu küçük değil (oran {m_orani:.3f} > eşik {ayar.m_sutunu_esigi_bagil:.3f}); "
-            "monopol modu dipole/gradyene sızdırıyor olabilir"
-        )
-    for mod, fit in fitler.items():
-        if not fit.lineer_mi:
-            bozuk = [
-                f"{ad} (R^2 = {b.r2:.4f})"
-                for ad, b in fit.bilesenler.items()
-                if b.tepki_veriyor and b.lineer_mi is False and b.r2 is not None
-            ]
-            nedenler.append(f"{mod} modu fiti lineer değil: " + ", ".join(bozuk))
-    # Beklenen mod-bileşen eşleşmesi: H -> x_c, V -> y_c, Q -> g
-    for mod, beklenen in (("H", "x_c"), ("V", "y_c"), ("Q", "g")):
-        if mod not in fitler:
-            continue
-        fit = fitler[mod]
-        tepkiler = {ad: abs(b.egim) for ad, b in fit.bilesenler.items()}
-        en_buyuk = max(tepkiler, key=lambda ad: tepkiler[ad] / _bilesen_olcegi(ad, duzeltme))
-        if en_buyuk != beklenen:
-            nedenler.append(
-                f"{mod} modu en çok {en_buyuk} bileşenini etkiliyor ({beklenen} bekleniyordu); "
-                "bobin numaralandırması ya da faz/eşlenik konvansiyonu ters olabilir"
-            )
+    nedenler = supheli_nedenleri(R, fitler, kosul_olcekli, m_orani, mod_bazi, ayar, duzeltme, kuadrupol_acisi_rad)
 
     return KalibrasyonSonucu(
         R=R,
@@ -625,6 +707,7 @@ def kalibrasyonu_kur(
         supheli_nedenleri=nedenler,
         gradyen_hedefi_T_m=gradyen_hedefi_T_m,
         modulator_acik=modulator_acik,
+        kuadrupol_acisi_rad=kuadrupol_acisi_rad,
     )
 
 

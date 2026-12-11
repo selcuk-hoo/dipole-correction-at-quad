@@ -680,6 +680,7 @@ class IsAkisi:
             for nokta, net in self._kalibrasyon_olcumleri
         ]
         fitler = mod_fitleri(y_olcumleri, self.kfg.kalibrasyon, self.kfg.duzeltme)
+        sifirlar = [net.bilesen(2) for nokta, net in self._kalibrasyon_olcumleri if nokta.epsilon == 0.0]
         self.kalibrasyon = kalibrasyonu_kur(
             fitler,
             self.mod_bazi,
@@ -687,10 +688,8 @@ class IsAkisi:
             self.kfg.duzeltme,
             hedef,
             self.kfg.genel.modulator_acik,
+            kuadrupol_acisi_rad=kuadrupol_acisi(sum(sifirlar) / len(sifirlar)) if sifirlar else None,
         )
-        sifirlar = [net.bilesen(2) for nokta, net in self._kalibrasyon_olcumleri if nokta.epsilon == 0.0]
-        if sifirlar:
-            self.kalibrasyon.kuadrupol_acisi_rad = kuadrupol_acisi(sum(sifirlar) / len(sifirlar))
         self.calistirma.kalibrasyon_yaz(self.kalibrasyon)
         if self.kalibrasyon.supheli:
             self.notlar.extend(f"Kalibrasyon uyarisi: {n}" for n in self.kalibrasyon.supheli_nedenleri)

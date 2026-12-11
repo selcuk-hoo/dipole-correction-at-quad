@@ -8,18 +8,13 @@ silin ya da "yapıldı" diye işaretleyin.*
 1. **Yerçekimi açı referansı (ivmeölçer).** Ayrıntılı istem: `planlar/yercekimi_referansi_PROMPT.md`.
    İvmeölçer rotor kartına takılınca başlanacak.
 
-2. **Kalibrasyon "şüpheli" denetimlerini kuadrupol çerçevesinde yapmak.** 6 Kasım öğleden sonrasından
-   beri yapılan kalibrasyonların çoğu "şüpheli" işaretli. Görülen nedenler ("H modu en çok y_c'yi
-   etkiliyor, x_c bekleniyordu", "V modu x_c'yi…", "H modu fiti lineer değil: g (R² = 0.89)") büyük
-   olasılıkla iki şeyden geliyor [HİPOTEZ]:
-   - Enkoder sıfırı keyfi olduğu için x_c/y_c eksenleri oturumdan oturuma dönüyor; "H → x_c" beklentisi
-     bobin çerçevesinde anlamsız. Kuadrupol çerçevesinde (ψ = arg(C₂)/2 kadar döndürülmüş) bütün
-     kalibrasyonlarda H y yönünde, V x yönünde çıkıyor (sütun açıları −46°, 43°, 134°, −135°). Bunun
-     fiziksel olarak doğru mu, bobin numaralandırması/polarite sorunu mu olduğu da ayrıca netleşmeli.
-   - g satırı 18 Kasım'a kadar B₂'den (bobin çerçevesi) hesaplanıyordu; H/V modlarının g eğimi ~0
-     olduğu için R² gürültüye ve çerçeveye çok duyarlı.
-   Yapılacak: denetimleri (`merkezleme/kalibrasyon.py`, `supheli_nedenleri`) kuadrupol çerçevesinde ve
-   anlamlı bir eğim eşiğiyle yapmak; eski kalibrasyonları yeni denetimle yeniden değerlendirmek.
+2. **Kalibrasyon "şüpheli" denetimleri kuadrupol çerçevesinde: YAPILDI (11 Aralık 2026, Ö4).**
+   `merkezleme/kalibrasyon.py`: H/V merkez tepkileri R'den alınıp ψ = ½·arg C₂ kadar döndürülür; denetlenen:
+   eksen üzerinde mi (±15°), dik mi, yönlülük simülatördeki gibi mi (V = H + 90°; ters ise bobin sırası ayna),
+   |V|/|H| 0.7-1.4. Doğrusallık yalnız asıl tepkide (H/V -> merkez, Q -> g). Kayıtlı 17 gerçek kalibrasyon:
+   şüpheli 13 -> 5; kalan 4'ü M sütunu sızıntısı (oran 0.12-0.25 > 0.10, gerçek), 1'i Q doğrusallığı (6 Kasım 18:21).
+   Bütün gerçek kalibrasyonlarda H ve V kuadrupol çerçevesinde simülatöre göre 90° dönük: C₂'nin işareti ters
+   (ölçüm bobini/ADC girişi kutupları) [yorum]; merkezlemeyi etkilemez. M eşiği (0.10) gözden geçirilebilir.
 
 3. **Merkezlemenin son yinelemelerdeki salınımı: nedeni bulundu (18 Kasım).** 17 ve 18 Kasım'da
    merkezleme y'de ±20 µm salınıp 5 µm toleransa ulaşmadan bitti. 18 Kasım tanı ölçümü

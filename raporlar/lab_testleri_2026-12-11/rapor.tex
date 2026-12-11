@@ -1,0 +1,267 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{turkish}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+% LuaLaTeX ile derlenir (bu bilgisayarda XeLaTeX yok)
+\newcommand{\kod}[1]{\texttt{#1}}
+\newcommand{\olc}{\textsc{[Ölçüldü]}}
+\newcommand{\yor}{\textsc{[Yorum]}}
+\newcommand{\hip}{\textsc{[Hipotez]}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{26 Kasım raporunun önerileri: 11 Aralık 2026'da yapılanlar\\[0.3em]
+\large Yazılım düzeltmeleri, lab ölçümleri (ısınma, gecikme, dönüş yönü, tekrarlanabilirlik) ve USB sorunu}
+\author{Hazırlayan: Claude (Anthropic)}
+\date{11 Aralık 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Özet}
+
+Bu belge, 26 Kasım tarihli sistematik hatalar raporunun öneriler bölümünden bugün yapılanları ve lab'da
+alınan ölçümlerin sonuçlarını anlatır. Sayıların hepsi bu klasördeki \kod{analiz.py}'den gelir.
+
+\begin{enumerate}
+\item \textbf{Yazılımda dört öneri yapıldı:} örnek kaybını yakalayan ölçüt değişti (Ö1), ``üç ret, motor durur''
+kuralı yumuşadı (Ö2), kalibrasyon denetimleri doğru çerçeveye taşındı (Ö4) ve güç kaynakları USB bağlantısı
+koparsa kendiliğinden yeniden bağlanıyor (H4'ün yazılım kısmı). Firmware'e zaman damgası ve örnek sayacı (H1)
+yazıldı ama Pico'lara yüklenmedi. Ham veri yedeği (Ö5) harici disk bekliyor.
+\item \textbf{Merkez, 18 Kasım'daki merkez akımlarında bugün 1.6~mm uzakta} \olc. O gün aynı akımlarla 0.02~mm
+içindeydi. Akımsız ölçülen ortam alanı çıkarıldıktan sonra kalan fark, akımla birlikte gelen yaklaşık 163~µT'lik
+bir dipol alana karşılık geliyor.
+\item \textbf{Motorun dönüş yönü merkezi 24~µm değiştiriyor} \olc. Bu fark üç ileri-geri çevrimin hepsinde
+1--2~µm içinde aynı çıktı ve gecikme düzeltmesinden sonra kaldı. Nedeni bilinmiyor; enkoder açı hatası
+adaylardan biri \hip.
+\item \textbf{Ölçümün kendisi iyi:} 10~saniyelik tek ölçümün saçılımı 2.5~µm, 30 ölçümün ortalaması
+$\pm$0.5~µm; kuadrupol açısının saçılımı 0.11~mrad \olc.
+\item \textbf{Isınma:} akımlar açılınca merkez bir saatte 20~µm kayıyor, zaman sabiti $\sim$21~dakika \olc.
+\item \textbf{Gecikme ilk kez ölçüldü:} 0.396--0.402~ms \olc. Yapılandırmada 0 yazıyordu.
+\item \textbf{İki ölçüm USB hub'ı yüzünden kesildi.} Güç kaynaklarının bağlı olduğu hub, motor dönerken
+dakikalar içinde yüzlerce protokol hatası verip kendini sıfırlıyor \olc. Motor dururken hata yok. 17 Kasım'daki
+``akım okuması kesiliyor'' sorunu da büyük olasılıkla bu \yor. İki bobinin karşılaştırması (T1), hız taraması
+(T2) ve skew adımları bu yüzden yapılamadı.
+\end{enumerate}
+
+\section{Yazılımda yapılanlar}
+
+Bu bölüm hiçbir donanım gerektirmeyen düzeltmeleri anlatır. Hepsi \kod{rapor-onerileri} dalında; testleri
+geçiyor (depo kökünde 232, bilgisayar tarafında 103 test).
+
+\subsection{Ö1: örnek kaybı ölçütü}
+
+Hatırlatma: ADC (analog-dijital çevirici) her saniye 7200 ölçüm alır. Biri kaybolursa bobin geriliminin zaman
+integrali (akı) bir basamak yapar ve merkez birkaç µm kayar. Firmware örneklere sıra numarası koymadığı için
+kayıp dolaylı yoldan aranıyordu: enkoder okumaları düzenli 1~ms arayla gelir; bir örnek kaybolursa sonraki bütün
+okumalar bir örnek erken görünür. Eski ölçüt, bu düzenden sapmanın kayan bir medyanına bakıp en büyük ile en
+küçük arasındaki farkı alıyordu. Bu, ölçüm uzadıkça kendiliğinden büyüyen bir ``en uç değer''dir; 10~saniyelik
+ölçümlerde sağlıklı veride bile eşiğe yaklaşıyordu.
+
+Yeni ölçüt (raporun önerisi) her noktanın iki yanındaki 400 okumanın medyanlarını karşılaştırır ve en büyük farkı
+alır. Kayıp, kalıcı bir basamaktır; iki yanın düzeyini karşılaştırmak onu doğrudan görür. Eşik 0.5 örnek.
+
+Kayıtlı bütün ham ölçümlerde (1340 dosya) iki ölçütü karşılaştırdım \olc. Sağlıklı 1304 ölçümde yeni ölçüt
+medyan 0.14, en büyük 0.41 (10~saniyelik ölçümlerde en büyük 0.35); kayıp içeren 36 ölçümde 0.54 ile 133
+arasında. Eski ölçüt aynı sağlıklı ölçümlerin 276'sında 0.6'nın üstündeydi. Eski değer günlüğe yan yana
+yazılmaya devam ediyor. Kayıplı ölçümlerin çoğu motor başlarken ya da kanal değiştikten hemen sonra alınan ilk
+penceredir.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{sekil3_basamak.pdf}
+\caption{1340 ham ölçümde iki ölçütün dağılımı (dikey eksen logaritmik). Kesikli çizgiler eşikler: yeni ölçüt
+0.5, eski ölçüt 0.9. Sağlıklı ölçümler yeni ölçütte 0.4'ün altında toplanıyor; eski ölçütte 0.5 civarında.}
+\end{figure}
+
+\subsection{Ö2: ret kuralı}
+
+Eskiden sağlıksız bulunan üç ölçüm üst üste gelince motor duruyordu; 18 Kasım'da sağlıklı ölçümlerle oldu.
+Şimdi reddedilen ölçüm bir sonraki pencereyle yeniden alınıyor. Motor yalnızca kalıcı bir bozuklukta duruyor:
+uydurmanın büsbütün tutmadığı (artık, eşiğin 10 katından fazla: yanlış kanal, sinyal yok, doyma) üç ardışık
+ölçümde ya da her türlü on ardışık retten sonra.
+
+\subsection{Ö4: kalibrasyon denetimleri}
+
+Kalibrasyonda dört akım ``modu'' (H, V, Q, M) küçük adımlarla değiştirilir ve merkezin ($x_c$, $y_c$) ve
+gradyenin ($g$) tepkisi ölçülür. Eski denetim ``H modu en çok $x_c$'yi etkilemeli'' diyordu. Ama $x_c$ ve $y_c$
+dönen bobinin çerçevesindedir ve bu çerçeve, enkoder sıfırı her açılışta değiştiği için oturumdan oturuma döner.
+Bu denetim bu yüzden anlamsızdı ve 17 gerçek kalibrasyonun 13'ünü ``şüpheli'' işaretliyordu.
+
+Yeni denetim tepkileri kuadrupolün kendi eksenine döndürür ($\psi = \tfrac12\arg C_2$ kadar). Bu çerçeve enkoder
+sıfırından bağımsızdır. Denetlenenler: H ve V tepkileri kuadrupol ekseni üzerinde mi ($\pm$15°), birbirine dik
+mi, yönlülükleri simülatördeki gibi mi (V, H'nin $+90°$'sinde olmalı; tersi bobin sırasının ayna olduğunu
+gösterir), büyüklükleri benzer mi. Doğrusallık da yalnız asıl tepkide aranıyor (H ve V için merkez, Q için
+gradyen). H'nin gradyene etkisi ikinci dereceden olduğu için doğrusal değildir ve bu bir sorun değildir.
+
+Sonuç \olc: şüpheli kalibrasyon 13'ten 5'e indi. Kalan beşin dördü ``M sütunu küçük değil'': M modu, olmaması
+gerektiği halde merkezi ve gradyeni \%12--25 oranında etkiliyor. Bu bir çerçeve hatası değil, bobinlerin
+birbirinin tam aynısı olmadığını gösteren gerçek bir gözlem \yor. Beşincisi 6 Kasım akşamının Q doğrusallığı.
+
+Bir yan bulgu: bütün gerçek kalibrasyonlarda H ve V tepkileri kuadrupol çerçevesinde simülatöre göre 90° dönük
+\olc. Bu, $C_2$'nin işaretinin simülatördekinin tersi olduğu anlamına gelir; en olası neden ölçüm bobininin ya da
+ADC girişinin kutuplarının ters bağlanmasıdır \yor. Merkezi etkilemez, çünkü merkez $C_1/C_2$ oranından gelir ve
+işaret ikisinde birlikte değişir.
+
+\subsection{Güç kaynaklarına yeniden bağlanma}
+
+Bağlantı koparsa (USB hub sıfırlanması) program aynı seri numaralı cihaza yeniden bağlanıp komutu bir kez
+tekrarlıyor; kaynağın çıkışına ve akımına dokunmuyor. Lab betiği ayrıca kaynakları dakikada bir yokluyor.
+Bölüm~\ref{sec:usb}'te görüleceği gibi bu, iki kopmayı kurtardı ama hata yağmurunu kurtaramadı.
+
+\section{Lab ölçümleri}
+
+Bu bölüm bugünkü ölçümleri anlatır. Akımlar 18 Kasım'da merkezlemenin bittiği değerlerdeydi (9.78, 9.62, 9.28,
+9.44~A), motor 8~Hz'de döndü, ölçümler bobin A ile 10~saniyelik pencerelerle alındı. Önce 9 dakikalık bir kısa
+deneme (her test 1--2 ölçüm), sonra tam ölçüm yapıldı. Tam ölçüm, ısınma, gecikme (T3) ve tekrarlanabilirlik
+(T6) bloklarından sonra USB sorunu yüzünden durdu.
+
+Merkezi doğru hesaplamak için akımlar kapalıyken ölçülen alan (ortam alanı, ``arka plan'') çıkarılır. Bugün bobin
+A'da bu alan $|C_1| \approx$ 33.6~µT \olc. Çıkarılmazsa merkez 0.33~mm yanlış çıkar: ortam alanının kuadrupol
+alanına oranı çarpı referans yarıçap, $25~\text{mm} \times 33.6 / 2545 = 0.33$~mm.
+
+\subsection{Merkez 1.6 mm uzakta}
+
+18 Kasım'da bu akımlarla merkez $(-15.6,\ 7.8)$~µm idi; bugün ilk 5 dakikanın ortalaması $(-1570,\ 315)$~µm,
+yani 1.6~mm \olc. Kuadrupolün gücü aynı ($|C_2|$ 2.5443 ve 2.5447~mT). Akımlar doğru bobinlere gidiyor: H
+modunun merkezi kaydırma miktarı bugün \%1 başına 605~µm, 18 Kasım'da 527~µm \olc.
+
+Bu farkın ne olduğu hakkında: merkez, dipol alanın ($C_1$) kuadrupol alanına ($C_2$) oranından hesaplanır. 1.6~mm,
+akımsız ortam alanı çıkarıldıktan sonra kalan $25~\text{mm} \times 2545~\text{µT} \times 1.6/25 \approx 163$~µT'lik bir
+dipole karşılık gelir. Bu alan ya gerçekten mıknatısın kaymasından (merkez mekanik olarak 1.6~mm oynamış) ya da
+akım açıkken ortaya çıkan ek bir alandan gelir: örneğin yeri değişmiş akım kabloları ya da akımla mıknatıslanan
+bir çelik parça. Akımsız ölçülen arka plan bu ikinciyi yakalayamaz \yor.
+
+Bunları manyetik ölçümle ayırmak kolay değil. Kablodan gelen alan da kuadrupol alanı da akımla doğru orantılı
+büyür; bu yüzden merkezi farklı akım düzeylerinde ölçmek mekanik kaymayı kablodan ayırmaz, ikisinde de merkez
+akımdan bağımsız çıkar \yor. Ayırabilecek iki şey var: çelik bir parça doymaya ve histerezise uğradığı için
+merkezi akım düzeyiyle (ör. 5 ve 9.5~A) doğrusal olmayan biçimde değiştirir; kabloların yerinin değişip
+değişmediği ise düzeneğe bakarak anlaşılır \hip.
+
+\subsection{Isınma}
+
+Akımlar açıldıktan sonraki 60 dakikada merkez $(+15.6,\ -12.4)$~µm, toplam 20~µm kaydı \olc. Kayma giderek
+yavaşladı: ardışık 10 dakikalık dilimler arasında 8.0, 4.7, 2.5, 1.8 ve 2.0~µm. Üstel bir eğri
+($a + b\,e^{-t/\tau}$) her iki eksende $\tau \approx$ 21--22~dakika veriyor ve 60. dakikada kalan kaymayı
+eksen başına $\sim$1~µm tahmin ediyor. 17 Kasım'da $\tau \approx$ 55~dakika bulunmuştu. Kuadrupol açısı aynı
+sürede yalnız 0.06~mrad değişti.
+
+Pratik sonuç: merkezlemeden önce 45--60 dakika ısınma beklemek, kalan kaymayı birkaç µm'ye indirir \yor.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{sekil1_isinma.pdf}
+\caption{Isınma sırasında merkezin değişimi (ilk 5 dakikanın ortalamasına göre), 359 ölçüm. Kırmızı: üstel
+uydurma.}
+\end{figure}
+
+\subsection{T3: gecikme ve dönüş yönü}
+
+ADC'nin bir örneği ölçtüğü an ile o örneğe yapıştırılan enkoder açısının okunduğu an arasında sabit bir gecikme
+vardır. Sabit hızda bu yalnız bir açı kaymasıdır, ama hız dalgalandığında harmonikleri karıştırır. Yazılımın
+``gecikme ölç'' işlevi motoru bir yönde ve ters yönde çevirip iki yön arasındaki faz farkından gecikmeyi bulur.
+Bugün üç kez ölçüldü: 0.4010, 0.4019 ve 0.4022~ms, her birinin belirsizliği $\pm$0.3~µs \olc. Kısa denemede
+(soğuk) 0.396~ms çıkmıştı. Ölçümler arasındaki 1~µs'lik fark belirsizlikten büyük; gecikme ısınmayla biraz artıyor
+olabilir \hip. Yapılandırmadaki değer (0) henüz değiştirilmedi; değiştirmek kullanıcının kararı.
+
+Gecikme düzeltildikten sonra motor dönüşümlü olarak ileri (+8~Hz) ve geri ($-8$~Hz) çevrildi, her yönde 2
+ölçüm, 3 çevrim. Geri yöndeki merkez ileriye göre $(+9.3,\ +22.4)$~µm, yani 24.2~µm farklı \olc. Ortalamanın
+belirsizliği 0.6~µm. Üç çevrimdeki fark 22.6, 24.4 ve 25.2~µm: kayma değil, yöne bağlı sabit bir etki.
+
+Bunun anlamı \yor: gecikme yalnız bir açı kayması olsaydı, düzeltildikten sonra iki yön aynı merkezi vermeliydi.
+Kalan 24~µm, dönüş yönüne bağlı başka bir şeyi gösteriyor. 26 Kasım raporundaki A1 maddesine göre turda bir kez
+tekrarlanan 1 yay dakikalık bir açı hatası merkezi 4.1~µm kaydırır; 24~µm için yaklaşık 6 yay dakikası
+gerekir. Motorun yüke göre yönle değişen hız dalgası ya da milin yöne göre farklı burulması buna yol açabilir
+\hip. İki bobin karşılaştırması (T1) ve hız taraması (T2) bunu ayırmak için gerekli.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.5\linewidth]{sekil2_yon.pdf}
+\caption{İleri ve geri yönde ölçülen merkezler (ileri yönün ortalamasına göre). İki küme 24~µm ayrık; her
+kümenin içindeki saçılım 1--2~µm.}
+\end{figure}
+
+\subsection{T6: tekrarlanabilirlik}
+
+Hiçbir şey değiştirmeden art arda 30 ölçüm alındı; üçü sağlık denetiminde reddedildi. Kalan 27 ölçümde tek
+ölçümün (10~s) saçılımı $x$'te 2.54, $y$'de 2.45~µm; ortalamanın belirsizliği 0.49 ve 0.47~µm \olc. Kuadrupol
+açısının saçılımı 0.109~mrad. Allan sapması (ortalamaların ardışık farkı) ortalama süresiyle azalıyor: 10~s'de
+$\sim$3, 20~s'de 1--2, 50~s'de 0.4--0.8~µm. Yani bu sürelerde gürültü beyaz gürültü gibi davranıyor; uzun ölçüm ya
+da birkaç ölçümün ortalaması gerçekten işe yarıyor \yor. Merkezlemenin yakınsama ölçütü (Ö3) bu sayılarla
+kurulabilir: 5~µm tolerans için 2--3 ölçümün ortalaması yeterli.
+
+\subsection{Kısa denemeden iki bulgu}
+
+\textbf{Bobin B, A'nın karşısında.} Bobin B ile ölçülen kuadrupol açısı A'dakinden yalnız 19~mrad (1.1°) farklı,
+merkez vektörü ise 179° dönük \olc. Yani B, A'ya göre milin öbür yanında (180°), dik değil. Rehberdeki ``simetrik''
+ile ``birbirine dik'' çelişkisinin cevabı ``simetrik''. Bu, dijital bucking (T9) için iyi haber: iki karşılıklı
+bobinin farkında kuadrupol kendiliğinden birbirini götürür \yor.
+
+\textbf{Skew akımlarla değişmiyor.} H modunda $\pm$\%2'lik adımlar merkezi 1.2~mm kaydırdı, kuadrupol açısını ise
+$-0.06$ ve $-0.03$~mrad değiştirdi; bu tek ölçümün saçılımı (0.11~mrad) kadar \olc. Simülatör de akımların açıyı
+ancak \%1 başına 0.001--0.003~mrad döndürebileceğini söylüyor. Skew yalnızca mekanik olarak düzeltilebilir.
+
+\section{USB hub sorunu}
+\label{sec:usb}
+
+Dört güç kaynağı tek bir harici USB hub'ına bağlı. Çekirdek günlüğüne göre bu hub bugün şu dakikalarda ``clear
+tt error -71'' (EPROTO: USB protokol hatası, genellikle elektriksel parazit) verdi \olc:
+
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+Dakika & Hata & O sırada \\
+\midrule
+15:38 & 7 & kısa deneme, motor dönüyor \\
+16:16--16:18 & 1048 & ısınmanın 8. dakikası; 16:18:09'da hub sıfırlandı \\
+17:29--17:32 & 1963 & motor döneli 30~s, akımlar \textbf{henüz kapalı} \\
+17:35 sonrası & 0 & motor durdu, akımlar açık \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Hub sıfırlanınca dört kaynak koptu ve yeni port adlarıyla geri geldi. Kaynaklar akımı kendi başlarına tutmaya
+devam etti. İlk ölçümde bu ancak bir saat sonra, kaynaklara ilk komut gönderildiğinde fark edildi ve betik
+akımları sıfırlayamadı; çıkışları elle kapattım. İkinci ölçümde yeni yeniden bağlanma iki kopmayı kurtardı ama
+17:32'deki hata yağmurunda bir kaynak hiç yanıt vermedi; betik bu kez güvenle kapandı.
+
+Yorum \yor: hatalar akımlar kapalıyken de başladı ve motor durunca kesildi. Parazitin kaynağı büyük olasılıkla
+motor sürücüsü. Hub ve kablolar motordan bir metre uzakta olduğu için, yol kablolardan çok ortak toprak ya da güç
+hattı olabilir \hip. 17 Kasım'daki ``akım okuması 13--26 dakika sonra kesiliyor'' (E1) da büyük olasılıkla
+aynı olay. Çözüm önerileri: kaynakları hub yerine doğrudan bilgisayara bağlamak (dizüstünde iki port var: en az
+ikisi), yalıtımlı (isolated) bir USB hub, kablolara ferrit, ya da kaynakları LAN üzerinden sürmek. Motor sürücüsünün
+toprağı ve güç kaynağı ayrı prizlere alınırsa fark olup olmadığı da denenebilir.
+
+\section{Yapılamayanlar ve sonraki adımlar}
+
+\begin{itemize}
+\item \textbf{T1 (iki bobin), T2 (hız taraması), skew adımları:} USB sorunu çözülünce. Betik hazır:
+\kod{python3 -m merkezleme.lab\_testleri} \kod{--bloklar hazirlik,isinma,T1,T2,skew,kapanis}. T3'teki 24~µm'lik yön
+farkının nedenini bunlar ayıracak.
+\item \textbf{1.6~mm'nin nedeni:} akım kablolarının yeri değişti mi (düzeneğe bakarak); çelik parça için merkezi iki
+farklı akım düzeyinde ölçmek kısa bir test.
+\item \textbf{Gecikmeyi yapılandırmaya yazmak} (0.402~ms), kullanıcının onayıyla.
+\item \textbf{Ö3:} T6 sonuçlarıyla yakınsama ölçütü (2--3 ölçüm ortalaması).
+\item \textbf{H1 firmware} Pico'lara yüklenince örnek kaybı tahmin değil kesin sayılacak; T1--T2 o firmware'le
+tekrarlanmalı.
+\item \textbf{Ö5:} ham veri yedeği, harici disk takılınca (\kod{\textasciitilde/sonraya-birakilanlar.md}).
+\end{itemize}
+
+\section*{Ek: sayıların kaynağı}
+
+Bütün sayılar \kod{raporlar/lab\_testleri\_2026-12-11/analiz.py} çalıştırılarak \kod{sonuclar.json}'a yazıldı.
+Ham kayıtlar git'te değil, bu bilgisayarda: \kod{kayitlar/lab\_testleri\_2026-12-11\_153326\_kisa},
+\kod{kayitlar/lab\_testleri\_2026-12-11\_160747} ve pencere kayıtları
+\kod{kayitlar/2026-12-11\_*}. USB günlüğü bu klasörde (\kod{usb\_cekirdek\_gunlugu.txt}).
+
+\end{document}

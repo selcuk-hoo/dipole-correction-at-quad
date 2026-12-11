@@ -93,7 +93,9 @@ Hata çubuğu çubuktan uzunsa o terim gürültünün altındadır.</li>
 integrali), enkoder açısına göre (turlar üst üste); çizgi, uydurulan harmoniklerin
 toplamıdır. Noktalar çizgiye oturmalıdır. Sayısal karşılığı <i>uydurma artığı</i>dır
 (sağlıklı ölçümde ~1e-4..1e-3). İkinci ölçüt <i>okuma saati sıçraması</i>dır: bir ADC örneği
-kaybolursa enkoder okumaları bir örnek kayar (sağlıklı ~0.2, kayıpta ~1). Artık, ya sinyalin
+kaybolursa enkoder okumaları bir örnek kayar (sağlıklı ~0.2, kayıpta ~1). Zaman damgalı
+firmware'de (protokol 3) bunun yerine kayıp örnekler sayaçtan kesin sayılır ve doldurulur;
+ölçüm ancak kayıp %0,1'i ya da 3 ardışık örneği aşarsa reddedilir. Artık, ya sinyalin
 kendisine göre (<code>olcum.artik_esigi</code>) ya da mutlak olarak
 (<code>olcum.artik_tabani_uVs</code>, nominal kuadrupol sinyalinin %2'si) küçük olmalıdır;
 mutlak taban, akım sıfırken alınan arka plan ölçümlerinin (zayıf alan, büyük bağıl oran)

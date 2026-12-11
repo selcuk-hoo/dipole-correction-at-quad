@@ -18,6 +18,7 @@
 
 static int32_t kabul_edilen_enkoder;
 static uint16_t kabul_edilen_seq;
+static uint32_t kabul_edilen_t;
 static int kabul_sayisi;
 
 // rotor.cpp:handle_incoming içindeki enkoder dalının aynısı
@@ -27,9 +28,10 @@ static void rotor_geri_cagirma(uint8_t type, const uint8_t *pkt, size_t) {
     if (crc8(&pkt[2], sizeof(EncUpdatePacket) - 3) != pkt[sizeof(EncUpdatePacket) - 1]) return;
 #endif
     EncUpdatePacket p;
-    memcpy(&p.encoder, &pkt[3], 6);
+    memcpy(&p.encoder, &pkt[3], 10);  // encoder(4) + seq(2) + t_us(4)
     kabul_edilen_enkoder = p.encoder;
     kabul_edilen_seq = p.seq;
+    kabul_edilen_t = p.t_us;
     kabul_sayisi++;
 }
 
@@ -40,6 +42,7 @@ static EncUpdatePacket paket_kur(int32_t enc, uint16_t seq) {
     pkt.type = RS485_TYPE_ENC_UPDATE;
     pkt.encoder = enc;
     pkt.seq = seq;
+    pkt.t_us = 0x12345678u + seq;
     pkt.crc = crc8(&pkt.type, sizeof(pkt) - 3);
     return pkt;
 }
@@ -55,12 +58,13 @@ static bool yanlis_kabul(const uint8_t *bayt, int32_t enc, uint16_t seq) {
     ayristirici.parse(sizeof(EncUpdatePacket), [](uint8_t t, const uint8_t *p, size_t n) {
         rotor_geri_cagirma(t, p, n);
     });
-    if (kabul_sayisi > 0 && (kabul_edilen_enkoder != enc || kabul_edilen_seq != seq)) yanlis = true;
+    if (kabul_sayisi > 0 && (kabul_edilen_enkoder != enc || kabul_edilen_seq != seq ||
+                            kabul_edilen_t != 0x12345678u + seq)) yanlis = true;
     return yanlis;
 }
 
 int main() {
-    static_assert(sizeof(EncUpdatePacket) == 10, "paket boyu");
+    static_assert(sizeof(EncUpdatePacket) == 14, "paket boyu");  // protokol 3: + t_us
     const int32_t degerler[] = {0, 1, -1, 123456, -7654321, 0x55AA55AA, 2147483647};
     const int nbit = sizeof(EncUpdatePacket) * 8;
     long deneme = 0, yanlis = 0;

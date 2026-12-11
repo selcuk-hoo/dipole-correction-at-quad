@@ -404,6 +404,10 @@ void on_rs485_packet(uint8_t type, const uint8_t *pkt, size_t len) {
     tcp_payload.adc_status = rs485_fused.adc_status;
     tcp_payload.data_type = rs485_fused.data_type;
     tcp_payload.flags = rs485_fused.flags;
+    tcp_payload.sample_idx = rs485_fused.sample_idx;
+    tcp_payload.t_drdy_us = rs485_fused.t_drdy_us;
+    tcp_payload.enc_t_us = rs485_fused.enc_t_us;
+    tcp_payload.enc_rx_us = rs485_fused.enc_rx_us;
 
     push_tcp_packet(TCP_TYPE_FUSED_SAMPLE, &tcp_payload,
                     sizeof(TcpFusedSample));
@@ -861,6 +865,9 @@ int main() {
     {
       static int32_t last_sent_enc = -1;
       static uint32_t last_enc_send_ms = 0;
+      // Read time first (protocol 3): the host places this reading on the
+      // time axis with it instead of assuming a regular 1 ms cadence.
+      uint32_t enc_t_us = micros_now();
       int32_t enc = getRealEncoder();
       shared_encoder_value = enc; // Update shared value for Core 1 LED
 
@@ -874,7 +881,8 @@ int main() {
         pkt.type = RS485_TYPE_ENC_UPDATE;
         pkt.encoder = enc;
         pkt.seq = enc_seq++;
-        pkt.crc = crc8(&pkt.type, sizeof(pkt) - 3); // type..seq; sync and crc excluded
+        pkt.t_us = enc_t_us;
+        pkt.crc = crc8(&pkt.type, sizeof(pkt) - 3); // type..t_us; sync and crc excluded
 
         TxItem item;
         memcpy(item.data, &pkt, sizeof(pkt));

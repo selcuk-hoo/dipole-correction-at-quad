@@ -29,6 +29,9 @@ typedef struct {
     ads1263_status_t status;        ///< Parsed status flags
     uint32_t timestamp_us;          ///< Timestamp (micros())
     uint8_t crc_byte;               ///< Raw CRC/checksum byte from ADS1263 (for end-to-end validation)
+    uint32_t drdy_time_us;          ///< time_us_32() at the DRDY edge of this conversion (ISR)
+    uint32_t drdy_count;            ///< DRDY edges counted by the ISR up to this conversion
+    bool drdy_ambiguous;            ///< a DRDY edge arrived while RDATA1 was being issued (count may be +1)
 } ads1263_data_event_t;
 
 /**

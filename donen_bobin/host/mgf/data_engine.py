@@ -7,6 +7,12 @@ import time
 from . import protocol
 from .session import save_session
 
+# merkezleme_koprusu.ZAMANLAMA_DTYPE ile aynı (döngüsel içe aktarmayı önlemek için burada)
+ZAMANLAMA_DTYPE = np.dtype([
+    ("ornek_no", "<u2"), ("bayrak", "u1"),
+    ("t_drdy_us", "<u4"), ("enc_t_us", "<u4"), ("enc_rx_us", "<u4"),
+])
+
 class DataEngine:
     def __init__(self, max_points=1000000):
         self.max_points = max_points
@@ -17,6 +23,10 @@ class DataEngine:
         self.enc_data = np.zeros(max_points, dtype=np.float32)
         self.step_data = np.zeros(max_points, dtype=np.float32)
         self.enc_pulses_data = np.zeros(max_points, dtype=np.float32)
+        # Protokol 3 zaman damgaları (merkezleme_koprusu.ZAMANLAMA_DTYPE) ve
+        # her örneğin damga taşıyıp taşımadığı (eski firmware: False)
+        self.zaman_data = np.zeros(max_points, dtype=ZAMANLAMA_DTYPE)
+        self.zaman_var = np.zeros(max_points, dtype=bool)
         self.head = 0
         self.tail = 0
         self.count = 0
@@ -112,6 +122,7 @@ class DataEngine:
             self.enc_data.fill(0.0)
             self.step_data.fill(0.0)
             self.enc_pulses_data.fill(0.0)
+            self.zaman_var.fill(False)
             self.polar_bins.fill(0.0)
             self.polar_counts.fill(0)
             self.current_angle_deg = 0.0
@@ -125,6 +136,8 @@ class DataEngine:
             new_enc = np.zeros(new_max_points, dtype=np.float32)
             new_step = np.zeros(new_max_points, dtype=np.float32)
             new_enc_pulses = np.zeros(new_max_points, dtype=np.float32)
+            new_zaman = np.zeros(new_max_points, dtype=ZAMANLAMA_DTYPE)
+            new_zaman_var = np.zeros(new_max_points, dtype=bool)
             
             if self.count > 0:
                 n = min(self.count, new_max_points)
@@ -134,16 +147,22 @@ class DataEngine:
                     enc = self.enc_data[start:self.head]
                     step = self.step_data[start:self.head]
                     enc_pulses = self.enc_pulses_data[start:self.head]
+                    zaman = self.zaman_data[start:self.head]
+                    zaman_var = self.zaman_var[start:self.head]
                 else:
                     adc = np.concatenate((self.adc_data[start:], self.adc_data[:self.head]))
                     enc = np.concatenate((self.enc_data[start:], self.enc_data[:self.head]))
                     step = np.concatenate((self.step_data[start:], self.step_data[:self.head]))
                     enc_pulses = np.concatenate((self.enc_pulses_data[start:], self.enc_pulses_data[:self.head]))
+                    zaman = np.concatenate((self.zaman_data[start:], self.zaman_data[:self.head]))
+                    zaman_var = np.concatenate((self.zaman_var[start:], self.zaman_var[:self.head]))
                 
                 new_adc[:n] = adc
                 new_enc[:n] = enc
                 new_step[:n] = step
                 new_enc_pulses[:n] = enc_pulses
+                new_zaman[:n] = zaman[-n:]
+                new_zaman_var[:n] = zaman_var[-n:]
                 
                 self.head = n
                 self.tail = 0
@@ -157,6 +176,8 @@ class DataEngine:
             self.enc_data = new_enc
             self.step_data = new_step
             self.enc_pulses_data = new_enc_pulses
+            self.zaman_data = new_zaman
+            self.zaman_var = new_zaman_var
             self.max_points = new_max_points
         
     def start_recording(self):
@@ -215,7 +236,8 @@ class DataEngine:
                 self.recording_enc_pulses = np.zeros(0, dtype=np.float32)
                 self._recording_count = 0
 
-    def add_fused_sample(self, adc_val, enc_val, step_val, status, data_type, flags=0):
+    def add_fused_sample(self, adc_val, enc_val, step_val, status, data_type, flags=0, zaman=None):
+        """`zaman`: protokol 3'te (sample_idx, t_drdy_us, enc_t_us, enc_rx_us)."""
         # Convert encoder to degrees
         deg = (enc_val % self.encoder_ppr) / self.encoder_ppr * 360.0
         # Apply alignment phase offset
@@ -245,6 +267,11 @@ class DataEngine:
             self.enc_data[self.head] = deg
             self.step_data[self.head] = float(step_val)
             self.enc_pulses_data[self.head] = float(enc_val)
+            if zaman is None:
+                self.zaman_var[self.head] = False
+            else:
+                self.zaman_data[self.head] = (zaman[0], flags, zaman[1], zaman[2], zaman[3])
+                self.zaman_var[self.head] = True
             self.current_angle_deg = deg
             
             self.total_samples_received += 1
@@ -289,8 +316,13 @@ class DataEngine:
                 pkt_type, payload = rx_queue.get_nowait()
                 
                 if pkt_type == protocol.TCP_TYPE_FUSED_SAMPLE:
-                    adc_val, enc_val, step_val, adc_status, data_type, flags = protocol.STRUCT_FUSED_SAMPLE.unpack(payload)
-                    self.add_fused_sample(adc_val, enc_val, step_val, adc_status, data_type, flags)
+                    if len(payload) >= protocol.STRUCT_FUSED_SAMPLE_V3.size:
+                        (adc_val, enc_val, step_val, adc_status, data_type, flags,
+                         *zaman) = protocol.STRUCT_FUSED_SAMPLE_V3.unpack_from(payload)
+                    else:
+                        adc_val, enc_val, step_val, adc_status, data_type, flags = protocol.STRUCT_FUSED_SAMPLE.unpack(payload)
+                        zaman = None
+                    self.add_fused_sample(adc_val, enc_val, step_val, adc_status, data_type, flags, zaman)
                     
                 elif pkt_type == protocol.TCP_TYPE_ENC_UPDATE:
                     timestamp, enc_val = protocol.STRUCT_ENC_UPDATE.unpack(payload)
@@ -393,6 +425,25 @@ class DataEngine:
                 enc = np.concatenate((self.enc_data[start:], self.enc_data[:self.head]))
                 
             return enc, adc
+
+    def get_latest_data_zamanli(self, num_points):
+        """get_latest_data ile aynı pencere, aynı kilit altında; ayrıca
+        protokol 3 zaman damgaları (ZAMANLAMA_DTYPE). Penceredeki her örnek
+        damga taşımıyorsa (eski firmware) zamanlama None."""
+        with self.lock:
+            if self.count == 0:
+                return np.array([]), np.array([]), None
+            n = min(num_points, self.count)
+            start = (self.head - n) % self.max_points
+            if start < self.head:
+                sec = np.s_[start:self.head]
+                adc, enc = self.adc_data[sec].copy(), self.enc_data[sec].copy()
+                var, zaman = self.zaman_var[sec], self.zaman_data[sec].copy()
+            else:
+                def al(a):
+                    return np.concatenate((a[start:], a[:self.head]))
+                adc, enc, var, zaman = al(self.adc_data), al(self.enc_data), al(self.zaman_var), al(self.zaman_data)
+            return enc, adc, (zaman if bool(np.all(var)) else None)
 
     def get_latest_pulses(self, num_points):
         with self.lock:

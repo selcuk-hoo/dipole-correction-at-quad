@@ -55,7 +55,12 @@ from .merkezleme_koprusu import (
     olcum_hesapla,
     referans_faz_ofseti,
     saglik_sorunlari,
+    son_veri_zamanli,
 )
+
+# Ölçüm verisi: (açı °, gerilim V, zamanlama) — zamanlama protokol 3 zaman
+# damgaları (merkezleme_koprusu.ZAMANLAMA_DTYPE) ya da eski firmware'de None.
+Veri = tuple
 
 DURMUS_HIZ_HZ = 0.2
 KANAL_GECIS_S = 0.25  # kanal değişiminden sonra atılan veri süresi
@@ -139,7 +144,7 @@ class OlcumDongusu:
         self._durdurma_zamani = 0.0
         self._tek_istek: str | None = None  # "tek" | "referans" | "gecikme"
         self._tek_baslangici = 0
-        self._yarim: tuple[np.ndarray, np.ndarray] | None = None  # gecikme ölçümünün ilk yönü
+        self._yarim: Veri | None = None  # gecikme ölçümünün ilk yönü
         self._beklenen_isaret: float | None = None  # ters çevirmeden sonra ölçülen hızın işareti
         self._ardisik_red = 0
         self._yazim_cercevesi: tuple | None = None
@@ -301,7 +306,7 @@ class OlcumDongusu:
             self.gunluk(f"Ham veri kaydedildi ({len(veri[1])} örnek): {yol.name}")
         return yol
 
-    def _ham_yaz(self, veri: tuple[np.ndarray, np.ndarray], etiket: str, **ek) -> Path | None:
+    def _ham_yaz(self, veri: Veri, etiket: str, **ek) -> Path | None:
         akis = self.ornek_akisi_sps()
         bilgi = {
             "etiket": etiket,
@@ -317,18 +322,21 @@ class OlcumDongusu:
             "adc": f"kazanc={self.p.kazanc} filtre={self.p.filtre}",
         }
         try:
-            return ham_veriyi_kaydet(self.oturum.ham_yolu(etiket), *veri, self.p.ornekleme_sps, bilgi)
+            return ham_veriyi_kaydet(
+                self.oturum.ham_yolu(etiket), veri[0], veri[1], self.p.ornekleme_sps, bilgi,
+                zamanlama=veri[2] if len(veri) > 2 else None,
+            )
         except OSError as hata:
             self.gunluk(f"Ham veri kaydedilemedi: {hata}")
             return None
 
-    def _ham_veri(self, saniye: float) -> tuple[np.ndarray, np.ndarray] | None:
+    def _ham_veri(self, saniye: float) -> Veri | None:
         if self.durum is Durum.BAGLI_DEGIL or self.engine.current_data_mode != 1:
             return None
-        aci, v = self.engine.get_latest_data(max(1, int(saniye * self.p.ornekleme_sps)))
+        aci, v, zamanlama = son_veri_zamanli(self.engine, max(1, int(saniye * self.p.ornekleme_sps)))
         if not len(v):
             return None
-        return np.asarray(aci, dtype=np.float64), np.asarray(v, dtype=np.float64)
+        return np.asarray(aci, dtype=np.float64), np.asarray(v, dtype=np.float64), zamanlama
 
     def ornek_akisi_sps(self) -> float | None:
         """Son `AKIS_PENCERESI_S` içinde gelen örnek/s; her çağrıda bir nokta
@@ -695,14 +703,14 @@ class OlcumDongusu:
         self._yarim = None
         self.durum = Durum.DURDURULUYOR
 
-    def _son_veri(self) -> tuple[np.ndarray, np.ndarray] | None:
+    def _son_veri(self) -> Veri | None:
         if self.engine.current_data_mode != 1:
             self.hata_bildir("Cihaz Voltage kipinde değil; ölçüm yapılamadı.")
             return None
-        aci, gerilim = self.engine.get_latest_data(self.gereken_ornek)
-        return np.array(aci, dtype=np.float64), np.array(gerilim, dtype=np.float64)
+        aci, gerilim, zamanlama = son_veri_zamanli(self.engine, self.gereken_ornek)
+        return np.array(aci, dtype=np.float64), np.array(gerilim, dtype=np.float64), zamanlama
 
-    def _olc(self, tur: str, ilk_yon: tuple[np.ndarray, np.ndarray] | None = None) -> OlcumSonucu | None:
+    def _olc(self, tur: str, ilk_yon: Veri | None = None) -> OlcumSonucu | None:
         """Son `pencere_s` verisinden ölç; başarılıysa göster, geçmişe ve
         CSV'ye ekle. `tur`: merkezleme | surekli | tek | referans | gecikme.
         `ilk_yon` verilirse (öbür yöndeki veri) çift yönlü ölçülür."""
@@ -712,8 +720,8 @@ class OlcumDongusu:
         try:
             if ilk_yon is None:
                 sonuc = olcum_hesapla(
-                    *veri, self.p.ornekleme_sps, self.p.bobin, self.p.r_ref_m,
-                    self.faz_ofseti_derece, gecikme_s=self.gecikme_s,
+                    veri[0], veri[1], self.p.ornekleme_sps, self.p.bobin, self.p.r_ref_m,
+                    self.faz_ofseti_derece, gecikme_s=self.gecikme_s, zamanlama=veri[2],
                 )
             else:
                 sonuc = cift_yon_hesapla(

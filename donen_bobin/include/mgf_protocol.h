@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define MGF_PROTOCOL_VERSION  2
+#define MGF_PROTOCOL_VERSION  3  // 3: zaman damgalari (enkoder okuma ani, DRDY ani, ornek sayaci)
 #define MGF_TCP_MAGIC         0xA55A
 
 #pragma pack(push, 1)
@@ -71,7 +71,8 @@ struct EncUpdatePacket {
     uint8_t  type;      // RS485_TYPE_ENC_UPDATE
     int32_t  encoder;
     uint16_t seq;
-    uint8_t  crc;       // CRC-8 (crc.h:crc8) of type..seq (7 bytes); rotor drops mismatches
+    uint32_t t_us;      // stator time_us_32() just before the encoder was read
+    uint8_t  crc;       // CRC-8 (crc.h:crc8) of type..t_us (11 bytes); rotor drops mismatches
 };
 
 // Stator -> Rotor: Command
@@ -91,8 +92,13 @@ struct FusedSamplePacket {
     int32_t  encoder;
     uint8_t  adc_status;
     uint8_t  data_type; // 0=RAW, 1=Voltage
-    uint8_t  flags;     // bit 0 = valid, bit 1 = stale
+    uint8_t  flags;     // bit 0 = valid, bit 1 = stale, bit 2 = DRDY during read (index ambiguous by +1)
     uint8_t  adc_crc;   // ADS1263 checksum byte (end-to-end validation)
+    // --- protocol 3: timing (all times are the sender's time_us_32(), wrap at 2^32) ---
+    uint16_t sample_idx; // DRDY edge counter (ISR); a gap means a lost conversion
+    uint32_t t_drdy_us;  // rotor clock: DRDY edge of this conversion (ISR)
+    uint32_t enc_t_us;   // stator clock: when `encoder` was read (EncUpdatePacket.t_us)
+    uint32_t enc_rx_us;  // rotor clock: when that encoder update was parsed (for clock mapping)
 };
 
 // Rotor -> Stator: Command ACK
@@ -147,6 +153,11 @@ struct TcpFusedSample {
     uint8_t  adc_status;
     uint8_t  data_type;
     uint8_t  flags;
+    // --- protocol 3 (FusedSamplePacket'ten aynen) ---
+    uint16_t sample_idx;
+    uint32_t t_drdy_us;
+    uint32_t enc_t_us;
+    uint32_t enc_rx_us;
 };
 
 // Payload for TCP_TYPE_ENC_UPDATE
@@ -309,15 +320,16 @@ inline float cmd_param_float(uint32_t p) {
 
 // Optional compile-time checks for C++ environments
 #ifdef __cplusplus
-static_assert(sizeof(EncUpdatePacket) == 10, "EncUpdatePacket padding error");
+static_assert(sizeof(EncUpdatePacket) == 14, "EncUpdatePacket padding error");
 static_assert(sizeof(CmdPacketRS485) == 9, "CmdPacketRS485 padding error");
-static_assert(sizeof(FusedSamplePacket) == 15, "FusedSamplePacket padding error");
+static_assert(sizeof(FusedSamplePacket) == 29, "FusedSamplePacket padding error");
 static_assert(sizeof(AckPacketRS485) == 5, "AckPacketRS485 padding error");
 static_assert(sizeof(StatusPacketRS485) == 16, "StatusPacketRS485 padding error");
 static_assert(sizeof(TcpAdcConfig) == 19, "TcpAdcConfig padding error");
 static_assert(sizeof(AdcConfigPacketRS485) == 22, "AdcConfigPacketRS485 padding error");
 
 static_assert(sizeof(TcpHeader) == 7, "TcpHeader padding error");
+static_assert(sizeof(TcpFusedSample) == 29, "TcpFusedSample padding error");  // host/mgf/protocol.py STRUCT_FUSED_SAMPLE_V3
 #endif
 
 #endif // MGF_PROTOCOL_H

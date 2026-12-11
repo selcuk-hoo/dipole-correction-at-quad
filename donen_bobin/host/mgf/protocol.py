@@ -6,7 +6,7 @@ import struct
 
 # Magic and Constants
 MGF_TCP_MAGIC = 0xA55A
-MGF_PROTOCOL_VERSION = 2
+MGF_PROTOCOL_VERSION = 3  # 3: zaman damgalı örnekler (eski firmware'le de çalışır)
 
 # TCP Packet Types
 TCP_TYPE_FUSED_SAMPLE   = 0x10
@@ -55,6 +55,11 @@ STRUCT_TCP_HEADER = struct.Struct('<HHBH')
 # TCP_TYPE_FUSED_SAMPLE (15 bytes)
 # [adc_value:i32][encoder:i32][stepper_steps:i32][adc_status:u8][data_type:u8][flags:u8]
 STRUCT_FUSED_SAMPLE = struct.Struct('<iiiBBB')
+
+# Protokol 3 (29 bytes): yukarıdakiler + zaman damgaları (mgf_protocol.h, TcpFusedSample)
+# [sample_idx:u16][t_drdy_us:u32 rotor][enc_t_us:u32 stator][enc_rx_us:u32 rotor]
+# flags bit 2: RDATA1 sırasında DRDY geldi (örnek numarası +1 olabilir)
+STRUCT_FUSED_SAMPLE_V3 = struct.Struct('<iiiBBBHIII')
 
 # TCP_TYPE_ENC_UPDATE (8 bytes)
 # [timestamp:u32][encoder:i32]

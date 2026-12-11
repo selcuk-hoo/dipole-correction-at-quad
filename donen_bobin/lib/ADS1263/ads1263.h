@@ -43,6 +43,9 @@ public:
     static ADS1263* _instance;
     static void drdy_isr_handler(uint gpio, uint32_t events);
     volatile bool _drdy_triggered;
+    // DRDY edge timing, written only by the ISR (protocol 3 timestamps)
+    volatile uint32_t _drdy_time_us;
+    volatile uint32_t _drdy_count;
     
     // --- Callbacks ---
     void onInitComplete(ads1263_init_callback_t callback);
@@ -243,6 +246,10 @@ private:
     uint8_t _device_id;
     uint8_t _last_status_byte;
     int32_t _last_raw_data;
+    // DRDY edge belonging to the data being read (snapshot at RDATA1)
+    uint32_t _read_drdy_time_us;
+    uint32_t _read_drdy_count;
+    bool _read_drdy_ambiguous;
     uint8_t _gpio_values;
     
     // --- Private Methods ---

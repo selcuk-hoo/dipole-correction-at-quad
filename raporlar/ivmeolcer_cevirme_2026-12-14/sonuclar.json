@@ -1,0 +1,50 @@
+{
+ "durak_sayisi": 12,
+ "durak_suresi_s": 1.0,
+ "ornek": {
+  "delta_gercek_mrad": 15.0,
+  "theta1_mrad": 819.0,
+  "theta2_mrad": 849.0,
+  "delta_bulunan_mrad": 14.998,
+  "referans_yukari_gercek_mrad": 834.0,
+  "referans_yukari_bulunan_mrad": 833.999
+ },
+ "monte_carlo": {
+  "ADXL355 (25 µg/√Hz) | oturma 0.0 mm": {
+   "delta_hata_mrad": 0.004,
+   "referans_hata_mrad": 0.004
+  },
+  "ADXL355 (25 µg/√Hz) | oturma 0.02 mm": {
+   "delta_hata_mrad": 0.456,
+   "referans_hata_mrad": 0.475
+  },
+  "ADXL355 (25 µg/√Hz) | oturma 0.05 mm": {
+   "delta_hata_mrad": 1.18,
+   "referans_hata_mrad": 1.209
+  },
+  "ucuz MEMS, ör. MPU6050 (400 µg/√Hz) | oturma 0.0 mm": {
+   "delta_hata_mrad": 0.06,
+   "referans_hata_mrad": 0.058
+  },
+  "ucuz MEMS, ör. MPU6050 (400 µg/√Hz) | oturma 0.02 mm": {
+   "delta_hata_mrad": 0.459,
+   "referans_hata_mrad": 0.471
+  },
+  "ucuz MEMS, ör. MPU6050 (400 µg/√Hz) | oturma 0.05 mm": {
+   "delta_hata_mrad": 1.196,
+   "referans_hata_mrad": 1.162
+  }
+ },
+ "oturma_aci_mrad": {
+  "0.02 mm": 0.67,
+  "0.05 mm": 1.67
+ },
+ "butce_mrad": {
+  "sensör gürültüsü + kelepçe oturması (ADXL355, 0.02 mm; çevirmeden sonra)": 0.475,
+  "şafttaki referans → karkas kilidi (0.05 mm, r = 21 mm)": 2.38,
+  "karkas kilidi → oyuklar (her tel 0.05 mm, r = 20 mm; iki telin ortalaması)": 1.77,
+  "kayış: durağan ↔ dönerken fark (≈3 mrad, düzeltildikten sonra kalan)": 0.5
+ },
+ "butce_toplam_mrad": 3.05,
+ "cevirmesiz_cip_egikligi_mrad": 17.5
+}

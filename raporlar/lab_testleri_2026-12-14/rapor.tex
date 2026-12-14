@@ -1,0 +1,458 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{turkish}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+% LuaLaTeX ile derlenir
+\newcommand{\kod}[1]{\texttt{#1}}
+\newcommand{\olc}{\textsc{[Ölçüldü]}}
+\newcommand{\yor}{\textsc{[Yorum]}}
+\newcommand{\hip}{\textsc{[Hipotez]}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{14 Aralık 2026 lab ölçümleri\\[0.3em]
+\large İki bobinin karşılaştırması (T1), hız taraması (T2), akım modları ve skew,\\ USB sorunu}
+\author{Hazırlayan: Claude (Anthropic)}
+\date{14 Aralık 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Özet}
+
+Bu belge, 26 Kasım raporunun lab testlerinden 11 Aralık'ta USB sorunu yüzünden yarım kalanları anlatır:
+iki ölçüm bobininin karşılaştırması (T1), hız taraması (T2) ve dört akım modunda kuadrupol açısının
+denetimi (skew). Bütün sayılar bu klasördeki \kod{analiz.py}'den gelir.
+
+\begin{enumerate}
+\item \textbf{8~Hz gerçekten özel bir hız.} Merkez 4, 6, 10 ve 12~Hz'de 8~Hz'e göre 11--22~µm farklı
+çıkıyor; hız 8~Hz'e dönünce merkez de 4~µm içinde eski yerine dönüyor \olc. Fark, 8~Hz'in iki
+tarafında da aynı yönde. Bu, zamanlama hatasıyla açıklanamaz; mekanik bir etki gibi görünüyor \yor.
+10~Hz'de sekiz ölçümün hepsinde uydurma artığı sağlık eşiğinin üstünde; orada bir titreşim var \olc.
+\item \textbf{Kuadrupolün ölçülen açısı hızla doğru orantılı değişiyor}: Hz başına 0.77~mrad \olc.
+11 Aralık'ta $+8$ ve $-8$~Hz'de açı aynı çıktığı için bu bir zaman gecikmesi olamaz. En basit açıklama,
+dönüş yönüne göre işaret değiştiren yaklaşık 6~mrad'lık (0.35°) sabit bir açı farkı; örneğin kaplindeki
+boşluk \hip. Şaftın burulması bunu açıklamaya yetmez (bölüm~4.4).
+\item \textbf{İki bobin aynı merkezi \%4 farkla görüyor.} B bobini, A'ya çevrildiğinde merkezi aynı yönde
+ama \%3.9 daha uzakta görüyor; kuadrupolü de \%4 daha zayıf görüyor \olc. Bu bir ölçek (bobin geometrisi)
+farkıdır, enkoder hatası değildir \yor.
+\item \textbf{Akım modları beklendiği gibi davranıyor.} Yatay (H) ve düşey (V) modlar merkezi
+\%1 başına 606~µm kaydırıyor, ikisi birbirine 93° açıda ve eşit büyüklükte. Hiçbir mod kuadrupolün
+açısını \%1 başına 0.1~mrad'dan fazla değiştirmiyor \olc. Gradyen modunun (Q) merkezi biraz kaydırması
+akımların bugünkü dengesizliğinden hesapla tam olarak çıkıyor (bölüm~3.3).
+\item \textbf{USB hub yine hata verdi; ilk çalıştırma 10:58'de kesildi.} İkinci çalıştırmada
+da hub bir kez hata yağdırdı; kaynaklar kendiliğinden yeniden bağlandı ve bütün bloklar bitti \olc. Hatalar yalnız motor dönerken çıkıyor; akım açık ve motor dururken geçen 15 dakikada tek hata
+yok \olc.
+\end{enumerate}
+
+\section{Bugün ne yapıldı}
+
+Ölçümler iki çalıştırmada alındı. İkisinde de gecikme 0.402~ms'ye ayarlıydı (11 Aralık'ta ölçülen değer)
+ve akımlar 18 Kasım'daki merkezleme akımlarıydı. Bu akımlara bu belgede $I_0$ deniyor:
+9.781, 9.618, 9.281 ve 9.444~A.
+
+\begin{itemize}
+\item \textbf{1. çalıştırma (09:55--10:58).} Akımsız ortam alanı, 45~dakika ısınma, T1 ve T2'nin 4 ve 6~Hz
+kısmı. 10:58'de güç kaynağıyla bağlantı kopunca program akımları sıfırlayıp motoru durdurdu.
+\item \textbf{Ara (11:01--11:16).} Bobinler soğumasın diye akımlar $I_0$'da açık tutuldu, motor çalışmadı.
+\item \textbf{2. çalıştırma (11:16--11:44).} 10~dakika ısınma, T2'nin 8, 10, 12 ve yeniden 8~Hz kısmı,
+skew ve akımsız kapanış ölçümü.
+\end{itemize}
+
+\textbf{Ortam alanı.} Sabahki üç akımsız ölçümün üçü de örnek kaybı yüzünden sağlık denetimine takıldı
+(basamak ölçütü 5.7--12.8, eşik 0.5) \olc. Motor yeni kalkmışken alınan ilk ölçümlerde bu daha önce de
+görülmüştü. Bu yüzden iki çalıştırmada da kapanıştaki sağlıklı ölçümler kullanıldı: bobin A için
+$|C_1| = 33.8$~µT. Sabahki bozuk ölçümlerde bile büyüklük aynı (32.7--33.4~µT), yani ortam alanı gün içinde
+değişmemiş.
+
+\textbf{İki çalıştırmanın merkezleri.} Aynı 8~Hz'de, ikinci çalıştırmanın merkezi birincisinden 27~µm
+farklı \olc. İkinci çalıştırmada bobinler daha kısa süre ısınmıştı (akımlar 11:01'de açıldı, birincide
+09:57'de). 11 Aralık'ta ısınma kaymasını bir saatte 20~µm ölçmüştük. Bu yüzden hıza bağlılık her çalıştırmada
+kendi 8~Hz ölçümüne göre hesaplandı.
+
+\section{Akım modları: Q, H, V ve M}
+
+Bu bölüm, merkezlemede kullanılan dört ``mod''un ne olduğunu ve bugün nasıl davrandıklarını anlatır.
+
+\subsection{Mod nedir}
+
+Kuadrupol dört bobinden oluşuyor. Bobinler, etiketli taraftan bakınca saat yönünün tersine numaralı:
+1 sağ üstte (45°), 2 sol üstte (135°), 3 sol altta (225°), 4 sağ altta (315°). Her bobin kendi güç kaynağından
+besleniyor ve nominal akım 9.5~A.
+
+Dört akımı tek tek değiştirmek yerine, onları belirli \emph{desenlerle} birlikte değiştirmek daha anlaşılır.
+Bir desen, her bobinin akımının nominal akıma göre yüzde kaç artacağını ya da azalacağını söyler. Örneğin
+``H modunda \%1'' şu demektir: 1 ve 4 numaralı bobinlerin (sağ çift) akımı 9.5~A'nın \%1'i kadar,
+yani 0.095~A artar; 2 ve 3 numaralı bobinlerin (sol çift) akımı aynı miktarda azalır.
+
+Dört desen şunlar (Şekil~\ref{fig:modlar}; artı kırmızı, eksi mavi):
+
+\begin{center}
+\begin{tabular}{lccccl}
+\toprule
+Mod & Bobin 1 & Bobin 2 & Bobin 3 & Bobin 4 & Ne yapar \\
+\midrule
+Q & $+$ & $+$ & $+$ & $+$ & hepsi birlikte: gradyen \\
+H & $+$ & $-$ & $-$ & $+$ & sağ çift artar, sol azalır: yatay kayma \\
+V & $+$ & $+$ & $-$ & $-$ & üst çift artar, alt azalır: düşey kayma \\
+M & $+$ & $-$ & $+$ & $-$ & çapraz çiftler: ideal mıknatısta etkisiz \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{sekil2_modlar.pdf}
+\caption{Dört akım modunun deseni. Daireler dört bobini, ortadaki kesikli daire dönen ölçüm bobinini
+gösteriyor. Kırmızı (+) bobinin akımı artıyor, mavi ($-$) azalıyor.}
+\label{fig:modlar}
+\end{figure}
+
+\textbf{Neden H ve V merkezi kaydırır?} İdeal bir kuadrupolde dört bobinin akımı eşitse alan tam ortada sıfırdır.
+Bu noktaya manyetik merkez denir. Sağ çift biraz güçlenip sol çift biraz zayıflarsa alana küçük, düzgün bir
+ek alan (dipol) eklenir. Kuadrupolün alanı merkezden uzaklıkla doğru orantılı büyüdüğü için, bu ek alanın
+tam olarak sıfırlandığı nokta yana kayar. Yani merkez kayar. H bunu yatay yönde, V düşey yönde yapar.
+
+\textbf{Q neden gradyeni değiştirir?} Dört bobinin hepsi aynı oranda güçlenince desen aynı kalır,
+yalnızca alanın gücü artar. Kuadrupolde bu güç gradyen (T/m) ile ölçülür.
+
+\textbf{M neden etkisiz?} Kuadrupolde komşu bobinlerin akımı zıt yönde dolaşır (bobinler sırayla N, S, N, S
+kutbu yapar). Bu yüzden M deseni, bobinlerin \emph{işaretli} akımına eklenince dört bobinin de aynı yönde
+dolaşan akımını artırır. Bu, ideal bir dört bobinli düzende ne dipol ne de gradyen üretir. Merkezleme
+programı M'yi bu yüzden ``etkisiz yön'' olarak kullanır: oraya düşen akım değişiklikleri hiçbir şeyi
+değiştirmemeli. Gerçek mıknatısta bobinler birebir aynı olmadığı için küçük bir etki kalabilir.
+
+\textbf{Dördü birbirinden bağımsızdır.} Desenler birbirine diktir (matematikte Hadamard tabanı denir).
+Bu yüzden herhangi dört akım tek bir biçimde Q, H, V ve M miktarlarına ayrılabilir. Örneğin $I_0$ akımları:
+\[
+I_0 = 9.5\,\text{A} \times \big(1 + 0.33\%\cdot Q + 0.86\%\cdot H + 1.78\%\cdot V + 0\%\cdot M\big).
+\]
+Yani 18 Kasım'da merkezleme, akımları ortalamada \%0.33 artırmış, merkezi yatayda \%0.86'lık ve düşeyde
+\%1.78'lik bir H ve V ile düzeltmiş. M'ye dokunmamış.
+
+\subsection{Bugünkü ölçüm: her modda $\pm$\%2}
+
+Skew bloğunda $I_0$'ın üstüne her mod sırayla $+$\%2 ve $-$\%2 eklendi. Her adımda bobin A ile üç ölçüm
+alındı. Kıyas noktası, hemen önceki sekiz 8~Hz ölçümünün ortalaması. Tablo, \%1 başına değişimi veriyor:
+$+$\%2 ile $-$\%2 arasındaki fark 4'e bölündü \olc.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Mod & merkez kayması & kayma yönü & gradyen değişimi & kuadrupol açısı değişimi \\
+    & (µm / \%1) & (bobin çerçevesi) & (\% / \%1) & (mrad / \%1) \\
+\midrule
+H & 606.2 & 123.7° & $-$0.003 & $+$0.001 \\
+V & 606.1 & $-$143.2° & $-$0.02 & $-$0.091 \\
+Q & 10.7 & 7.5° & 1.000 & $-$0.011 \\
+M & 14.3 & $-$7.2° & $-$0.035 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Tablodan çıkanlar:
+
+\begin{itemize}
+\item \textbf{H ve V tam beklendiği gibi.} İkisi de merkezi aynı miktarda kaydırıyor (oran 1.000).
+Kayma yönleri arasında 93.1° var; ideal mıknatısta 90° olmalı. Gradyeni değiştirmiyorlar. 18 Kasım'da
+H için 605~µm/\%1 ölçülmüştü; bugünkü 606~µm/\%1 aynı \olc.
+\item \textbf{Q gradyeni birebir değiştiriyor} (\%1 akım, \%1.000 gradyen) ve merkezi \%1 başına 11~µm kaydırıyor.
+Bu küçük kaymanın nedeni bir sonraki alt bölümde.
+\item \textbf{M gerçekten neredeyse etkisiz.} Merkezi \%1 başına 14~µm kaydırıyor. Bu, H ve V'nin etkisinin
+\%2.4'ü. Gradyene etkisi \%0.035. Kalan küçük etki bobinlerin birebir aynı olmamasından gelebilir \hip.
+\end{itemize}
+
+\subsection{Q neden merkezi biraz kaydırıyor: hesapla bir örnek}
+
+Q modu dört bobine \emph{aynı miktarda} akım ekler (nominalin \%2'si, yani 0.19~A). Bu, akımlar arasındaki
+farkları değiştirmez. Merkezi düzelten H ve V miktarları $I_0$'da olduğu gibi kalır. Ama gradyen \%2 artar.
+
+Bir dipol alanın merkezi ne kadar kaydırdığı, dipolün gücünün gradyene bölümüyle orantılıdır. Kuadrupolde
+merkezden $d$ kadar uzakta alan $G\cdot d$'dir. Eklenen dipol $D$ ile sıfırlanan nokta $d = D/G$'dedir.
+Dipol aynı kalıp gradyen \%2 artarsa, bu kayma da \%2 küçülür.
+
+$I_0$'daki düzeltmenin merkezi ne kadar kaydırdığını tablodaki H ve V tepkileriyle hesaplayabiliriz:
+\begin{itemize}
+\item H: $0.86 \times 606~\text{µm} = 518~\text{µm}$, 123.7° yönünde.
+\item V: $1.78 \times 606~\text{µm} = 1076~\text{µm}$, $-$143.2° yönünde.
+\item İkisinin vektör toplamı (bobin çerçevesinde x, y bileşenleri): $(-1149, -214)$~µm, büyüklüğü 1169~µm.
+\end{itemize}
+Gradyen \%2 artınca bu kayma \%2 küçülür. Merkez ters yönde $0.02 \times 1169 = 23$~µm geri gelir:
+tahmin $(+22.9, +4.3)$~µm. Ölçülen $+$\%2 ile $-$\%2'nin yarı farkı $(+21.2, +2.8)$~µm \olc.
+Tahminle ölçüm 2~µm içinde uyuşuyor. Yani Q'nun bu etkisi bir hata değil, akımlar dengesizken beklenen
+bir şey.
+
+\subsection{Skew: kuadrupolün açısı akımla dönüyor mu}
+
+Skew, kuadrupolün kendi ekseni etrafında dönük olması demek. Burada sorulan şu: akımları değiştirince
+kuadrupolün açısı da dönüyor mu? Dönüyorsa, merkezleme sırasında akımlar değiştikçe açı da değişir.
+
+Bu açıyı $\psi$ ile gösteriyoruz. $\psi$, dönen bobinin ölçtüğü kuadrupol bileşeninin ($C_2$) fazının
+yarısıdır: $\psi = \tfrac12 \arg C_2$. Bobinin kendi açı çerçevesinde ölçülür, yani mutlak değeri
+enkoderin sıfırına bağlıdır; ama değişimi gerçektir.
+
+Sonuç \olc: H, Q ve M'de $\psi$'nin değişimi \%1 başına 0.011~mrad'dan küçük. Bu, tek bir ölçümün $\psi$
+saçılımının (0.13~mrad) çok altında. V'de değişim \%1 başına $-$0.091~mrad; $+$\%2 ve $-$\%2'de zıt
+işaretli ($-$0.18 ve $+$0.18~mrad), yani gerçek ama küçük. Merkezleme sırasında akımlar en çok birkaç yüzde
+değiştiği için kuadrupolün açısı 0.2~mrad'dan fazla dönmez \yor. Akımla gelen bir skew sorunu yok.
+
+\section{Hız taraması (T2)}
+
+\subsection{Ne yapıldı}
+
+$I_0$'da motor sırayla 4, 6, 8, 10, 12 ve yeniden 8~Hz'de döndürüldü. Her hızda motor oturduktan sonra
+bir dakika beklendi ve bobin A ile sekiz ölçüm alındı. 4 ve 6~Hz birinci çalıştırmada, geri kalanı
+ikincide ölçüldü. Her çalıştırmada fark, o çalıştırmanın kendi 8~Hz ölçümüne göre alındı.
+
+Merkez farkı iki bileşene ayrıldı. Bu ayrım bölüm~4.3'te önemli olacak:
+\begin{itemize}
+\item \textbf{Radyal}: bobin ekseninden merkeze doğru olan yönde, yani merkezin uzaklığı değişiyor.
+\item \textbf{Teğetsel}: buna dik yönde, yani merkez bobin ekseni etrafında dönüyor.
+\end{itemize}
+8~Hz'de merkez bobin ekseninden 1517~µm uzakta.
+
+\begin{center}
+\begin{tabular}{rrrrrrc}
+\toprule
+Hız & ölçüm & radyal & teğetsel & $\psi$ farkı & uydurma artığı & sağlık \\
+(Hz) & (kayıp) & (µm) & (µm) & (mrad) & (en az--en çok) & uyarısı \\
+\midrule
+4  & 8 (1) & $-$7.1  & $-$9.9  & $-$2.90 & 0.010--0.023 & 5 \\
+6  & 8 (0) & $-$12.1 & $-$8.8  & $-$1.67 & 0.009--0.015 & 0 \\
+8  & 16 (0)& 0       & 0       & 0       & 0.008--0.021 & 1 \\
+10 & 8 (1) & $-$2.4  & $-$11.0 & $+$1.31 & 0.026--0.039 & 8 \\
+12 & 8 (0) & $-$7.9  & $-$20.8 & $+$3.29 & 0.014--0.021 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{sekil1_hiz.pdf}
+\caption{Hız taraması. Solda merkezin 8~Hz'e göre farkı (radyal ve teğetsel), ortada kuadrupol açısı
+$\psi$'nin farkı ve uydurulan doğru, sağda uydurma artığının aralığı ve sağlık eşiği (0.02).}
+\label{fig:hiz}
+\end{figure}
+
+Tek bir ölçümün saçılımı 8, 10 ve 12~Hz'de 2--5~µm, 4 ve 6~Hz'de 5--9~µm. 8 ölçümün ortalaması
+için bu, 1--3~µm'lik bir belirsizlik demek. Tablodaki farklar bunun çok üstünde. İkinci çalıştırmada
+12~Hz'den sonra yeniden 8~Hz'e dönülünce merkez ilk 8~Hz ölçümünün 3.7~µm yakınına geldi \olc. Yani farklar
+zamanla biriken bir kayma değil, gerçekten hıza bağlı.
+
+\subsection{Kuadrupolün açısı hızla doğru orantılı}
+
+$\psi$ farkı hızla neredeyse tam bir doğru üzerinde: eğim Hz başına 0.768~mrad, doğrudan sapma
+0.17~mrad \olc (Şekil~\ref{fig:hiz}, orta).
+
+\textbf{İlk akla gelen açıklama zaman gecikmesi, ama tutmuyor.} Enkoderin açıyı okuduğu an ile ADC'nin
+gerilimi ölçtüğü an arasında $\tau$ kadar gecikme varsa, bobin bu sürede $2\pi f \tau$ kadar döner. Ölçülen
+açı bu kadar yanlış olur ve bu yanlışlık hızla doğru orantılıdır. Eğimden $\tau$ hesaplansaydı
+$0.768 / 2\pi = 0.122$~ms çıkardı. Ama gecikmenin önemli bir özelliği var: dönüş yönü değişince açı hatasının
+işareti de değişir. 11 Aralık'ta aynı gecikme ayarıyla $+8$~Hz'de $\psi = -1371.98$, $-8$~Hz'de
+$-1372.68$~mrad ölçülmüştü \olc. Fark yalnız 0.7~mrad. 0.122~ms'lik ek bir gecikme olsaydı bu fark
+$2 \times 2\pi \times 8 \times 0.122 = 12.3$~mrad olurdu. Demek ki 8~Hz'de gecikme doğru ayarlı.
+
+\textbf{Uyan açıklama: yönle işaret değiştiren sabit bir açı.} Gecikme 11 Aralık'ta $\pm 8$~Hz
+karşılaştırmasıyla ölçüldü. Bu yöntem, yön değişince işaret değiştiren \emph{her} açı farkını gecikme
+sanır. Böyle bir fark iki parçadan oluşabilir: hızla orantılı gerçek gecikme ve hızdan bağımsız, yalnızca
+yöne bağlı sabit bir açı $a$. Örneğin kaplinde boşluk varsa, sürtünme kaplini dönüş yönüne göre hep bir
+tarafa yaslar. Okunan açı ileri dönüşte $+a/2$, geri dönüşte $-a/2$ kayar.
+
+8~Hz'de yapılan ölçüm bu sabit açıyı da gecikmenin içine katar. Diğer hızlarda ise artık açı şöyle olur
+(ara adım: 8~Hz'de gecikme $a$'yı tam karşılar, $f$ hızında bunun $f/8$'i kadarını karşılar):
+\[
+\Delta\psi(f) = a\left(1 - \frac{f}{8\,\text{Hz}}\right).
+\]
+Bu, 8~Hz'de sıfırdan geçen bir doğru. Eğimi $-a/8$. Ölçülen eğimden $a \approx -6.1$~mrad çıkıyor:
+0.35°, yani enkoderin 3.5 sayımı \yor. Doğrunun ölçülen kesişimi de $-6.14$~mrad, bu modelin
+beklediğiyle (8~Hz'de sıfır olması için $-8 \times 0.768$) aynı.
+
+Bu modelin bir sonucu var: 8~Hz dışındaki hızlarda gecikme ayarı yanlış kalır. 12~Hz'de açı hatası
+3.3~mrad. Merkezleme 8~Hz'de yapıldığı sürece sorun değil \yor.
+
+\subsection{Merkezin hıza bağlı değişimi mekanik görünüyor}
+
+Açı hatası merkezi de döndürür. Merkez bobin ekseninden 1517~µm uzakta olduğu için $\Delta\psi$ kadar
+bir açı hatası merkezi teğetsel yönde $1517~\text{µm} \times \Delta\psi$ kadar kaydırır. 4~Hz'de bu
+$1517 \times 0.0029 = 4.4$~µm, 12~Hz'de $1517 \times 0.0033 = 5.0$~µm eder. Ama $\Delta\psi$ 8~Hz'in iki
+tarafında zıt işaretli olduğu için bu kaymaların da yönü zıt olmalı.
+
+Ölçülen teğetsel kayma ise 4~Hz'de $-9.9$, 12~Hz'de $-20.8$~µm; ikisi de aynı işaretli ve beklenenden
+2--4 kat büyük \olc. Radyal bileşen de her hızda aynı işaretli ($-2$ ile $-12$~µm). Yani merkez 8~Hz'den
+hangi yöne uzaklaşılırsa uzaklaşılsın aynı tarafa kayıyor. Bu, açı ölçümündeki bir hatayla açıklanamaz.
+Bobinin hıza göre fiziksel olarak yer değiştirmesine benziyor \yor.
+
+\textbf{11 Aralık'taki yön farkı.} O gün $+8$ ve $-8$~Hz arasında merkez 24~µm farklı çıkmıştı ve nedeni
+açık kalmıştı. Gecikme 8~Hz'de doğru ayarlı olduğu için (yukarıda), bu fark da büyük olasılıkla açıdan
+değil, bobinin iki yönde farklı konumda dönmesinden geliyor \yor.
+
+\textbf{10~Hz'de titreşim.} 10~Hz'deki sekiz ölçümün sekizinde de uydurma artığı sağlık eşiğinin (0.02)
+üstünde: 0.026--0.039 \olc. 8 ve 12~Hz'de en fazla 0.021. Uydurma artığı, ölçülen gerilimin kuadrupol ve dipol
+harmoniklerinden başka bir şey içerdiğini gösterir. 6 Kasım'daki hız taramasında da 6 ve 10~Hz'de merkez
+dakikalar içinde 1.2~mm kaymıştı (o gün şaft henüz sabitlenmemişti). 4~Hz'de de sekiz ölçümün beşi eşiğin
+hemen üstünde; 4 Kasım'da düşük hızlarda 0--6~Hz bandında motor kaynaklı gürültü görülmüştü.
+
+\subsection{Şaftın burulması ve eğilmesi: kaba hesap}
+
+Bu alt bölümdeki sayılar kaba tahmindir. Şaftın gerçek ölçülerini bilmiyorum; 20~mm dış, 16~mm iç çaplı
+bir karbon fiber boru varsaydım \hip.
+
+\textbf{Burulma 6~mrad'ı açıklamaz.} Bir borunun burulma açısı $\theta = T L / (G J)$'dir. Burada $T$
+tork (N·m), $L$ uzunluk (m), $G$ kayma modülü (Pa), $J$ kutupsal atalet momentidir (m$^4$). Varsayılan
+boru için $J = \tfrac{\pi}{32}(d_d^4 - d_i^4) = 9.3\times10^{-9}$~m$^4$. Karbon fiberin kayma modülü
+dokumaya göre 5--30~GPa arasında, yani $GJ \approx 46$--$280$~N·m$^2$. Motordan bobine kadar olan 1~m'lik
+parçada $\theta = 6.1$~mrad için gereken tork $T = \theta\, G J / L \approx 0.3$--$1.7$~N·m. Sabit hızda
+şafta etkiyen tek tork rulman sürtünmesi ve hava direnci. İkisi birlikte birkaç mN·m mertebesinde, yani
+yüz kat küçük. Bu kadar sert bir boru bu hızlarda 0.1~mrad'dan fazla burulmaz \yor. Geriye kaplin (boşluk ya da
+elastik ara parça) ve enkoderin kendisi kalıyor.
+
+\textbf{Eğilme rezonansı çalışma hızına yakın olabilir.} İki ucundan yataklanmış bir borunun ilk eğilme
+rezonansı yaklaşık şöyledir:
+\[
+f_1 = \frac{\pi}{2L^2}\sqrt{\frac{EI}{\rho A}}.
+\]
+Burada $E$ eğilme modülü, $I = \tfrac{\pi}{64}(d_d^4 - d_i^4)$ kesitin atalet momenti, $\rho A$ birim
+uzunluğun kütlesi (kg/m). Varsayılan boru için $I = 4.6\times10^{-9}$~m$^4$, $\rho A = 0.18$~kg/m
+(yoğunluk 1550~kg/m$^3$). $E = 70$~GPa ile $f_1 \approx 17$~Hz, $E = 130$~GPa ile $\approx 23$~Hz çıkıyor
+\hip. Ortadaki bobinin kütlesi bu değeri daha da düşürür. Rezonansa yaklaştıkça şaft ortadan eğilip
+döner; bobin de onunla birlikte yer değiştirir. 4 Kasım'da enkoder hataları 15--17~Hz'in üstünde
+başlamış ve 20--22~Hz civarında bir mekanik rezonanstan şüphelenilmişti. Şaftın gerçek çapları ve
+kaplinin türü bilinirse bu tahminler sayıya dönüşür.
+
+\section{İki bobinin karşılaştırması (T1)}
+
+\subsection{Ne yapıldı}
+
+Dönen bobinde iki ayrı sargı var: A ve B. İkisi aynı mıknatısı ölçtüğü için aynı merkezi görmeleri gerekir.
+Görmüyorlarsa fark, bobinlerden birinin geometrisinden ya da açı ölçümünden gelir. T1'de $I_0$'da sırasıyla
+A ile 10, B ile 10, yeniden A ile 10 ölçüm alındı. Sonra H modunda \%0.5 adım atılıp aynı sıra 6'şar ölçümle
+tekrarlandı.
+
+B bobini A'ya göre yaklaşık 180° dönük takılı. Bu yüzden B'nin gördüğü merkez, A'nın çerçevesine
+çevrilmeden karşılaştırılamaz. Çevirme açısını H adımı veriyor: aynı H adımı iki bobinde de merkezi aynı
+fiziksel yönde kaydırır. B'deki kaymayı A'dakine çakıştıran açı, iki bobinin çerçeveleri arasındaki açıdır.
+
+\subsection{Sonuç}
+
+\begin{itemize}
+\item İki A ölçüm grubu arasındaki fark 2.1~µm \olc. Ölçüm sırasında kayda değer bir kayma olmamış.
+\item H adımına tepki: A'da 301.3~µm, B'de 310.1~µm. Oran 1.029 \olc.
+\item Çerçeveler arasındaki açı 178.12° \olc, yani 180°'den 1.9° az.
+\item B'nin merkezi, A'nın çerçevesine çevrilince A'nınkinden 59.9~µm farklı. Bu farkın 59.5~µm'si radyal:
+B merkezi aynı yönde ama \%3.9 daha uzakta görüyor \olc.
+\item B'nin ölçtüğü kuadrupol gücü A'nınkinin 0.959'u \olc.
+\item İki bobinin $\psi$ farkı $-18.75$~mrad. Bu, iki sargının çerçeveleri arasındaki açı farkıyla ilgili
+ve enkoderin sıfırına bağlı değil.
+\end{itemize}
+
+\textbf{Yorum.} İki bobin arasındaki fark neredeyse tamamen bir ölçek farkı: B merkezi \%3--4 daha uzakta,
+H adımını \%3 daha büyük ve kuadrupolü \%4 daha zayıf görüyor \yor. Bu, B'nin yarıçapının ya da sarım
+geometrisinin programdaki değerden biraz farklı olmasıyla açıklanır. Merkez, $z = -r_\text{ref}\, C_1/C_2$
+formülüyle hesaplanıyor; burada $C_1$ dipol, $C_2$ kuadrupol bileşeni, $r_\text{ref}$ referans
+yarıçapıdır (25~mm). Bobin geometrisi yanlış girilmişse $C_1$ ve $C_2$ farklı oranlarda hatalı çıkar ve
+merkez bir ölçek çarpanıyla hatalı olur. Enkoder açı hatası ise merkezi döndürürdü, uzatmazdı. Çerçeveler arasındaki 178.12°'lik açı H adımından
+bulunduğu için B sargısının takılma açısı zaten hesaba katıldı. Bu çevirmeden sonra kalan teğetsel fark yalnız
+7~µm. Merkezleme yalnızca A ile yapıldığı için B'nin ölçeği bugün sonucu etkilemiyor.
+
+\section{USB sorunu}
+
+\subsection{Ne oldu}
+
+Güç kaynaklarının bağlı olduğu USB hub, sabah iki kez yoğun hata verdi \olc (Şekil~\ref{fig:usb}):
+\begin{itemize}
+\item 10:53:49--10:54:33 arasında yaklaşık 1300 hata. Motor sabit 4~Hz'de dönüyordu; hız değişmemişti.
+Hemen öncesinde, 10:53:35'te alınan ölçüm de örnek kaybından bozuldu (basamak ölçütü 4.15). Bu ölçümün
+verisi USB'den hiç geçmiyor: enkoder açısı kayar halkadaki RS485 hattıyla rotora gidiyor. Yani aynı anda
+iki ayrı hat etkilendi.
+\item 10:58:09--10:58:24 arasında 210 hata; güç kaynağı 0001 koptu ve program kapandı.
+\end{itemize}
+Çalıştırma boyunca dört kaynak da birer kez kendiliğinden yeniden bağlandı \olc. 10:58'de kaynak 0001'e
+yeniden bağlanıldıktan sonraki ikinci sorgu da başarısız oldu (``okumaya hazır ama veri gelmedi''). Hub o
+sırada hâlâ kendini sıfırlıyordu; çekirdek kaydına göre kaynaklar 10:58:25--26'da yeniden tanındı. Kod bir sorgu
+için yalnız bir kez yeniden bağlanmayı denediği için program durdu.
+
+İkinci çalıştırmada yalnızca bir patlama oldu: 11:28:54--11:29:05, 976 hata, tam hızın 10~Hz'e ulaştığı
+anda. Yeniden bağlanma kodu bu kez kurtardı ve ölçüm sürdü.
+
+Akımlar $I_0$'da açıkken ve motor dururken geçen 15 dakikada (11:01--11:16) tek hata yok \olc.
+Dizüstü bütün gün pildeydi; şarj aleti takılı değildi \olc. Bütün hatalar aynı türde:
+\kod{usb 3-2: clear tt 1 (...) error -71}. Bu, bilgisayar ile hub arasındaki hızlı (USB~2) hatta bozuk paket
+demek. Hub, güç kaynaklarıyla yavaş USB üzerinden konuşuyor; hata bu çeviri sırasında oluşuyor.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{sekil3_usb.pdf}
+\caption{Dakika başına USB hatası (logaritmik eksen) ve o sırada olanlar. Toplam 2503 hata.}
+\label{fig:usb}
+\end{figure}
+
+\subsection{Olası nedenler}
+
+\begin{itemize}
+\item \textbf{Toprak döngüsü} \hip. Güç kaynakları bir uzatma kablosuyla bir prize, motor sürücüsü başka bir
+prize takılı. Prizler ayrı olduğu için iki cihaz şebekenin faz ve nötr hatlarıyla birbirine bağlı değil.
+Ama şu yolla birbirine bağlılar: kaynakların toprağı, USB kablosunun ekranı, hub, dizüstü, Ethernet,
+stator kartı, motor sürücüsü ve öbür prizin toprağı. Motor sürücüsünün akım darbeleri bu döngüde akım
+dolaştırabilir. Döngünün en hassas halkası USB. RS485'in de aynı anda bozulması buna uyuyor.
+\item \textbf{Klima} \hip. Klima her zaman açık ve muhtemelen inverterli. İnverterler şebekeye yüksek
+frekanslı gürültü verebilir. 10:53'teki patlama motorun hızı değişmezken oldu. Bu, motordan bağımsız
+ara sıra gelen bir olaya (ör. kompresörün devir değiştirmesi) uyar. Ama klima Kasım'da da açıktı ve o
+günlerde hiç hata yoktu. Klima tek başına neden olamaz; en fazla döngüdeki etkiyi artırıyor olabilir.
+\item \textbf{Masanın yeri.} 11 Aralık'ta masa motora 20--30~cm yaklaştırılınca hatalar başlamış, geri
+çekilince azalmıştı. Bugün masa geri çekilmişti ama hatalar yine çıktı. Masa taşınırken kabloların yolu
+değişmiş olabilir \hip.
+\end{itemize}
+
+\subsection{Ayırt etmek için}
+
+Mekanik iş gerektirmeyen, 5'er dakikalık testler:
+\begin{enumerate}
+\item Güç kaynakları kapalı (ama USB'ye bağlı), motor 8~Hz'de dönüyor, hız birkaç kez değişiyor; USB hataları
+sayılır. Hata çıkarsa kaynak motor sürücüsü.
+\item Aynı test klima kapalıyken.
+\item Hata yalnızca motor ve akımlar birlikte çalışırken çıkıyorsa: kaynakların uzatma kablosunu motorun
+taktığı prizin yanındaki bir prize taşıyıp aynı testi tekrarlamak.
+\end{enumerate}
+
+Yazılım tarafında: yeniden bağlanma bir sorgu için birkaç kez, hub'ın sıfırlanmasını bekleyerek
+denenebilir. Bu, 10:58'deki kopmayı büyük olasılıkla kurtarırdı \yor.
+
+\section{Sonraki adımlar}
+
+\begin{enumerate}
+\item USB testleri (bölüm~6.3).
+\item Şaftın çapları, kaplinin türü ve enkoderin hangi uçta olduğu öğrenilince bölüm~4.4'teki tahminleri
+sayıya çevirmek.
+\item Merkezlemeyi 8~Hz'de yapmaya devam etmek. Başka hızlarda merkez 10--20~µm farklı çıkıyor ve gecikme ayarı
+yalnız 8~Hz için doğru.
+\item Ö3 (yakınsama ölçütü): 11 Aralık T6 sayılarından (tek ölçüm 2.5~µm, 30 ölçüm ortalaması $\pm$0.5~µm).
+\item Gecikmeyi (0.402~ms) yapılandırma dosyasına yazmak (onay bekliyor).
+\item Pico'lara zaman damgalı firmware'i (H1) yüklemek, sonra T1--T2'yi tekrarlamak.
+\end{enumerate}
+
+\section*{Ek: sayıların kaynağı}
+
+\begin{itemize}
+\item \kod{olcumler\_1.csv}: 09:55 çalıştırması (\kod{kayitlar/lab\_testleri\_2026-12-14\_095549}).
+\item \kod{olcumler\_2.csv}: 11:16 çalıştırması (\kod{kayitlar/lab\_testleri\_2026-12-14\_111601}).
+\item \kod{olcumler\_11aralik.csv}: 11 Aralık tam çalıştırma ($\pm$8~Hz $\psi$ karşılaştırması için).
+\item \kod{gunluk\_1.txt}, \kod{gunluk\_2.txt}: çalıştırma günlükleri.
+\item \kod{usb\_cekirdek\_gunlugu.txt}: 09:50--11:50 arası çekirdek USB kayıtları.
+\item \kod{analiz.py}: bütün sayıları ve şekilleri üretir, sonuçları \kod{sonuclar.json}'a yazar.
+\end{itemize}
+
+Ölçüm başına merkez, ortam alanı (kapanıştaki akımsız ölçüm, bobin başına ayrı) karmaşık harmoniklerden
+çıkarılarak hesaplandı. Örnek kaybı olan ölçümler (basamak ölçütü $\geq 0.5$) atıldı. T1'de ayrıca sağlık
+uyarısı olanlar atıldı. T2 ve skew'de uyarılı ölçümler tutuldu, çünkü 10~Hz'de ölçümlerin hepsi uyarılı.
+
+\end{document}

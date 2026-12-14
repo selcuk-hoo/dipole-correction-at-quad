@@ -10,7 +10,7 @@ Bloklar (raporlar/sistematik_hatalar_2026-11-26, Kısım III; planlar/LAB_TESTLE
             kayması iki yöne eşit dağılsın: 11.12 kısa denemesinde ilk dakikalarda ~18 µm)
   T6        I0'da art arda 30 ölçüm (tekrarlanabilirlik, Allan)
   T1        I0'da A×10, B×10, A×10; I0 + %0.5 H'de A×6, B×6, A×6 (enkoder hatası)
-  T2        I0'da 4, 6, 8, 10, 12 Hz, her hızda 8 ölçüm (bobin A), sonra 8 Hz
+  T2        I0'da 4, 6, 8, 10, 12 Hz (--t2-hizlar), her hızda 8 ölçüm (bobin A), sonra 8 Hz
   skew      H, V, Q, M modlarında ±%2: kuadrupol açısı akımla değişiyor mu
   kapanis   akımsız arka plan (A ve B, 3'er; son gecikmeyle), motor durur
 
@@ -61,6 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--isinma-dk", type=float, default=60.0, help="akımlar açıldıktan sonra T3'e kadar")
     a.add_argument("--gecikme-ms", type=float, default=None,
                    help="bu çalışma için ADC-enkoder gecikmesi (yaml'a yazılmaz); 11.12 ölçümü 0.396")
+    a.add_argument("--t2-hizlar", default="4,6,8,10,12,8", help="T2 hızları (Hz), virgülle")
     a.add_argument("--zaman-asimi-dk", type=float, default=240.0)
     a.add_argument("--kisa", action="store_true",
                    help="deneme: her blok 1-2 ölçüm, ısınma yok, T2 iki hız, skew yalnız H (~10-15 dk)")
@@ -319,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
                 d.kanal_sec(KANAL_A)
             elif blok == "T2":
                 akim_ac()
-                for f in ((6.0, 10.0) if g.kisa else (4.0, 6.0, 8.0, 10.0, 12.0, 8.0)):
+                for f in ((6.0, 10.0) if g.kisa else tuple(float(x) for x in g.t2_hizlar.split(","))):
                     hiz(f, 1)
                     bekle(10 if g.kisa else 60)
                     for i in range(say(8)):

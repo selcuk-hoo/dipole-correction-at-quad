@@ -1,0 +1,340 @@
+{
+ "sabah_arka_plan_basamak": [
+  5.65,
+  12.79,
+  11.24
+ ],
+ "sabah_arka_plan_C1_uT": [
+  33.21,
+  33.44,
+  32.67
+ ],
+ "arka_plan_A_C1_uT": [
+  -20.11,
+  -27.18
+ ],
+ "arka_plan_B_C1_uT": [
+  19.55,
+  25.0
+ ],
+ "capa_8Hz_1_um": [
+  -894.1,
+  1256.8
+ ],
+ "capa_8Hz_2_um": [
+  -871.8,
+  1240.9
+ ],
+ "capa_8Hz_psi_mrad": [
+  -627.4,
+  -627.07
+ ],
+ "calistirmalar_arasi_fark_um": 27.4,
+ "T2_8Hz_ilk_son_fark_um": 3.7,
+ "T2": [
+  {
+   "f": 4,
+   "n": 8,
+   "n_kayip": 1,
+   "n_uyari": 5,
+   "dz_um": [
+    12.2,
+    -0.1
+   ],
+   "dz_buyukluk_um": 12.2,
+   "dz_radyal_um": -7.1,
+   "dz_tegetsel_um": -9.9,
+   "sd_um": [
+    8.8,
+    4.9
+   ],
+   "psi_mrad": -630.3,
+   "dpsi_mrad": -2.9,
+   "C2_mT": 2.5478,
+   "artik_min": 0.0104,
+   "artik_max": 0.0228,
+   "hiz_hz": 4.002
+  },
+  {
+   "f": 6,
+   "n": 8,
+   "n_kayip": 0,
+   "n_uyari": 0,
+   "dz_um": [
+    14.2,
+    -4.9
+   ],
+   "dz_buyukluk_um": 15.0,
+   "dz_radyal_um": -12.1,
+   "dz_tegetsel_um": -8.8,
+   "sd_um": [
+    6.8,
+    5.4
+   ],
+   "psi_mrad": -629.07,
+   "dpsi_mrad": -1.67,
+   "C2_mT": 2.5471,
+   "artik_min": 0.0093,
+   "artik_max": 0.0153,
+   "hiz_hz": 6.012
+  },
+  {
+   "f": 8,
+   "n": 16,
+   "n_kayip": 0,
+   "n_uyari": 1,
+   "dz_um": [
+    0.0,
+    0.0
+   ],
+   "dz_buyukluk_um": 0.0,
+   "dz_radyal_um": 0.0,
+   "dz_tegetsel_um": -0.0,
+   "sd_um": [
+    5.5,
+    3.4
+   ],
+   "psi_mrad": -627.07,
+   "dpsi_mrad": 0.0,
+   "C2_mT": 2.5449,
+   "artik_min": 0.0075,
+   "artik_max": 0.0213,
+   "hiz_hz": 8.004
+  },
+  {
+   "f": 10,
+   "n": 8,
+   "n_kayip": 1,
+   "n_uyari": 8,
+   "dz_um": [
+    10.4,
+    4.4
+   ],
+   "dz_buyukluk_um": 11.3,
+   "dz_radyal_um": -2.4,
+   "dz_tegetsel_um": -11.0,
+   "sd_um": [
+    1.7,
+    2.3
+   ],
+   "psi_mrad": -625.76,
+   "dpsi_mrad": 1.31,
+   "C2_mT": 2.545,
+   "artik_min": 0.0261,
+   "artik_max": 0.0388,
+   "hiz_hz": 10.027
+  },
+  {
+   "f": 12,
+   "n": 8,
+   "n_kayip": 0,
+   "n_uyari": 1,
+   "dz_um": [
+    21.5,
+    5.5
+   ],
+   "dz_buyukluk_um": 22.2,
+   "dz_radyal_um": -7.9,
+   "dz_tegetsel_um": -20.8,
+   "sd_um": [
+    1.8,
+    1.8
+   ],
+   "psi_mrad": -623.77,
+   "dpsi_mrad": 3.29,
+   "C2_mT": 2.5458,
+   "artik_min": 0.0136,
+   "artik_max": 0.0205,
+   "hiz_hz": 12.024
+  }
+ ],
+ "merkez_8Hz_buyukluk_um": 1516.5,
+ "psi_egim_mrad_Hz": 0.768,
+ "psi_dogru_kesisim_mrad": -6.14,
+ "psi_dogru_artik_mrad": 0.17,
+ "egime_karsilik_gecikme_ms": 0.122,
+ "sabit_aci_a_mrad": -6.1,
+ "sabit_aci_a_derece": -0.35,
+ "sabit_aci_a_enkoder_sayimi": 3.5,
+ "aci_kaynakli_tegetsel_8_12Hz_um": 4.7,
+ "aralik11_+8Hz_psi_mrad": -1371.98,
+ "aralik11_-8Hz_psi_mrad": -1372.68,
+ "aralik11_yon_psi_farki_mrad": 0.7,
+ "T1": {
+  "n": {
+   "I0 A1": 10,
+   "I0 B": 10,
+   "I0 A2": 9,
+   "I0+H A1": 6,
+   "I0+H B": 6,
+   "I0+H A2": 6
+  },
+  "zA_um": [
+   -894.1,
+   1256.8
+  ],
+  "zB_ham_um": [
+   965.4,
+   -1278.2
+  ],
+  "zB_A_cercevesinde_um": [
+   -922.9,
+   1309.2
+  ],
+  "fark_um": [
+   -28.8,
+   52.5
+  ],
+  "fark_buyukluk_um": 59.9,
+  "fark_radyal_um": 59.5,
+  "olcek_B_A": 1.0386,
+  "H_tepkisi_A_um": 301.3,
+  "H_tepkisi_B_um": 310.1,
+  "H_tepki_orani_B_A": 1.0293,
+  "cerceve_donmesi_derece": 178.12,
+  "psi_A_mrad": -627.4,
+  "psi_B_mrad": -646.15,
+  "psi_B_eksi_A_mrad": -18.75,
+  "C2_B_A": 0.9586,
+  "A_kaymasi_A1_A2_um": 2.1,
+  "sem_um": 2.9
+ },
+ "H_adimi_yuzde": 0.5,
+ "modlar": {
+  "H": {
+   "arti": {
+    "n": 3,
+    "dpsi_mrad": -0.03,
+    "psi_sd": 0.115,
+    "dz_um": [
+     -674.0,
+     1008.2
+    ],
+    "dz_buyukluk_um": 1212.8,
+    "dC2_yuzde": -0.002
+   },
+   "eksi": {
+    "n": 3,
+    "dpsi_mrad": -0.036,
+    "psi_sd": 0.008,
+    "dz_um": [
+     673.1,
+     -1007.8
+    ],
+    "dz_buyukluk_um": 1211.9,
+    "dC2_yuzde": 0.008
+   },
+   "tepki_um_yuzde": 606.2,
+   "tepki_yonu_derece": 123.7,
+   "dpsi_yuzde_basina_mrad": 0.001,
+   "dC2_yuzde_basina": -0.003
+  },
+  "V": {
+   "arti": {
+    "n": 3,
+    "dpsi_mrad": -0.181,
+    "psi_sd": 0.076,
+    "dz_um": [
+     -970.5,
+     -725.2
+    ],
+    "dz_buyukluk_um": 1211.5,
+    "dC2_yuzde": -0.045
+   },
+   "eksi": {
+    "n": 3,
+    "dpsi_mrad": 0.184,
+    "psi_sd": 0.152,
+    "dz_um": [
+     971.9,
+     725.8
+    ],
+    "dz_buyukluk_um": 1213.0,
+    "dC2_yuzde": 0.037
+   },
+   "tepki_um_yuzde": 606.1,
+   "tepki_yonu_derece": -143.2,
+   "dpsi_yuzde_basina_mrad": -0.091,
+   "dC2_yuzde_basina": -0.02
+  },
+  "Q": {
+   "arti": {
+    "n": 3,
+    "dpsi_mrad": 0.02,
+    "psi_sd": 0.078,
+    "dz_um": [
+     22.8,
+     2.6
+    ],
+    "dz_buyukluk_um": 23.0,
+    "dC2_yuzde": 2.0
+   },
+   "eksi": {
+    "n": 3,
+    "dpsi_mrad": 0.066,
+    "psi_sd": 0.104,
+    "dz_um": [
+     -19.6,
+     -3.0
+    ],
+    "dz_buyukluk_um": 19.8,
+    "dC2_yuzde": -2.001
+   },
+   "tepki_um_yuzde": 10.7,
+   "tepki_yonu_derece": 7.5,
+   "dpsi_yuzde_basina_mrad": -0.011,
+   "dC2_yuzde_basina": 1.0
+  },
+  "M": {
+   "arti": {
+    "n": 3,
+    "dpsi_mrad": 0.05,
+    "psi_sd": 0.063,
+    "dz_um": [
+     29.0,
+     -3.1
+    ],
+    "dz_buyukluk_um": 29.2,
+    "dC2_yuzde": -0.08
+   },
+   "eksi": {
+    "n": 3,
+    "dpsi_mrad": 0.05,
+    "psi_sd": 0.082,
+    "dz_um": [
+     -27.7,
+     4.0
+    ],
+    "dz_buyukluk_um": 27.9,
+    "dC2_yuzde": 0.058
+   },
+   "tepki_um_yuzde": 14.3,
+   "tepki_yonu_derece": -7.2,
+   "dpsi_yuzde_basina_mrad": 0.0,
+   "dC2_yuzde_basina": -0.035
+  }
+ },
+ "HV_aci_farki_derece": 93.1,
+ "V_H_oran": 1.0,
+ "skew_ref_psi_sd_mrad": 0.132,
+ "I0_A": [
+  9.781,
+  9.618,
+  9.281,
+  9.444
+ ],
+ "usb_hata_dakika": {
+  "10:45": 5,
+  "10:47": 16,
+  "10:49": 2,
+  "10:50": 2,
+  "10:51": 7,
+  "10:52": 2,
+  "10:53": 712,
+  "10:54": 576,
+  "10:58": 205,
+  "11:28": 267,
+  "11:29": 709
+ },
+ "usb_hata_toplam": 2503
+}

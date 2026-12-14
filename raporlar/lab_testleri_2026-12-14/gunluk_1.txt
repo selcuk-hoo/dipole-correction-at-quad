@@ -1,0 +1,415 @@
+09:55:49  Lab testleri: bloklar ['hazirlik', 'isinma', 'T1', 'T2', 'skew', 'kapanis'], I0 = [9.7809, 9.6185, 9.2812, 9.4436] A (2026-11-18_153713), klasör /home/selcuk/projeler/dipole-correction-at-quad/kayitlar/lab_testleri_2026-12-14_095549
+09:55:57  Dönen bobin hazır: +8.004 Hz; pencere kayıtları /home/selcuk/projeler/dipole-correction-at-quad/kayitlar/2026-12-14_095557
+09:56:02  === hazirlik ===
+09:56:18  hazirlik arka plan 1 [Düz bobin A]: (-187996.0, +906998.8) µm, ψ = -419.03 mrad, basamak 5.647  SAĞLIK: okuma saati basamağı 5.65 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:56:28  hazirlik arka plan 2 [Düz bobin A]: (-714947.5, +729088.6) µm, ψ = -706.13 mrad, basamak 12.790  SAĞLIK: uydurma artığı 8.0e-01 > eşik 2.0e-02 ve 0.36 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 12.79 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:56:38  hazirlik arka plan 3 [Düz bobin A]: (-923253.4, +507990.3) µm, ψ = -854.35 mrad, basamak 11.240  SAĞLIK: okuma saati basamağı 11.24 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:56:49  hazirlik arka plan 1 [Düz bobin B]: (+3177293.5, -980860.3) µm, ψ = -973.94 mrad, basamak 6.133  SAĞLIK: okuma saati basamağı 6.13 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:56:59  hazirlik arka plan 2 [Düz bobin B]: (-1763313.4, -1773522.4) µm, ψ = +54.80 mrad, basamak 11.942  SAĞLIK: uydurma artığı 9.3e-01 > eşik 2.0e-02 ve 0.40 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 11.94 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:57:09  hazirlik arka plan 3 [Düz bobin B]: (-1062498.6, -307416.2) µm, ψ = +305.82 mrad, basamak 11.537  SAĞLIK: uydurma artığı 1.0e+00 > eşik 2.0e-02 ve 0.45 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 11.54 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:57:09  === isinma ===
+09:57:17  Akımlar I0'da.
+09:57:17  Hız oturdu: +8.003 Hz
+09:57:28  isinma 0.0 dk [Düz bobin A]: (-1084.1, +1555.8) µm, ψ = -623.99 mrad, basamak 16.985  SAĞLIK: okuma saati basamağı 16.98 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:57:38  isinma 0.2 dk [Düz bobin A]: (-1075.2, +1556.4) µm, ψ = -623.91 mrad, basamak 18.598  SAĞLIK: okuma saati basamağı 18.60 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:57:48  isinma 0.4 dk [Düz bobin A]: (-1080.0, +1555.1) µm, ψ = -624.00 mrad, basamak 10.947  SAĞLIK: okuma saati basamağı 10.95 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:57:58  isinma 0.5 dk [Düz bobin A]: (-1080.2, +1549.7) µm, ψ = -623.86 mrad, basamak 5.460  SAĞLIK: okuma saati basamağı 5.46 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:58:08  isinma 0.7 dk [Düz bobin A]: (-1083.9, +1554.0) µm, ψ = -624.00 mrad, basamak 12.400  SAĞLIK: okuma saati basamağı 12.40 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:58:18  isinma 0.9 dk [Düz bobin A]: (-1074.7, +1546.5) µm, ψ = -623.89 mrad, basamak 12.746  SAĞLIK: okuma saati basamağı 12.75 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:58:29  isinma 1.0 dk [Düz bobin A]: (-1069.8, +1541.2) µm, ψ = -623.98 mrad, basamak 16.390  SAĞLIK: uydurma artığı 4.6e-02 > eşik 2.0e-02 ve 0.90 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 16.39 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:58:38  isinma 1.2 dk [Düz bobin A]: (-1068.9, +1536.9) µm, ψ = -624.06 mrad, basamak 11.891  SAĞLIK: okuma saati basamağı 11.89 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:58:49  isinma 1.4 dk [Düz bobin A]: (-1070.9, +1540.9) µm, ψ = -624.11 mrad, basamak 13.041  SAĞLIK: okuma saati basamağı 13.04 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:58:59  isinma 1.5 dk [Düz bobin A]: (-1073.3, +1542.0) µm, ψ = -623.97 mrad, basamak 16.655  SAĞLIK: okuma saati basamağı 16.65 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:59:09  isinma 1.7 dk [Düz bobin A]: (-1082.7, +1552.0) µm, ψ = -623.92 mrad, basamak 12.803  SAĞLIK: okuma saati basamağı 12.80 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:59:19  isinma 1.9 dk [Düz bobin A]: (-1077.9, +1552.4) µm, ψ = -623.70 mrad, basamak 10.279  SAĞLIK: okuma saati basamağı 10.28 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:59:29  isinma 2.0 dk [Düz bobin A]: (-1081.6, +1551.4) µm, ψ = -623.99 mrad, basamak 16.143  SAĞLIK: okuma saati basamağı 16.14 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:59:39  isinma 2.2 dk [Düz bobin A]: (-1068.1, +1534.8) µm, ψ = -623.89 mrad, basamak 15.283  SAĞLIK: okuma saati basamağı 15.28 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:59:49  isinma 2.4 dk [Düz bobin A]: (-1080.6, +1546.5) µm, ψ = -624.38 mrad, basamak 5.485  SAĞLIK: okuma saati basamağı 5.48 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+09:59:59  isinma 2.5 dk [Düz bobin A]: (-1070.3, +1538.9) µm, ψ = -624.07 mrad, basamak 5.663  SAĞLIK: okuma saati basamağı 5.66 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:00:09  isinma 2.7 dk [Düz bobin A]: (-1088.5, +1555.7) µm, ψ = -623.98 mrad, basamak 11.386  SAĞLIK: okuma saati basamağı 11.39 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:00:19  isinma 2.9 dk [Düz bobin A]: (-1081.9, +1549.6) µm, ψ = -623.75 mrad, basamak 11.728  SAĞLIK: okuma saati basamağı 11.73 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:00:29  isinma 3.0 dk [Düz bobin A]: (-1079.9, +1551.5) µm, ψ = -624.04 mrad, basamak 10.812  SAĞLIK: okuma saati basamağı 10.81 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:00:39  isinma 3.2 dk [Düz bobin A]: (-1069.7, +1536.0) µm, ψ = -623.97 mrad, basamak 6.816  SAĞLIK: okuma saati basamağı 6.82 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:00:49  isinma 3.4 dk [Düz bobin A]: (-1077.3, +1539.1) µm, ψ = -624.26 mrad, basamak 5.559  SAĞLIK: okuma saati basamağı 5.56 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:00:59  isinma 3.5 dk [Düz bobin A]: (-1077.1, +1543.0) µm, ψ = -623.91 mrad, basamak 6.465  SAĞLIK: okuma saati basamağı 6.47 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:01:09  isinma 3.7 dk [Düz bobin A]: (-1086.7, +1554.0) µm, ψ = -624.06 mrad, basamak 19.072  SAĞLIK: okuma saati basamağı 19.07 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:01:19  isinma 3.9 dk [Düz bobin A]: (-1074.5, +1546.2) µm, ψ = -623.68 mrad, basamak 6.189  SAĞLIK: uydurma artığı 2.1e-02 > eşik 2.0e-02 ve 0.42 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 6.19 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:01:29  isinma 4.0 dk [Düz bobin A]: (-1080.8, +1543.8) µm, ψ = -624.34 mrad, basamak 6.089  SAĞLIK: okuma saati basamağı 6.09 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:01:39  isinma 4.2 dk [Düz bobin A]: (-1064.9, +1535.4) µm, ψ = -623.97 mrad, basamak 13.416  SAĞLIK: okuma saati basamağı 13.42 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:01:49  isinma 4.4 dk [Düz bobin A]: (-1081.6, +1544.8) µm, ψ = -624.16 mrad, basamak 11.954  SAĞLIK: okuma saati basamağı 11.95 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:01:59  isinma 4.5 dk [Düz bobin A]: (-1078.0, +1555.1) µm, ψ = -623.87 mrad, basamak 7.074  SAĞLIK: uydurma artığı 2.1e-02 > eşik 2.0e-02 ve 0.42 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 7.07 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:02:09  isinma 4.7 dk [Düz bobin A]: (-1088.6, +1557.0) µm, ψ = -624.17 mrad, basamak 6.351  SAĞLIK: okuma saati basamağı 6.35 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:02:19  isinma 4.9 dk [Düz bobin A]: (-1078.1, +1535.1) µm, ψ = -627.43 mrad, basamak 0.087
+10:02:29  isinma 5.0 dk [Düz bobin A]: (-1074.5, +1534.5) µm, ψ = -624.18 mrad, basamak 6.306  SAĞLIK: okuma saati basamağı 6.31 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:02:39  isinma 5.2 dk [Düz bobin A]: (-1078.6, +1539.3) µm, ψ = -627.43 mrad, basamak 0.235
+10:02:49  isinma 5.4 dk [Düz bobin A]: (-1088.6, +1552.1) µm, ψ = -624.08 mrad, basamak 6.696  SAĞLIK: okuma saati basamağı 6.70 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:02:59  isinma 5.5 dk [Düz bobin A]: (-1082.8, +1552.3) µm, ψ = -623.91 mrad, basamak 6.635  SAĞLIK: okuma saati basamağı 6.63 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:03:09  isinma 5.7 dk [Düz bobin A]: (-1080.8, +1541.1) µm, ψ = -624.28 mrad, basamak 6.770  SAĞLIK: uydurma artığı 2.8e-02 > eşik 2.0e-02 ve 0.55 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 6.77 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:03:19  isinma 5.9 dk [Düz bobin A]: (-1070.7, +1539.2) µm, ψ = -624.04 mrad, basamak 6.861  SAĞLIK: okuma saati basamağı 6.86 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:03:29  isinma 6.0 dk [Düz bobin A]: (-1086.7, +1541.2) µm, ψ = -624.16 mrad, basamak 6.562  SAĞLIK: uydurma artığı 2.2e-02 > eşik 2.0e-02 ve 0.43 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 6.56 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:03:39  isinma 6.2 dk [Düz bobin A]: (-1082.1, +1552.4) µm, ψ = -623.85 mrad, basamak 7.035  SAĞLIK: okuma saati basamağı 7.03 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:03:49  isinma 6.4 dk [Düz bobin A]: (-1090.5, +1543.9) µm, ψ = -627.62 mrad, basamak 0.155
+10:03:59  isinma 6.5 dk [Düz bobin A]: (-1074.7, +1539.7) µm, ψ = -623.99 mrad, basamak 7.012  SAĞLIK: okuma saati basamağı 7.01 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:04:09  isinma 6.7 dk [Düz bobin A]: (-1078.0, +1533.8) µm, ψ = -624.33 mrad, basamak 6.827  SAĞLIK: okuma saati basamağı 6.83 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:04:20  isinma 6.9 dk [Düz bobin A]: (-1074.6, +1545.9) µm, ψ = -623.98 mrad, basamak 6.941  SAĞLIK: okuma saati basamağı 6.94 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:04:30  isinma 7.0 dk [Düz bobin A]: (-1093.8, +1547.9) µm, ψ = -627.61 mrad, basamak 0.144
+10:04:40  isinma 7.2 dk [Düz bobin A]: (-1084.4, +1546.8) µm, ψ = -627.28 mrad, basamak 0.133
+10:04:50  isinma 7.4 dk [Düz bobin A]: (-1075.3, +1537.5) µm, ψ = -624.28 mrad, basamak 7.157  SAĞLIK: okuma saati basamağı 7.16 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:05:00  isinma 7.5 dk [Düz bobin A]: (-1073.8, +1531.5) µm, ψ = -627.54 mrad, basamak 0.111
+10:05:10  isinma 7.7 dk [Düz bobin A]: (-1088.8, +1542.2) µm, ψ = -624.20 mrad, basamak 7.104  SAĞLIK: okuma saati basamağı 7.10 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:05:20  isinma 7.9 dk [Düz bobin A]: (-1083.5, +1554.5) µm, ψ = -623.83 mrad, basamak 6.883  SAĞLIK: uydurma artığı 2.8e-02 > eşik 2.0e-02 ve 0.55 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 6.88 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:05:30  isinma 8.0 dk [Düz bobin A]: (-1088.7, +1542.3) µm, ψ = -627.59 mrad, basamak 0.152
+10:05:40  isinma 8.2 dk [Düz bobin A]: (-1076.2, +1534.1) µm, ψ = -627.58 mrad, basamak 0.121
+10:05:50  isinma 8.4 dk [Düz bobin A]: (-1089.0, +1532.3) µm, ψ = -627.75 mrad, basamak 0.085
+10:06:00  isinma 8.5 dk [Düz bobin A]: (-1082.3, +1548.2) µm, ψ = -627.44 mrad, basamak 0.123
+10:06:10  isinma 8.7 dk [Düz bobin A]: (-1090.0, +1542.7) µm, ψ = -627.57 mrad, basamak 0.088
+10:06:20  isinma 8.9 dk [Düz bobin A]: (-1080.3, +1541.5) µm, ψ = -627.41 mrad, basamak 0.067
+10:06:30  isinma 9.0 dk [Düz bobin A]: (-1083.6, +1528.0) µm, ψ = -627.80 mrad, basamak 0.108
+10:06:40  isinma 9.2 dk [Düz bobin A]: (-1075.3, +1541.7) µm, ψ = -627.53 mrad, basamak 0.080
+10:06:50  isinma 9.4 dk [Düz bobin A]: (-1094.8, +1540.7) µm, ψ = -627.62 mrad, basamak 0.083
+10:07:00  isinma 9.6 dk [Düz bobin A]: (-1083.2, +1546.9) µm, ψ = -627.39 mrad, basamak 0.175
+10:07:10  isinma 9.7 dk [Düz bobin A]: (-1085.9, +1526.8) µm, ψ = -627.81 mrad, basamak 0.107
+10:07:20  isinma 9.9 dk [Düz bobin A]: (-1076.3, +1538.3) µm, ψ = -627.63 mrad, basamak 0.083
+10:07:30  isinma 10.1 dk [Düz bobin A]: (-1088.8, +1530.7) µm, ψ = -627.64 mrad, basamak 0.137
+10:07:40  isinma 10.2 dk [Düz bobin A]: (-1091.0, +1547.6) µm, ψ = -627.36 mrad, basamak 0.111
+10:07:50  isinma 10.4 dk [Düz bobin A]: (-1087.0, +1538.3) µm, ψ = -627.56 mrad, basamak 0.091
+10:08:00  isinma 10.6 dk [Düz bobin A]: (-1077.4, +1532.1) µm, ψ = -627.65 mrad, basamak 0.141
+10:08:10  isinma 10.7 dk [Düz bobin A]: (-1082.4, +1524.6) µm, ψ = -627.77 mrad, basamak 0.118
+10:08:20  isinma 10.9 dk [Düz bobin A]: (-1083.2, +1549.7) µm, ψ = -624.01 mrad, basamak 7.005  SAĞLIK: okuma saati basamağı 7.00 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:08:30  isinma 11.1 dk [Düz bobin A]: (-1087.3, +1540.8) µm, ψ = -627.48 mrad, basamak 0.156
+10:08:40  isinma 11.2 dk [Düz bobin A]: (-1086.1, +1541.4) µm, ψ = -627.56 mrad, basamak 0.071
+10:08:50  isinma 11.4 dk [Düz bobin A]: (-1078.2, +1526.0) µm, ψ = -627.53 mrad, basamak 0.129
+10:09:00  isinma 11.6 dk [Düz bobin A]: (-1085.3, +1539.2) µm, ψ = -627.61 mrad, basamak 0.152
+10:09:10  isinma 11.7 dk [Düz bobin A]: (-1084.4, +1540.6) µm, ψ = -627.42 mrad, basamak 0.137
+10:09:20  isinma 11.9 dk [Düz bobin A]: (-1088.7, +1541.2) µm, ψ = -627.54 mrad, basamak 0.142
+10:09:30  isinma 12.1 dk [Düz bobin A]: (-1082.7, +1528.1) µm, ψ = -627.66 mrad, basamak 0.081
+10:09:40  isinma 12.2 dk [Düz bobin A]: (-1083.6, +1530.4) µm, ψ = -627.82 mrad, basamak 0.114
+10:09:50  isinma 12.4 dk [Düz bobin A]: (-1081.3, +1535.9) µm, ψ = -627.52 mrad, basamak 0.073
+10:10:00  isinma 12.6 dk [Düz bobin A]: (-1094.1, +1540.9) µm, ψ = -627.45 mrad, basamak 0.148
+10:10:10  isinma 12.7 dk [Düz bobin A]: (-1081.0, +1534.6) µm, ψ = -627.42 mrad, basamak 0.115
+10:10:20  isinma 12.9 dk [Düz bobin A]: (-1083.8, +1532.0) µm, ψ = -627.73 mrad, basamak 0.152
+10:10:30  isinma 13.1 dk [Düz bobin A]: (-1078.4, +1529.5) µm, ψ = -627.55 mrad, basamak 0.133
+10:10:40  isinma 13.2 dk [Düz bobin A]: (-1094.1, +1539.5) µm, ψ = -627.68 mrad, basamak 0.138
+10:10:50  isinma 13.4 dk [Düz bobin A]: (-1088.0, +1541.9) µm, ψ = -627.30 mrad, basamak 0.145
+10:11:00  isinma 13.6 dk [Düz bobin A]: (-1088.1, +1531.9) µm, ψ = -627.78 mrad, basamak 0.115
+10:11:10  isinma 13.7 dk [Düz bobin A]: (-1076.6, +1529.0) µm, ψ = -627.52 mrad, basamak 0.103
+10:11:21  isinma 13.9 dk [Düz bobin A]: (-1082.3, +1532.8) µm, ψ = -624.21 mrad, basamak 6.775  SAĞLIK: okuma saati basamağı 6.77 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:11:31  isinma 14.1 dk [Düz bobin A]: (-1089.2, +1544.3) µm, ψ = -627.42 mrad, basamak 0.077
+10:11:41  isinma 14.2 dk [Düz bobin A]: (-1089.6, +1536.9) µm, ψ = -627.64 mrad, basamak 0.133
+10:11:51  isinma 14.4 dk [Düz bobin A]: (-1078.0, +1531.9) µm, ψ = -627.55 mrad, basamak 0.115
+10:12:01  isinma 14.6 dk [Düz bobin A]: (-1087.1, +1522.8) µm, ψ = -627.77 mrad, basamak 0.152
+10:12:11  isinma 14.7 dk [Düz bobin A]: (-1081.0, +1542.8) µm, ψ = -627.43 mrad, basamak 0.081
+10:12:21  isinma 14.9 dk [Düz bobin A]: (-1090.8, +1535.2) µm, ψ = -627.50 mrad, basamak 0.122
+10:12:31  isinma 15.1 dk [Düz bobin A]: (-1080.1, +1541.3) µm, ψ = -627.36 mrad, basamak 0.149
+10:12:41  isinma 15.2 dk [Düz bobin A]: (-1079.8, +1522.3) µm, ψ = -627.65 mrad, basamak 0.111
+10:12:51  isinma 15.4 dk [Düz bobin A]: (-1082.9, +1540.3) µm, ψ = -627.62 mrad, basamak 0.085
+10:13:01  isinma 15.6 dk [Düz bobin A]: (-1088.2, +1535.1) µm, ψ = -627.54 mrad, basamak 0.079
+10:13:11  isinma 15.7 dk [Düz bobin A]: (-1087.5, +1543.9) µm, ψ = -627.43 mrad, basamak 0.107
+10:13:21  isinma 15.9 dk [Düz bobin A]: (-1084.5, +1525.7) µm, ψ = -627.55 mrad, basamak 0.089
+10:13:31  isinma 16.1 dk [Düz bobin A]: (-1081.1, +1536.1) µm, ψ = -627.65 mrad, basamak 0.089
+10:13:41  isinma 16.2 dk [Düz bobin A]: (-1082.1, +1531.3) µm, ψ = -627.54 mrad, basamak 0.074
+10:13:51  isinma 16.4 dk [Düz bobin A]: (-1089.5, +1549.1) µm, ψ = -623.99 mrad, basamak 6.788  SAĞLIK: okuma saati basamağı 6.79 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:14:01  isinma 16.6 dk [Düz bobin A]: (-1083.6, +1535.4) µm, ψ = -627.36 mrad, basamak 0.090
+10:14:11  isinma 16.7 dk [Düz bobin A]: (-1084.4, +1529.9) µm, ψ = -627.78 mrad, basamak 0.144
+10:14:21  isinma 16.9 dk [Düz bobin A]: (-1076.2, +1528.5) µm, ψ = -627.51 mrad, basamak 0.089
+10:14:31  isinma 17.1 dk [Düz bobin A]: (-1094.4, +1535.5) µm, ψ = -627.57 mrad, basamak 0.096
+10:14:41  isinma 17.2 dk [Düz bobin A]: (-1081.8, +1545.3) µm, ψ = -623.76 mrad, basamak 6.425  SAĞLIK: okuma saati basamağı 6.43 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:14:51  isinma 17.4 dk [Düz bobin A]: (-1088.2, +1526.7) µm, ψ = -627.65 mrad, basamak 0.130
+10:15:01  isinma 17.6 dk [Düz bobin A]: (-1072.0, +1529.4) µm, ψ = -627.50 mrad, basamak 0.075
+10:15:11  isinma 17.7 dk [Düz bobin A]: (-1087.0, +1530.2) µm, ψ = -624.28 mrad, basamak 6.858  SAĞLIK: okuma saati basamağı 6.86 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:15:21  isinma 17.9 dk [Düz bobin A]: (-1086.2, +1546.4) µm, ψ = -627.32 mrad, basamak 0.152
+10:15:31  isinma 18.1 dk [Düz bobin A]: (-1091.9, +1531.3) µm, ψ = -627.56 mrad, basamak 0.225
+10:15:41  isinma 18.2 dk [Düz bobin A]: (-1080.8, +1534.1) µm, ψ = -627.48 mrad, basamak 0.083
+10:15:51  isinma 18.4 dk [Düz bobin A]: (-1085.5, +1520.8) µm, ψ = -627.73 mrad, basamak 0.130
+10:16:01  isinma 18.6 dk [Düz bobin A]: (-1088.0, +1538.5) µm, ψ = -627.48 mrad, basamak 0.119
+10:16:11  isinma 18.7 dk [Düz bobin A]: (-1086.7, +1535.5) µm, ψ = -627.49 mrad, basamak 0.111
+10:16:21  isinma 18.9 dk [Düz bobin A]: (-1084.7, +1537.0) µm, ψ = -627.45 mrad, basamak 0.115
+10:16:31  isinma 19.1 dk [Düz bobin A]: (-1078.8, +1519.0) µm, ψ = -627.74 mrad, basamak 0.133
+10:16:41  isinma 19.2 dk [Düz bobin A]: (-1080.9, +1537.3) µm, ψ = -627.72 mrad, basamak 0.072
+10:16:51  isinma 19.4 dk [Düz bobin A]: (-1085.9, +1536.5) µm, ψ = -627.38 mrad, basamak 0.156
+10:17:01  isinma 19.6 dk [Düz bobin A]: (-1091.0, +1537.2) µm, ψ = -627.51 mrad, basamak 0.126
+10:17:11  isinma 19.7 dk [Düz bobin A]: (-1079.9, +1525.8) µm, ψ = -627.56 mrad, basamak 0.227
+10:17:21  isinma 19.9 dk [Düz bobin A]: (-1085.8, +1530.5) µm, ψ = -627.70 mrad, basamak 0.137
+10:17:31  isinma 20.1 dk [Düz bobin A]: (-1078.1, +1532.6) µm, ψ = -627.37 mrad, basamak 0.141
+10:17:41  isinma 20.2 dk [Düz bobin A]: (-1094.6, +1537.2) µm, ψ = -627.59 mrad, basamak 0.122
+10:17:51  isinma 20.4 dk [Düz bobin A]: (-1083.5, +1532.7) µm, ψ = -627.40 mrad, basamak 0.116
+10:18:01  isinma 20.6 dk [Düz bobin A]: (-1085.2, +1525.2) µm, ψ = -627.79 mrad, basamak 0.065
+10:18:12  isinma 20.7 dk [Düz bobin A]: (-1075.6, +1534.3) µm, ψ = -627.42 mrad, basamak 0.097
+10:18:21  isinma 20.9 dk [Düz bobin A]: (-1091.8, +1529.1) µm, ψ = -627.55 mrad, basamak 0.137
+10:18:32  isinma 21.1 dk [Düz bobin A]: (-1085.3, +1540.3) µm, ψ = -627.30 mrad, basamak 0.160
+10:18:42  isinma 21.2 dk [Düz bobin A]: (-1079.1, +1526.9) µm, ψ = -624.10 mrad, basamak 6.929  SAĞLIK: okuma saati basamağı 6.93 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:18:52  isinma 21.4 dk [Düz bobin A]: (-1078.7, +1533.0) µm, ψ = -627.48 mrad, basamak 0.069
+10:19:02  isinma 21.6 dk [Düz bobin A]: (-1086.2, +1526.8) µm, ψ = -627.58 mrad, basamak 0.125
+10:19:12  isinma 21.7 dk [Düz bobin A]: (-1089.8, +1539.0) µm, ψ = -627.48 mrad, basamak 0.160
+10:19:22  isinma 21.9 dk [Düz bobin A]: (-1083.9, +1527.7) µm, ψ = -627.42 mrad, basamak 0.133
+10:19:32  isinma 22.1 dk [Düz bobin A]: (-1080.0, +1527.8) µm, ψ = -627.57 mrad, basamak 0.141
+10:19:42  isinma 22.2 dk [Düz bobin A]: (-1078.2, +1523.7) µm, ψ = -627.51 mrad, basamak 0.080
+10:19:52  isinma 22.4 dk [Düz bobin A]: (-1087.5, +1539.6) µm, ψ = -624.06 mrad, basamak 6.733  SAĞLIK: okuma saati basamağı 6.73 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:20:02  isinma 22.6 dk [Düz bobin A]: (-1083.8, +1535.9) µm, ψ = -627.32 mrad, basamak 0.141
+10:20:12  isinma 22.8 dk [Düz bobin A]: (-1087.0, +1525.9) µm, ψ = -627.66 mrad, basamak 0.108
+10:20:22  isinma 22.9 dk [Düz bobin A]: (-1073.9, +1529.1) µm, ψ = -627.40 mrad, basamak 0.074
+10:20:32  isinma 23.1 dk [Düz bobin A]: (-1093.2, +1524.6) µm, ψ = -627.71 mrad, basamak 0.152
+10:20:42  isinma 23.3 dk [Düz bobin A]: (-1085.9, +1538.5) µm, ψ = -627.20 mrad, basamak 0.093
+10:20:52  isinma 23.4 dk [Düz bobin A]: (-1088.4, +1526.0) µm, ψ = -627.59 mrad, basamak 0.126
+10:21:02  isinma 23.6 dk [Düz bobin A]: (-1077.1, +1528.2) µm, ψ = -627.47 mrad, basamak 0.219
+10:21:12  isinma 23.8 dk [Düz bobin A]: (-1081.3, +1522.7) µm, ψ = -627.71 mrad, basamak 0.122
+10:21:21  isinma 23.9 dk: ölçüm hesaplanamadı (günlüğe bakın)
+10:21:32  isinma 24.1 dk [Düz bobin A]: (-1088.2, +1527.8) µm, ψ = -627.54 mrad, basamak 0.093
+10:21:42  isinma 24.3 dk [Düz bobin A]: (-1083.7, +1532.4) µm, ψ = -627.44 mrad, basamak 0.089
+10:21:52  isinma 24.4 dk [Düz bobin A]: (-1082.9, +1520.2) µm, ψ = -627.56 mrad, basamak 0.149
+10:22:02  isinma 24.6 dk [Düz bobin A]: (-1086.9, +1536.3) µm, ψ = -627.54 mrad, basamak 0.075
+10:22:12  isinma 24.8 dk [Düz bobin A]: (-1086.7, +1531.3) µm, ψ = -627.44 mrad, basamak 0.141
+10:22:22  isinma 24.9 dk [Düz bobin A]: (-1086.7, +1532.7) µm, ψ = -627.54 mrad, basamak 0.082
+10:22:32  isinma 25.1 dk [Düz bobin A]: (-1073.0, +1528.3) µm, ψ = -627.37 mrad, basamak 0.130
+10:22:42  isinma 25.3 dk [Düz bobin A]: (-1089.8, +1530.1) µm, ψ = -627.72 mrad, basamak 0.138
+10:22:52  isinma 25.4 dk [Düz bobin A]: (-1082.5, +1536.3) µm, ψ = -627.36 mrad, basamak 0.088
+10:23:02  isinma 25.6 dk [Düz bobin A]: (-1089.8, +1529.3) µm, ψ = -627.68 mrad, basamak 0.130
+10:23:12  isinma 25.8 dk [Düz bobin A]: (-1077.7, +1530.1) µm, ψ = -627.41 mrad, basamak 0.119
+10:23:23  isinma 25.9 dk [Düz bobin A]: (-1085.1, +1518.5) µm, ψ = -627.71 mrad, basamak 0.080
+10:23:32  isinma 26.1 dk [Düz bobin A]: (-1080.1, +1538.2) µm, ψ = -627.35 mrad, basamak 0.089
+10:23:43  isinma 26.3 dk [Düz bobin A]: (-1091.4, +1529.0) µm, ψ = -627.53 mrad, basamak 0.081
+10:23:53  isinma 26.4 dk [Düz bobin A]: (-1080.0, +1531.2) µm, ψ = -627.39 mrad, basamak 0.126
+10:24:03  isinma 26.6 dk [Düz bobin A]: (-1081.2, +1519.7) µm, ψ = -627.61 mrad, basamak 0.087
+10:24:13  isinma 26.8 dk [Düz bobin A]: (-1085.3, +1533.1) µm, ψ = -627.52 mrad, basamak 0.216
+10:24:23  isinma 26.9 dk [Düz bobin A]: (-1084.0, +1537.1) µm, ψ = -623.86 mrad, basamak 6.968  SAĞLIK: okuma saati basamağı 6.97 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:24:33  isinma 27.1 dk [Düz bobin A]: (-1087.0, +1534.6) µm, ψ = -627.44 mrad, basamak 0.089
+10:24:43  isinma 27.3 dk [Düz bobin A]: (-1082.5, +1521.9) µm, ψ = -627.53 mrad, basamak 0.219
+10:24:55  isinma 27.4 dk [Düz bobin A]: (-1088.0, +1531.4) µm, ψ = -627.71 mrad, basamak 0.096
+10:25:03  isinma 27.6 dk [Düz bobin A]: (-1084.2, +1532.0) µm, ψ = -627.36 mrad, basamak 0.084
+10:25:13  isinma 27.8 dk [Düz bobin A]: (-1094.4, +1533.7) µm, ψ = -627.54 mrad, basamak 0.116
+10:25:23  isinma 27.9 dk [Düz bobin A]: (-1076.4, +1530.6) µm, ψ = -627.29 mrad, basamak 0.130
+10:25:33  isinma 28.1 dk [Düz bobin A]: (-1088.4, +1518.5) µm, ψ = -627.75 mrad, basamak 0.156
+10:25:43  isinma 28.3 dk [Düz bobin A]: (-1079.4, +1535.1) µm, ψ = -627.39 mrad, basamak 0.126
+10:25:55  isinma 28.4 dk [Düz bobin A]: (-1091.2, +1532.5) µm, ψ = -627.53 mrad, basamak 0.078
+10:26:03  isinma 28.6 dk [Düz bobin A]: (-1083.4, +1536.2) µm, ψ = -627.34 mrad, basamak 0.119
+10:26:13  isinma 28.8 dk [Düz bobin A]: (-1082.7, +1518.8) µm, ψ = -627.68 mrad, basamak 0.173
+10:26:23  isinma 28.9 dk [Düz bobin A]: (-1082.6, +1531.8) µm, ψ = -627.51 mrad, basamak 0.126
+10:26:33  isinma 29.1 dk [Düz bobin A]: (-1091.1, +1528.7) µm, ψ = -627.51 mrad, basamak 0.119
+10:26:43  isinma 29.3 dk [Düz bobin A]: (-1088.9, +1536.5) µm, ψ = -627.51 mrad, basamak 0.137
+10:26:55  isinma 29.4 dk [Düz bobin A]: (-1077.6, +1524.2) µm, ψ = -627.46 mrad, basamak 0.219
+10:27:03  isinma 29.6 dk [Düz bobin A]: (-1086.1, +1523.3) µm, ψ = -627.64 mrad, basamak 0.123
+10:27:13  isinma 29.8 dk [Düz bobin A]: (-1083.2, +1530.0) µm, ψ = -627.30 mrad, basamak 0.078
+10:27:23  isinma 29.9 dk [Düz bobin A]: (-1090.2, +1532.2) µm, ψ = -627.50 mrad, basamak 0.216
+10:27:33  isinma 30.1 dk [Düz bobin A]: (-1078.3, +1528.3) µm, ψ = -627.35 mrad, basamak 0.111
+10:27:43  isinma 30.3 dk [Düz bobin A]: (-1087.3, +1524.8) µm, ψ = -627.69 mrad, basamak 0.093
+10:27:55  isinma 30.4 dk [Düz bobin A]: (-1077.4, +1532.0) µm, ψ = -627.38 mrad, basamak 0.104
+10:28:03  isinma 30.6 dk [Düz bobin A]: (-1095.7, +1532.3) µm, ψ = -627.50 mrad, basamak 0.134
+10:28:13  isinma 30.8 dk [Düz bobin A]: (-1087.5, +1534.3) µm, ψ = -627.29 mrad, basamak 0.139
+10:28:21  isinma 30.9 dk [Düz bobin A]: (-1090.4, +1515.6) µm, ψ = -627.70 mrad, basamak 0.152  SAĞLIK: uydurma artığı 2.4e-02 > eşik 2.0e-02 ve 0.46 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?)
+10:28:31  isinma 31.1 dk [Düz bobin A]: (-1081.2, +1533.3) µm, ψ = -627.48 mrad, basamak 0.074
+10:28:41  isinma 31.3 dk [Düz bobin A]: (-1083.8, +1533.4) µm, ψ = -623.98 mrad, basamak 6.734  SAĞLIK: okuma saati basamağı 6.73 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:28:53  isinma 31.4 dk [Düz bobin A]: (-1092.9, +1538.1) µm, ψ = -627.38 mrad, basamak 0.093
+10:29:01  isinma 31.6 dk [Düz bobin A]: (-1080.6, +1522.9) µm, ψ = -627.42 mrad, basamak 0.123
+10:29:11  isinma 31.8 dk [Düz bobin A]: (-1084.8, +1526.4) µm, ψ = -627.60 mrad, basamak 0.104
+10:29:21  isinma 31.9 dk [Düz bobin A]: (-1075.0, +1532.2) µm, ψ = -623.93 mrad, basamak 6.787  SAĞLIK: okuma saati basamağı 6.79 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:29:31  isinma 32.1 dk [Düz bobin A]: (-1094.0, +1535.6) µm, ψ = -627.39 mrad, basamak 0.071
+10:29:41  isinma 32.3 dk [Düz bobin A]: (-1079.3, +1534.6) µm, ψ = -627.30 mrad, basamak 0.082
+10:29:53  isinma 32.4 dk [Düz bobin A]: (-1091.1, +1523.8) µm, ψ = -627.69 mrad, basamak 0.138
+10:30:01  isinma 32.6 dk [Düz bobin A]: (-1082.2, +1528.7) µm, ψ = -627.35 mrad, basamak 0.216
+10:30:11  isinma 32.8 dk [Düz bobin A]: (-1095.0, +1533.0) µm, ψ = -627.45 mrad, basamak 0.119
+10:30:21  isinma 32.9 dk [Düz bobin A]: (-1090.7, +1536.5) µm, ψ = -627.29 mrad, basamak 0.119
+10:30:31  isinma 33.1 dk [Düz bobin A]: (-1086.6, +1520.0) µm, ψ = -627.50 mrad, basamak 0.138
+10:30:41  isinma 33.3 dk [Düz bobin A]: (-1079.2, +1531.3) µm, ψ = -627.43 mrad, basamak 0.097
+10:30:53  isinma 33.5 dk [Düz bobin A]: (-1088.8, +1524.8) µm, ψ = -627.56 mrad, basamak 0.141
+10:31:01  isinma 33.6 dk [Düz bobin A]: (-1092.4, +1536.4) µm, ψ = -627.34 mrad, basamak 0.139
+10:31:11  isinma 33.8 dk [Düz bobin A]: (-1087.9, +1524.1) µm, ψ = -627.39 mrad, basamak 0.115
+10:31:21  isinma 34.0 dk [Düz bobin A]: (-1085.2, +1525.6) µm, ψ = -627.56 mrad, basamak 0.112
+10:31:31  isinma 34.1 dk [Düz bobin A]: (-1084.9, +1522.5) µm, ψ = -627.43 mrad, basamak 0.149
+10:31:41  isinma 34.3 dk [Düz bobin A]: (-1097.0, +1532.4) µm, ψ = -627.48 mrad, basamak 0.082
+10:31:53  isinma 34.5 dk [Düz bobin A]: (-1087.0, +1533.1) µm, ψ = -627.22 mrad, basamak 0.153
+10:32:02  isinma 34.7 dk [Düz bobin A]: (-1092.9, +1527.4) µm, ψ = -627.64 mrad, basamak 0.130
+10:32:12  isinma 34.8 dk [Düz bobin A]: (-1076.4, +1526.9) µm, ψ = -627.42 mrad, basamak 0.123
+10:32:22  isinma 35.0 dk [Düz bobin A]: (-1093.5, +1523.7) µm, ψ = -627.64 mrad, basamak 0.081
+10:32:32  isinma 35.1 dk [Düz bobin A]: (-1088.9, +1537.6) µm, ψ = -627.20 mrad, basamak 0.072
+10:32:42  isinma 35.3 dk [Düz bobin A]: (-1087.9, +1527.8) µm, ψ = -627.46 mrad, basamak 0.092
+10:32:54  isinma 35.5 dk [Düz bobin A]: (-1075.6, +1530.3) µm, ψ = -627.43 mrad, basamak 0.115
+10:33:02  isinma 35.7 dk [Düz bobin A]: (-1082.7, +1520.0) µm, ψ = -627.59 mrad, basamak 0.149
+10:33:12  isinma 35.8 dk [Düz bobin A]: (-1090.1, +1534.5) µm, ψ = -627.37 mrad, basamak 0.145
+10:33:22  isinma 36.0 dk [Düz bobin A]: (-1090.1, +1532.0) µm, ψ = -627.35 mrad, basamak 0.138
+10:33:32  isinma 36.1 dk [Düz bobin A]: (-1085.6, +1528.4) µm, ψ = -627.49 mrad, basamak 0.100
+10:33:42  isinma 36.3 dk [Düz bobin A]: (-1073.9, +1523.6) µm, ψ = -627.34 mrad, basamak 0.149  SAĞLIK: uydurma artığı 2.2e-02 > eşik 2.0e-02 ve 0.43 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?)
+10:33:54  isinma 36.5 dk [Düz bobin A]: (-1090.9, +1530.7) µm, ψ = -627.58 mrad, basamak 0.104
+10:34:02  isinma 36.7 dk [Düz bobin A]: (-1089.7, +1534.4) µm, ψ = -627.26 mrad, basamak 0.119
+10:34:12  isinma 36.8 dk [Düz bobin A]: (-1093.4, +1526.3) µm, ψ = -627.58 mrad, basamak 0.130
+10:34:22  isinma 37.0 dk [Düz bobin A]: (-1075.6, +1525.8) µm, ψ = -627.35 mrad, basamak 0.086
+10:34:32  isinma 37.1 dk [Düz bobin A]: (-1089.8, +1522.4) µm, ψ = -627.65 mrad, basamak 0.149
+10:34:42  isinma 37.3 dk [Düz bobin A]: (-1085.6, +1537.2) µm, ψ = -627.25 mrad, basamak 0.089
+10:34:54  isinma 37.5 dk [Düz bobin A]: (-1090.8, +1526.3) µm, ψ = -627.50 mrad, basamak 0.101
+10:35:02  isinma 37.7 dk [Düz bobin A]: (-1079.7, +1527.4) µm, ψ = -627.39 mrad, basamak 0.153
+10:35:12  isinma 37.8 dk [Düz bobin A]: (-1082.1, +1519.7) µm, ψ = -627.63 mrad, basamak 0.115
+10:35:22  isinma 38.0 dk [Düz bobin A]: (-1090.8, +1534.9) µm, ψ = -627.34 mrad, basamak 0.164
+10:35:32  isinma 38.1 dk [Düz bobin A]: (-1088.9, +1528.5) µm, ψ = -627.37 mrad, basamak 0.138
+10:35:42  isinma 38.3 dk [Düz bobin A]: (-1086.8, +1525.7) µm, ψ = -627.46 mrad, basamak 0.124
+10:35:54  isinma 38.5 dk [Düz bobin A]: (-1080.3, +1514.8) µm, ψ = -627.44 mrad, basamak 0.142
+10:36:02  isinma 38.7 dk [Düz bobin A]: (-1093.0, +1531.5) µm, ψ = -627.52 mrad, basamak 0.104
+10:36:12  isinma 38.8 dk [Düz bobin A]: (-1085.0, +1530.9) µm, ψ = -627.25 mrad, basamak 0.212
+10:36:22  isinma 39.0 dk [Düz bobin A]: (-1088.4, +1521.9) µm, ψ = -627.59 mrad, basamak 0.127
+10:36:32  isinma 39.1 dk [Düz bobin A]: (-1069.1, +1523.4) µm, ψ = -623.88 mrad, basamak 6.756  SAĞLIK: okuma saati basamağı 6.76 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:36:42  isinma 39.3 dk [Düz bobin A]: (-1093.4, +1526.0) µm, ψ = -627.52 mrad, basamak 0.127
+10:36:54  isinma 39.5 dk [Düz bobin A]: (-1088.0, +1535.4) µm, ψ = -627.22 mrad, basamak 0.149
+10:37:03  isinma 39.7 dk [Düz bobin A]: (-1088.3, +1524.9) µm, ψ = -627.49 mrad, basamak 0.138
+10:37:13  isinma 39.8 dk [Düz bobin A]: (-1078.8, +1525.3) µm, ψ = -627.30 mrad, basamak 0.089
+10:37:23  isinma 40.0 dk [Düz bobin A]: (-1086.4, +1516.7) µm, ψ = -627.54 mrad, basamak 0.130
+10:37:33  isinma 40.1 dk [Düz bobin A]: (-1090.1, +1535.5) µm, ψ = -627.23 mrad, basamak 0.085
+10:37:43  isinma 40.3 dk [Düz bobin A]: (-1084.7, +1526.0) µm, ψ = -627.33 mrad, basamak 0.082
+10:37:55  isinma 40.5 dk [Düz bobin A]: (-1082.3, +1526.7) µm, ψ = -627.42 mrad, basamak 0.090
+10:38:03  isinma 40.7 dk [Düz bobin A]: (-1078.6, +1523.2) µm, ψ = -627.36 mrad, basamak 0.085
+10:38:13  isinma 40.8 dk [Düz bobin A]: (-1092.7, +1529.3) µm, ψ = -627.49 mrad, basamak 0.249
+10:38:23  isinma 41.0 dk [Düz bobin A]: (-1087.6, +1530.5) µm, ψ = -627.15 mrad, basamak 0.123
+10:38:33  isinma 41.1 dk [Düz bobin A]: (-1092.2, +1527.0) µm, ψ = -627.52 mrad, basamak 0.108
+10:38:43  isinma 41.3 dk [Düz bobin A]: (-1071.7, +1522.9) µm, ψ = -627.28 mrad, basamak 0.124
+10:38:55  isinma 41.5 dk [Düz bobin A]: (-1090.9, +1523.0) µm, ψ = -627.51 mrad, basamak 0.076
+10:39:03  isinma 41.7 dk [Düz bobin A]: (-1087.4, +1536.6) µm, ψ = -627.19 mrad, basamak 0.112
+10:39:13  isinma 41.8 dk [Düz bobin A]: (-1090.7, +1522.9) µm, ψ = -627.45 mrad, basamak 0.138
+10:39:23  isinma 42.0 dk [Düz bobin A]: (-1076.3, +1527.5) µm, ψ = -627.28 mrad, basamak 0.127
+10:39:33  isinma 42.1 dk [Düz bobin A]: (-1085.2, +1522.9) µm, ψ = -627.52 mrad, basamak 0.072
+10:39:43  isinma 42.3 dk [Düz bobin A]: (-1092.9, +1532.9) µm, ψ = -627.28 mrad, basamak 0.149
+10:39:55  isinma 42.5 dk [Düz bobin A]: (-1087.1, +1526.7) µm, ψ = -627.36 mrad, basamak 0.093
+10:40:03  isinma 42.7 dk [Düz bobin A]: (-1083.6, +1522.7) µm, ψ = -627.48 mrad, basamak 0.119
+10:40:13  isinma 42.8 dk [Düz bobin A]: (-1078.1, +1522.8) µm, ψ = -627.34 mrad, basamak 0.241
+10:40:23  isinma 43.0 dk [Düz bobin A]: (-1091.2, +1531.6) µm, ψ = -627.47 mrad, basamak 0.081
+10:40:33  isinma 43.1 dk [Düz bobin A]: (-1085.4, +1531.1) µm, ψ = -627.17 mrad, basamak 0.090
+10:40:43  isinma 43.3 dk [Düz bobin A]: (-1085.4, +1524.0) µm, ψ = -627.45 mrad, basamak 0.091
+10:40:55  isinma 43.5 dk [Düz bobin A]: (-1074.6, +1527.0) µm, ψ = -627.22 mrad, basamak 0.130
+10:41:03  isinma 43.7 dk [Düz bobin A]: (-1094.1, +1524.5) µm, ψ = -627.38 mrad, basamak 0.201
+10:41:13  isinma 43.8 dk [Düz bobin A]: (-1084.9, +1533.9) µm, ψ = -627.13 mrad, basamak 0.116
+10:41:23  isinma 44.0 dk [Düz bobin A]: (-1087.7, +1522.5) µm, ψ = -627.51 mrad, basamak 0.101
+10:41:33  isinma 44.1 dk [Düz bobin A]: (-1078.9, +1528.2) µm, ψ = -627.37 mrad, basamak 0.105
+10:41:43  isinma 44.3 dk [Düz bobin A]: (-1087.0, +1526.0) µm, ψ = -627.37 mrad, basamak 0.123
+10:41:55  isinma 44.5 dk [Düz bobin A]: (-1091.3, +1534.2) µm, ψ = -627.34 mrad, basamak 0.127
+10:42:03  isinma 44.7 dk [Düz bobin A]: (-1085.0, +1522.3) µm, ψ = -627.28 mrad, basamak 0.212
+10:42:13  isinma 44.8 dk [Düz bobin A]: (-1086.8, +1524.2) µm, ψ = -627.53 mrad, basamak 0.108
+10:42:23  isinma 45.0 dk [Düz bobin A]: (-1079.2, +1526.5) µm, ψ = -627.26 mrad, basamak 0.104
+10:42:23  === T1 ===
+10:42:23  Hız oturdu: +8.004 Hz
+10:42:38  T1 I0 A1 1 [Düz bobin A]: (-1088.4, +1536.2) µm, ψ = -627.20 mrad, basamak 0.094
+10:42:48  T1 I0 A1 2 [Düz bobin A]: (-1085.6, +1519.1) µm, ψ = -627.36 mrad, basamak 0.101
+10:42:58  T1 I0 A1 3 [Düz bobin A]: (-1081.7, +1527.8) µm, ψ = -627.34 mrad, basamak 0.132
+10:43:08  T1 I0 A1 4 [Düz bobin A]: (-1084.3, +1522.5) µm, ψ = -627.34 mrad, basamak 0.090
+10:43:18  T1 I0 A1 5 [Düz bobin A]: (-1093.8, +1533.6) µm, ψ = -627.33 mrad, basamak 0.230
+10:43:28  T1 I0 A1 6 [Düz bobin A]: (-1084.4, +1526.1) µm, ψ = -627.20 mrad, basamak 0.160
+10:43:38  T1 I0 A1 7 [Düz bobin A]: (-1087.7, +1523.8) µm, ψ = -627.57 mrad, basamak 0.079
+10:43:48  T1 I0 A1 8 [Düz bobin A]: (-1078.1, +1524.3) µm, ψ = -627.21 mrad, basamak 0.119
+10:43:58  T1 I0 A1 9 [Düz bobin A]: (-1097.7, +1532.8) µm, ψ = -627.47 mrad, basamak 0.134
+10:44:08  T1 I0 A1 10 [Düz bobin A]: (-1084.9, +1529.9) µm, ψ = -627.21 mrad, basamak 0.100
+10:44:20  T1 I0 B 1 [Düz bobin B]: (+1151.3, -1540.5) µm, ψ = -645.86 mrad, basamak 0.079
+10:44:30  T1 I0 B 2 [Düz bobin B]: (+1160.1, -1540.7) µm, ψ = -646.27 mrad, basamak 0.204
+10:44:40  T1 I0 B 3 [Düz bobin B]: (+1155.5, -1547.9) µm, ψ = -646.15 mrad, basamak 0.108
+10:44:50  T1 I0 B 4 [Düz bobin B]: (+1160.5, -1537.6) µm, ψ = -646.23 mrad, basamak 0.156
+10:45:00  T1 I0 B 5 [Düz bobin B]: (+1153.9, -1538.3) µm, ψ = -645.91 mrad, basamak 0.127
+10:45:10  T1 I0 B 6 [Düz bobin B]: (+1158.2, -1541.4) µm, ψ = -646.09 mrad, basamak 0.138
+10:45:20  T1 I0 B 7 [Düz bobin B]: (+1156.0, -1549.6) µm, ψ = -646.22 mrad, basamak 0.112
+10:45:30  T1 I0 B 8 [Düz bobin B]: (+1155.3, -1539.9) µm, ψ = -646.13 mrad, basamak 0.227
+10:45:40  T1 I0 B 9 [Düz bobin B]: (+1156.3, -1536.2) µm, ψ = -646.19 mrad, basamak 0.097
+10:45:50  T1 I0 B 10 [Düz bobin B]: (+1153.0, -1534.9) µm, ψ = -646.00 mrad, basamak 0.086
+10:46:13  T1 I0 A2 1 [Düz bobin A]: (-1111.1, +1511.3) µm, ψ = -624.15 mrad, basamak 8.439  SAĞLIK: uydurma artığı 1.7e-01 > eşik 2.0e-02 ve 3.29 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 8.44 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:46:23  T1 I0 A2 2 [Düz bobin A]: (-1080.0, +1529.2) µm, ψ = -627.27 mrad, basamak 0.100
+10:46:33  T1 I0 A2 3 [Düz bobin A]: (-1092.7, +1529.2) µm, ψ = -627.32 mrad, basamak 0.084
+10:46:43  T1 I0 A2 4 [Düz bobin A]: (-1076.6, +1527.6) µm, ψ = -627.29 mrad, basamak 0.112
+10:46:53  T1 I0 A2 5 [Düz bobin A]: (-1087.7, +1519.5) µm, ψ = -627.58 mrad, basamak 0.131
+10:47:03  T1 I0 A2 6 [Düz bobin A]: (-1082.7, +1529.1) µm, ψ = -627.20 mrad, basamak 0.104
+10:47:13  T1 I0 A2 7 [Düz bobin A]: (-1091.5, +1526.8) µm, ψ = -627.34 mrad, basamak 0.078
+10:47:23  T1 I0 A2 8 [Düz bobin A]: (-1086.0, +1529.4) µm, ψ = -627.24 mrad, basamak 0.116
+10:47:33  T1 I0 A2 9 [Düz bobin A]: (-1080.1, +1519.7) µm, ψ = -627.44 mrad, basamak 0.134
+10:47:43  T1 I0 A2 10 [Düz bobin A]: (-1087.2, +1527.9) µm, ψ = -627.33 mrad, basamak 0.145
+10:47:58  T1 I0+H A1 1 [Düz bobin A]: (-1258.6, +1781.7) µm, ψ = -627.41 mrad, basamak 0.079
+10:48:08  T1 I0+H A1 2 [Düz bobin A]: (-1247.7, +1780.9) µm, ψ = -627.27 mrad, basamak 0.138
+10:48:18  T1 I0+H A1 3 [Düz bobin A]: (-1250.4, +1771.8) µm, ψ = -627.55 mrad, basamak 0.097
+10:48:28  T1 I0+H A1 4 [Düz bobin A]: (-1249.0, +1782.8) µm, ψ = -627.21 mrad, basamak 0.215
+10:48:38  T1 I0+H A1 5 [Düz bobin A]: (-1260.1, +1778.6) µm, ψ = -627.33 mrad, basamak 0.212
+10:48:48  T1 I0+H A1 6 [Düz bobin A]: (-1254.0, +1783.8) µm, ψ = -627.33 mrad, basamak 0.074
+10:49:00  T1 I0+H B 1 [Düz bobin B]: (+1331.8, -1796.1) µm, ψ = -646.04 mrad, basamak 0.219
+10:49:10  T1 I0+H B 2 [Düz bobin B]: (+1333.4, -1789.2) µm, ψ = -646.08 mrad, basamak 0.123
+10:49:20  T1 I0+H B 3 [Düz bobin B]: (+1340.7, -1795.5) µm, ψ = -646.18 mrad, basamak 0.119
+10:49:30  T1 I0+H B 4 [Düz bobin B]: (+1336.6, -1797.1) µm, ψ = -646.08 mrad, basamak 0.134
+10:49:40  T1 I0+H B 5 [Düz bobin B]: (+1339.7, -1791.9) µm, ψ = -646.22 mrad, basamak 0.127
+10:49:50  T1 I0+H B 6 [Düz bobin B]: (+1330.7, -1791.4) µm, ψ = -645.95 mrad, basamak 0.204
+10:50:02  T1 I0+H A2 1 [Düz bobin A]: (-1247.3, +1780.1) µm, ψ = -627.04 mrad, basamak 0.082
+10:50:12  T1 I0+H A2 2 [Düz bobin A]: (-1254.2, +1774.9) µm, ψ = -627.62 mrad, basamak 0.126
+10:50:22  T1 I0+H A2 3 [Düz bobin A]: (-1240.0, +1777.6) µm, ψ = -627.18 mrad, basamak 0.136
+10:50:32  T1 I0+H A2 4 [Düz bobin A]: (-1260.7, +1776.4) µm, ψ = -627.40 mrad, basamak 0.072
+10:50:42  T1 I0+H A2 5 [Düz bobin A]: (-1251.9, +1780.9) µm, ψ = -627.15 mrad, basamak 0.088
+10:50:52  T1 I0+H A2 6 [Düz bobin A]: (-1250.8, +1770.2) µm, ψ = -627.40 mrad, basamak 0.076
+10:51:18  === T2 ===
+10:51:24  Hız oturdu: +4.006 Hz
+10:52:50  T2 4 Hz 1 [Düz bobin A]: (-1082.7, +1530.0) µm, ψ = -630.21 mrad, basamak 0.088  SAĞLIK: uydurma artığı 2.0e-02 > eşik 2.0e-02 ve 0.40 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?)
+10:53:00  T2 4 Hz 2 [Düz bobin A]: (-1072.5, +1533.3) µm, ψ = -630.07 mrad, basamak 0.114  SAĞLIK: uydurma artığı 2.3e-02 > eşik 2.0e-02 ve 0.45 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?)
+10:53:10  T2 4 Hz 3 [Düz bobin A]: (-1067.2, +1518.8) µm, ψ = -630.12 mrad, basamak 0.087  SAĞLIK: uydurma artığı 2.0e-02 > eşik 2.0e-02 ve 0.40 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?)
+10:53:35  T2 4 Hz 4 [Düz bobin A]: (-1123.3, +1570.0) µm, ψ = -629.01 mrad, basamak 4.152  SAĞLIK: uydurma artığı 4.0e-01 > eşik 2.0e-02 ve 7.78 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?); okuma saati basamağı 4.15 örnek > eşik 0.50 (büyük olasılıkla ADC örneği kaybı)
+10:53:45  T2 4 Hz 5 [Düz bobin A]: (-1066.5, +1524.3) µm, ψ = -630.19 mrad, basamak 0.073
+10:53:55  T2 4 Hz 6 [Düz bobin A]: (-1068.7, +1530.1) µm, ψ = -630.34 mrad, basamak 0.080
+10:54:05  T2 4 Hz 7 [Düz bobin A]: (-1076.7, +1524.0) µm, ψ = -630.37 mrad, basamak 0.127
+10:54:15  T2 4 Hz 8 [Düz bobin A]: (-1092.7, +1520.9) µm, ψ = -630.32 mrad, basamak 0.120  SAĞLIK: uydurma artığı 2.1e-02 > eşik 2.0e-02 ve 0.42 µV·s > taban 0.36 µV·s (açı, kanal, doyma, örnek kaybı ya da ölçüm sırasında değişen alan?)
+10:54:32  Hız oturdu: +6.014 Hz
+10:55:46  T2 6 Hz 1 [Düz bobin A]: (-1080.2, +1516.0) µm, ψ = -629.16 mrad, basamak 0.105
+10:55:56  T2 6 Hz 2 [Düz bobin A]: (-1064.1, +1527.6) µm, ψ = -628.82 mrad, basamak 0.147
+10:56:06  T2 6 Hz 3 [Düz bobin A]: (-1070.4, +1518.2) µm, ψ = -629.06 mrad, basamak 0.123
+10:56:16  T2 6 Hz 4 [Düz bobin A]: (-1083.2, +1518.6) µm, ψ = -629.25 mrad, basamak 0.072
+10:56:26  T2 6 Hz 5 [Düz bobin A]: (-1069.2, +1529.8) µm, ψ = -628.73 mrad, basamak 0.123
+10:56:36  T2 6 Hz 6 [Düz bobin A]: (-1068.9, +1513.6) µm, ψ = -629.03 mrad, basamak 0.097
+10:56:46  T2 6 Hz 7 [Düz bobin A]: (-1080.0, +1524.7) µm, ψ = -629.17 mrad, basamak 0.131
+10:56:56  T2 6 Hz 8 [Düz bobin A]: (-1065.5, +1525.2) µm, ψ = -628.75 mrad, basamak 0.097
+10:57:01  Hız oturdu: +8.003 Hz
+10:58:12  T2 8 Hz 1 [Düz bobin A]: (-1080.7, +1521.4) µm, ψ = -627.31 mrad, basamak 0.078
+10:58:25  HATA: Traceback (most recent call last):
+  File "/home/selcuk/projeler/dipole-correction-at-quad/merkezleme/guc_kaynagi.py", line 286, in _sorgula
+    yanit = self._cihaz.query(komut)
+  File "/usr/lib/python3/dist-packages/pyvisa/resources/messagebased.py", line 647, in query
+    return self.read()
+           ~~~~~~~~~^^
+  File "/usr/lib/python3/dist-packages/pyvisa/resources/messagebased.py", line 485, in read
+    message = self._read_raw().decode(enco)
+              ~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3/dist-packages/pyvisa/resources/messagebased.py", line 441, in _read_raw
+    chunk, status = self.visalib.read(self.session, size)
+                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/pyvisa_py/highlevel.py", line 513, in read
+    data, status_code = self.sessions[session].read(count)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3/dist-packages/pyvisa_py/serial.py", line 141, in read
+    return self._read(
+           ~~~~~~~~~~^
+        reader,
+        ^^^^^^^
+    ...<5 lines>...
+        serial.SerialTimeoutException,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/lib/python3/dist-packages/pyvisa_py/sessions.py", line 792, in _read
+    current = reader()
+  File "/usr/lib/python3/dist-packages/pyvisa_py/serial.py", line 124, in <lambda>
+    reader = lambda: self.interface.read(1)  # noqa: E731
+                     ~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3/dist-packages/serial/serialposix.py", line 595, in read
+    raise SerialException(
+        'device reports readiness to read but returned no data '
+        '(device disconnected or multiple access on port?)')
+serial.serialutil.SerialException: device reports readiness to read but returned no data (device disconnected or multiple access on port?)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/selcuk/projeler/dipole-correction-at-quad/merkezleme/lab_testleri.py", line 326, in main
+    olc(blok, f"{f:g} Hz {i + 1}")
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/selcuk/projeler/dipole-correction-at-quad/merkezleme/lab_testleri.py", line 197, in olc
+    bekle_kosul(lambda: d._tek_istek is None, d.p.pencere_s * 3 + 30, f"ölçüm ({etiket})")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/selcuk/projeler/dipole-correction-at-quad/merkezleme/lab_testleri.py", line 163, in bekle_kosul
+    kontrol()
+    ~~~~~~~^^
+  File "/home/selcuk/projeler/dipole-correction-at-quad/merkezleme/lab_testleri.py", line 143, in kontrol
+    olculen = grup.akimlari_oku()
+  File "/home/selcuk/projeler/dipole-correction-at-quad/merkezleme/guc_kaynagi.py", line 552, in akimlari_oku
+    return np.array([k.akim_oku() for k in self.kaynaklar], dtype=float)
+                     ~~~~~~~~~~^^
+  File "/home/selcuk/projeler/dipole-correction-at-quad/merkezleme/guc_kaynagi.py", line 342, in akim_oku
+    return self._float_ayristir(self._sorgula("MEAS:CURR?"), f"{self.adres} MEAS:CURR?")
+                                ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/selcuk/projeler/dipole-correction-at-quad/merkezleme/guc_kaynagi.py", line 295, in _sorgula
+    raise GucKaynagiHatasi(f"{self.adres}: sorgu başarısız ({komut}): {hata!r}") from hata
+merkezleme.guc_kaynagi.GucKaynagiHatasi: ASRL/dev/serial/by-id/usb-ITECH_Electronics_IT-M3233_803981033797250001-if00::INSTR: sorgu başarısız (MEAS:CURR?): SerialException('device reports readiness to read but returned no data (device disconnected or multiple access on port?)')
+
+10:58:25  Kapanış: akımlar sıfırlanıyor, çıkışlar kapatılıyor, motor durduruluyor...
+10:58:44  Özet: {"I0_A": [9.780912477337889, 9.61849827116793, 9.28116571475548, 9.443579920925439], "I0_kaynagi": "2026-11-18_153713", "bloklar": ["hazirlik", "isinma", "T1", "T2", "skew", "kapanis"], "klasor": "/home/selcuk/projeler/dipole-correction-at-quad/kayitlar/lab_testleri_2026-12-14_095549", "pencere_oturum_klasoru": "/home/selcuk/projeler/dipole-correction-at-quad/kayitlar/2026-12-14_095557", "gecikme_ms_baslangic": 0.402, "hata": "GucKaynagiHatasi(\"ASRL/dev/serial/by-id/usb-ITECH_Electronics_IT-M3233_803981033797250001-if00::INSTR: sorgu başarısız (MEAS:CURR?): SerialException('device reports readiness to read but returned no data (device disconnected or multiple access on port?)')\")", "kaynak_yeniden_baglanma": [1, 1, 1, 1], "olcum_sayisi": 341, "saglik_uyarisi_ya_da_ret": 68, "gecikme_ms_son": 0.402, "sure_dk": 62.9}

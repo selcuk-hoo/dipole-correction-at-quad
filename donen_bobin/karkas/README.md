@@ -37,7 +37,7 @@ Sargıların uçları ayrı ayrı dışarı çıkıyor; iki yol da açık.
 ## Basım ve montaj
 
 - Malzeme olarak manyetik olmayan PETG ya da PLA kullanılmalı. Bağlantı elemanları metal olmamalı: naylon ya da pirinç M3. Oyukların çevresinde %100 doluluk önerilir.
-- Parçalar dik basılmalı (155 mm). Tel çapı 0.15 mm (yalıtım dahil). Oyuk genişliği şu formülle hesaplanıyor: tel × sıra başına tel + 0.10 mm.
+- Parçalar dik basılmalı (159 mm). Tel çapı 0.15 mm (yalıtım dahil). Oyuk genişliği şu formülle hesaplanıyor: tel × sıra başına tel + 0.10 mm.
 - Çekirdek, kabuğa 180°'deki kamayla tek bir açıda oturur. Kapak, 0° çentiği kabuktaki çentikle hizalanarak takılır.
 - İvmeölçer cebi kapakta, eksende ortalanmış. Kart düzlemi dönme eksenine dik, cebin kenarları A'nın 0° yönüne paralel.
 

@@ -21,7 +21,8 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \title{14 Aralık 2026 lab ölçümleri\\[0.3em]
-\large İki bobinin karşılaştırması (T1), hız taraması (T2), akım modları ve skew,\\ USB sorunu}
+\large İki bobinin karşılaştırması (T1), hız taraması (T2), akım modları ve skew,\\ USB sorunu, mekanik düzenek ve yüksek mertebeli bileşenler\\
+\normalsize [v2, aynı gün: kayış ve şaft bölümü, yüksek mertebeli bileşenler, bölüm atıfları düzeltildi]}
 \author{Hazırlayan: Claude (Anthropic)}
 \date{14 Aralık 2026}
 
@@ -41,15 +42,19 @@ tarafında da aynı yönde. Bu, zamanlama hatasıyla açıklanamaz; mekanik bir 
 10~Hz'de sekiz ölçümün hepsinde uydurma artığı sağlık eşiğinin üstünde; orada bir titreşim var \olc.
 \item \textbf{Kuadrupolün ölçülen açısı hızla doğru orantılı değişiyor}: Hz başına 0.77~mrad \olc.
 11 Aralık'ta $+8$ ve $-8$~Hz'de açı aynı çıktığı için bu bir zaman gecikmesi olamaz. En basit açıklama,
-dönüş yönüne göre işaret değiştiren yaklaşık 6~mrad'lık (0.35°) sabit bir açı farkı; örneğin kaplindeki
-boşluk \hip. Şaftın burulması bunu açıklamaya yetmez (bölüm~4.4).
+dönüş yönüne göre işaret değiştiren yaklaşık 6~mrad'lık (0.35°) sabit bir açı farkı \hip. [v2] Motor şafta dişli bir kayışla bağlı ve enkoder motorun üstünde; kayıştaki diş boşluğu
+bu açıya uyuyor. Şaftın burulması açıklamaya yetmez (bölüm~\ref{sec:mekanik}). Bu açıyı bir modelle düzeltmek
+gerekmiyor; merkezleme hep 8~Hz'de ve aynı yönde yapıldığı sürece etkisi yok.
 \item \textbf{İki bobin aynı merkezi \%4 farkla görüyor.} B bobini, A'ya çevrildiğinde merkezi aynı yönde
 ama \%3.9 daha uzakta görüyor; kuadrupolü de \%4 daha zayıf görüyor \olc. Bu bir ölçek (bobin geometrisi)
 farkıdır, enkoder hatası değildir \yor.
 \item \textbf{Akım modları beklendiği gibi davranıyor.} Yatay (H) ve düşey (V) modlar merkezi
 \%1 başına 606~µm kaydırıyor, ikisi birbirine 93° açıda ve eşit büyüklükte. Hiçbir mod kuadrupolün
 açısını \%1 başına 0.1~mrad'dan fazla değiştirmiyor \olc. Gradyen modunun (Q) merkezi biraz kaydırması
-akımların bugünkü dengesizliğinden hesapla tam olarak çıkıyor (bölüm~3.3).
+akımların bugünkü dengesizliğinden hesapla tam olarak çıkıyor (bölüm~\ref{sec:q}).
+\item \textbf{[v2] Yüksek mertebeli bileşenler (6. mertebeye kadar) hızla değişiyor}: 12-kutuplu bileşen
+4~Hz'de kuadrupolün \%0.08'i, 12~Hz'de \%1'i \olc. Bu değerler mıknatısı değil ölçümün mekaniğini gösteriyor;
+8~Hz'deki değerler de (\%0.2--0.4) şimdilik ancak üst sınır sayılabilir (bölüm~\ref{sec:cokkutup}).
 \item \textbf{USB hub yine hata verdi; ilk çalıştırma 10:58'de kesildi.} İkinci çalıştırmada
 da hub bir kez hata yağdırdı; kaynaklar kendiliğinden yeniden bağlandı ve bütün bloklar bitti \olc. Hatalar yalnız motor dönerken çıkıyor; akım açık ve motor dururken geçen 15 dakikada tek hata
 yok \olc.
@@ -173,6 +178,7 @@ Bu küçük kaymanın nedeni bir sonraki alt bölümde.
 \end{itemize}
 
 \subsection{Q neden merkezi biraz kaydırıyor: hesapla bir örnek}
+\label{sec:q}
 
 Q modu dört bobine \emph{aynı miktarda} akım ekler (nominalin \%2'si, yani 0.19~A). Bu, akımlar arasındaki
 farkları değiştirmez. Merkezi düzelten H ve V miktarları $I_0$'da olduğu gibi kalır. Ama gradyen \%2 artar.
@@ -207,6 +213,7 @@ işaretli ($-$0.18 ve $+$0.18~mrad), yani gerçek ama küçük. Merkezleme sıra
 değiştiği için kuadrupolün açısı 0.2~mrad'dan fazla dönmez \yor. Akımla gelen bir skew sorunu yok.
 
 \section{Hız taraması (T2)}
+\label{sec:t2}
 
 \subsection{Ne yapıldı}
 
@@ -214,7 +221,7 @@ $I_0$'da motor sırayla 4, 6, 8, 10, 12 ve yeniden 8~Hz'de döndürüldü. Her h
 bir dakika beklendi ve bobin A ile sekiz ölçüm alındı. 4 ve 6~Hz birinci çalıştırmada, geri kalanı
 ikincide ölçüldü. Her çalıştırmada fark, o çalıştırmanın kendi 8~Hz ölçümüne göre alındı.
 
-Merkez farkı iki bileşene ayrıldı. Bu ayrım bölüm~4.3'te önemli olacak:
+Merkez farkı iki bileşene ayrıldı. Bu ayrım bölüm~\ref{sec:merkezhiz}'te önemli olacak:
 \begin{itemize}
 \item \textbf{Radyal}: bobin ekseninden merkeze doğru olan yönde, yani merkezin uzaklığı değişiyor.
 \item \textbf{Teğetsel}: buna dik yönde, yani merkez bobin ekseni etrafında dönüyor.
@@ -250,6 +257,7 @@ için bu, 1--3~µm'lik bir belirsizlik demek. Tablodaki farklar bunun çok üst�
 zamanla biriken bir kayma değil, gerçekten hıza bağlı.
 
 \subsection{Kuadrupolün açısı hızla doğru orantılı}
+\label{sec:psi}
 
 $\psi$ farkı hızla neredeyse tam bir doğru üzerinde: eğim Hz başına 0.768~mrad, doğrudan sapma
 0.17~mrad \olc (Şekil~\ref{fig:hiz}, orta).
@@ -265,8 +273,8 @@ $2 \times 2\pi \times 8 \times 0.122 = 12.3$~mrad olurdu. Demek ki 8~Hz'de gecik
 \textbf{Uyan açıklama: yönle işaret değiştiren sabit bir açı.} Gecikme 11 Aralık'ta $\pm 8$~Hz
 karşılaştırmasıyla ölçüldü. Bu yöntem, yön değişince işaret değiştiren \emph{her} açı farkını gecikme
 sanır. Böyle bir fark iki parçadan oluşabilir: hızla orantılı gerçek gecikme ve hızdan bağımsız, yalnızca
-yöne bağlı sabit bir açı $a$. Örneğin kaplinde boşluk varsa, sürtünme kaplini dönüş yönüne göre hep bir
-tarafa yaslar. Okunan açı ileri dönüşte $+a/2$, geri dönüşte $-a/2$ kayar.
+yöne bağlı sabit bir açı $a$. Örneğin motor ile şaft arasında boşluk varsa, sürtünme bağlantıyı dönüş yönüne göre hep bir
+tarafa yaslar ([v2] bu düzenekte bağlantı dişli bir kayış; bölüm~\ref{sec:mekanik}). Okunan açı ileri dönüşte $+a/2$, geri dönüşte $-a/2$ kayar.
 
 8~Hz'de yapılan ölçüm bu sabit açıyı da gecikmenin içine katar. Diğer hızlarda ise artık açı şöyle olur
 (ara adım: 8~Hz'de gecikme $a$'yı tam karşılar, $f$ hızında bunun $f/8$'i kadarını karşılar):
@@ -281,6 +289,7 @@ Bu modelin bir sonucu var: 8~Hz dışındaki hızlarda gecikme ayarı yanlış k
 3.3~mrad. Merkezleme 8~Hz'de yapıldığı sürece sorun değil \yor.
 
 \subsection{Merkezin hıza bağlı değişimi mekanik görünüyor}
+\label{sec:merkezhiz}
 
 Açı hatası merkezi de döndürür. Merkez bobin ekseninden 1517~µm uzakta olduğu için $\Delta\psi$ kadar
 bir açı hatası merkezi teğetsel yönde $1517~\text{µm} \times \Delta\psi$ kadar kaydırır. 4~Hz'de bu
@@ -302,32 +311,186 @@ harmoniklerinden başka bir şey içerdiğini gösterir. 6 Kasım'daki hız tara
 dakikalar içinde 1.2~mm kaymıştı (o gün şaft henüz sabitlenmemişti). 4~Hz'de de sekiz ölçümün beşi eşiğin
 hemen üstünde; 4 Kasım'da düşük hızlarda 0--6~Hz bandında motor kaynaklı gürültü görülmüştü.
 
-\subsection{Şaftın burulması ve eğilmesi: kaba hesap}
+\section{Mekanik düzenek: kayış, rulmanlar ve şaft [v2]}
+\label{sec:mekanik}
 
-Bu alt bölümdeki sayılar kaba tahmindir. Şaftın gerçek ölçülerini bilmiyorum; 20~mm dış, 16~mm iç çaplı
-bir karbon fiber boru varsaydım \hip.
+Bu bölüm, ölçümün mekanik tarafını kullanıcının verdiği bilgilerle ve fotoğraflarla anlatır. Sonra
+bölüm~\ref{sec:t2}'deki bulguların hangilerini bu mekaniğin açıklayabileceğini tartışır. İlk sürümde şaftın
+ölçüleri ve motor bağlantısı bilinmiyordu; oradaki kaba hesap gerçek ölçülerle yenilendi.
 
-\textbf{Burulma 6~mrad'ı açıklamaz.} Bir borunun burulma açısı $\theta = T L / (G J)$'dir. Burada $T$
-tork (N·m), $L$ uzunluk (m), $G$ kayma modülü (Pa), $J$ kutupsal atalet momentidir (m$^4$). Varsayılan
-boru için $J = \tfrac{\pi}{32}(d_d^4 - d_i^4) = 9.3\times10^{-9}$~m$^4$. Karbon fiberin kayma modülü
-dokumaya göre 5--30~GPa arasında, yani $GJ \approx 46$--$280$~N·m$^2$. Motordan bobine kadar olan 1~m'lik
-parçada $\theta = 6.1$~mrad için gereken tork $T = \theta\, G J / L \approx 0.3$--$1.7$~N·m. Sabit hızda
-şafta etkiyen tek tork rulman sürtünmesi ve hava direnci. İkisi birlikte birkaç mN·m mertebesinde, yani
-yüz kat küçük. Bu kadar sert bir boru bu hızlarda 0.1~mrad'dan fazla burulmaz \yor. Geriye kaplin (boşluk ya da
-elastik ara parça) ve enkoderin kendisi kalıyor.
+\subsection{Düzenek}
 
-\textbf{Eğilme rezonansı çalışma hızına yakın olabilir.} İki ucundan yataklanmış bir borunun ilk eğilme
-rezonansı yaklaşık şöyledir:
-\[
-f_1 = \frac{\pi}{2L^2}\sqrt{\frac{EI}{\rho A}}.
-\]
-Burada $E$ eğilme modülü, $I = \tfrac{\pi}{64}(d_d^4 - d_i^4)$ kesitin atalet momenti, $\rho A$ birim
-uzunluğun kütlesi (kg/m). Varsayılan boru için $I = 4.6\times10^{-9}$~m$^4$, $\rho A = 0.18$~kg/m
-(yoğunluk 1550~kg/m$^3$). $E = 70$~GPa ile $f_1 \approx 17$~Hz, $E = 130$~GPa ile $\approx 23$~Hz çıkıyor
-\hip. Ortadaki bobinin kütlesi bu değeri daha da düşürür. Rezonansa yaklaştıkça şaft ortadan eğilip
-döner; bobin de onunla birlikte yer değiştirir. 4 Kasım'da enkoder hataları 15--17~Hz'in üstünde
-başlamış ve 20--22~Hz civarında bir mekanik rezonanstan şüphelenilmişti. Şaftın gerçek çapları ve
-kaplinin türü bilinirse bu tahminler sayıya dönüşür.
+\begin{itemize}
+\item \textbf{Şaft:} 2~m uzunluğunda, sarılmış (lifleri çapraz) karbon fiber boru. Dış çapı yaklaşık 47~mm,
+et kalınlığı tahminen 2~mm. Bobin aşağı yukarı ortada.
+\item \textbf{Rulmanlar:} Şaftın iki ucu flanşlı yatak gövdelerinde (F210) duran UC210 rulmanlarla
+tutuluyor. UC rulmanlar mile, iç bileziğindeki vidalarla sıkılır. UC210'un deliği 50~mm. Şaftın çapı
+gerçekten 47~mm ise ve arada bir burç yoksa, her yanda yaklaşık 1.5~mm boşluk var ve şaftı yalnızca vidalar
+yerinde tutuyor. Fotoğrafta bir vida deliği boş görünüyor; bu doğrulanmadı.
+\item \textbf{Motor bağlantısı:} Motor şafta doğrudan değil, dişli bir kayışla (triger kayışı) bağlı. Küçük
+kasnak (yaklaşık 5~cm) motorda, büyük kasnak (yaklaşık 11~cm) şaftta. Diş sayıları farklı; oran yaklaşık
+$11/5 \approx 2.2$. Motor, şaftın her turunda yaklaşık 2.2 tur dönüyor.
+\item \textbf{Enkoder:} Tek bir enkoder var ve servo motorun üstünde. Yani ölçtüğümüz açı \emph{motorun}
+açısı. Şaftın açısı bundan kayış ve iki kasnak üzerinden çıkıyor.
+\item \textbf{Kayar halka:} Şaftın motor tarafındaki ucunda.
+\end{itemize}
+
+\subsection{Yöne bağlı 0.35°'lik açı farkı: kayış boşluğu}
+
+Bölüm~\ref{sec:psi}'de, kuadrupol açısının hızla değişimini dönüş yönüyle işaret değiştiren yaklaşık
+6.1~mrad'lık sabit bir açıyla açıkladık. Kayışlı bağlantı bunun için doğal bir kaynak \yor.
+
+Kayışın dişleri ile kasnak dişleri arasında küçük bir boşluk olur ve kayış yük altında biraz uzar. Şafta
+sabit bir sürtünme torku etkiyor: rulman contaları ve kayar halkanın fırçaları. Motor bu torku kayış
+üzerinden yener. Kayış her dönüş yönünde dişlerin bir yüzüne yaslanır. Yön değişince öbür yüzüne geçer.
+Böylece motorun açısı ile şaftın açısı arasında, yönle işaret değiştiren ve hızdan bağımsız bir fark oluşur.
+
+Büyüklüğü hesapla karşılaştıralım. 6.1~mrad'lık bir açı farkı, şafttaki büyük kasnağın kenarında
+(yarıçap yaklaşık 55~mm) $0.0061 \times 55 = 0.34$~mm'lik bir kayma demek. Kullanıcı diş boşluğunu gözle
+birkaç onda bir milimetre mertebesinde görüyor. Bu tutarlı \yor.
+
+\subsection{Şaftın burulması bunu açıklamaz}
+
+Bir borunun burulma açısı $\theta = T L / (G J)$'dir. Burada $T$ tork (N·m), $L$ uzunluk (m), $G$ kayma
+modülü (Pa), $J = \tfrac{\pi}{32}(d_d^4 - d_i^4)$ kutupsal atalet momentidir (m$^4$). 47/43~mm'lik boru
+için $J = 1.43\times10^{-7}$~m$^4$. Sarılmış karbon fiberin kayma modülü 5--30~GPa arasında, yani
+$GJ \approx 720$--$4300$~N·m$^2$.
+
+Kasnaktan bobine kadar olan 1~m'lik parçada $\theta = 6.1$~mrad için gereken tork
+$T = \theta\, G J / L = 4.4$--$26$~N·m. Oysa bu parçayı burabilecek tek tork, bobinin öbür tarafındaki
+rulmanın sürtünmesi ve hava direnci. Contalı bir UC rulmanın sürtünmesi kabaca 0.1--0.2~N·m \hip. 0.2~N·m ile
+en yumuşak durumda bile burulma 0.28~mrad olur, ölçülenin yirmide biri. Kullanıcının şüphesi doğru:
+şaft bu kadar burulmaz \yor.
+
+\subsection{Merkezin hıza bağlı kayması: olası mekanizmalar}
+
+Bölüm~\ref{sec:t2}'de merkezin 8~Hz'den uzaklaştıkça, hangi yöne gidilirse gidilsin, aynı tarafa 11--22~µm
+kaydığını gördük. Mekanikte buna yol açabilecek üç şey var. Üçü de hipotez; hangisinin baskın olduğunu
+bugünkü veri ayırmıyor.
+
+\begin{enumerate}
+\item \textbf{Şaftın rulman içindeki konumu.} Şaft ile rulman deliği arasında boşluk varsa, şaftın bu
+boşluktaki yeri ona etkiyen kuvvetlere bağlıdır: kayışın yana çekmesi, ağırlık ve dengesizliğin
+merkezkaç kuvveti. Merkezkaç kuvveti hızın karesiyle büyür. Hız değişince şaft boşluğun içinde biraz
+yer değiştirebilir. Bobinin yeri iki uçtaki rulmanlarla belirlendiği için birkaç on mikronluk bir oynama
+doğrudan merkezde görünür.
+\item \textbf{Şaftın eğilmesi (rezonans).} İki ucundan yataklanmış bir borunun ilk eğilme rezonansı
+yaklaşık $f_1 = \frac{\pi}{2L^2}\sqrt{EI/(\rho A)}$'dır. Burada $E$ boyuna esneklik modülü,
+$I = \tfrac{\pi}{64}(d_d^4 - d_i^4)$ kesitin atalet momenti, $\rho A$ birim uzunluğun kütlesidir. 47/43~mm'lik boru için
+$I = 7.2\times10^{-8}$~m$^4$, $\rho A = 0.44$~kg/m (yoğunluk 1550~kg/m$^3$; 2~m'lik şaft 0.88~kg).
+Sarılmış borularda $E$ tipik olarak 20--50~GPa. Bununla $f_1 = 22$--$36$~Hz çıkıyor. Ortadaki bobin
+düzeneğinin kütlesi bu değeri düşürür; 1~kg olsaydı 12--20~Hz'e inerdi \hip. Rezonansa yaklaştıkça
+şaft ortadan eğilir ve bobin yer değiştirir. 4 Kasım'da enkoder hataları 15--17~Hz'in üstünde başlamış,
+20--22~Hz civarında bir rezonanstan şüphelenilmişti.
+\item \textbf{Kayışın aktarma hatası.} Kayış ve kasnaklar, motor açısını şafta kusursuz aktarmaz. Kasnağın
+eksen kaçıklığı ya da tur boyunca değişen gerginlik, şaftın açısını motorunkinden tur içinde biraz
+saptırır. Tur başına bir kez tekrarlanan bir açı hatası, kuadrupol sinyalinin bir kısmını dipol
+bileşenine ($C_1$) taşır ve merkez kaymış gibi görünür. Kaba ölçü: tur başına 1~mrad'lık bir açı hatası,
+merkezi $r_\text{ref} \times 1~\text{mrad} \approx 25$~µm mertebesinde kaydırır. Kayışın davranışı hızla
+değiştiği için bu kayma da hızla değişebilir.
+\end{enumerate}
+
+\textbf{Kasnak oranı tam sayı olmayınca.} Motor şaftın her turunda yaklaşık 2.2 tur döndüğü için, motor
+tarafındaki tur başına kusurlar (motor kasnağının eksen kaçıklığı, enkoderin kendi hatası) şaftın her
+turunda başka bir açıya denk gelir. 10~saniyelik bir ölçümde (80 tur) bunlar büyük ölçüde ortalanır ve
+sistematik hata yerine gürültüye dönüşür \yor. Bu iyi bir şey. Şafttaki büyük kasnağın eksen kaçıklığı ise
+her turda aynı açıda tekrar eder ve sabit bir hata bırakabilir. Bunu ancak doğrudan bağlantı ya da bağımsız
+bir referans giderir.
+
+\subsection{Bu etki bir modelle düzeltilmeli mi?}
+
+Kullanıcının sorusu: yöne bağlı açı farkını doğrusal bir modelle (sabit açı + gecikme) tanımlayıp
+düzeltmek güvenli olur mu? Önerim: \textbf{hayır, gerek de yok} \yor. Gerekçeler:
+
+\begin{enumerate}
+\item \textbf{Merkezleme için gerekli değil.} Sabit hızda ve tek yönde dönerken bu açı farkı hep aynıdır.
+Tek yaptığı, ölçtüğümüz x--y eksenlerini sabit bir açıyla döndürmek. Kalibrasyon (H ve V modlarına
+tepkiler) da aynı dönmüş eksenlerde ölçüldüğü için merkezleme yine doğru noktaya yakınsar. Ayrıca 8~Hz'de
+ölçülen 0.402~ms'lik gecikme bu sabit açıyı zaten içine katıyor.
+\item \textbf{Model kırılgan.} Kayış boşluğu gerginliğe, sıcaklığa ve sürtünmeye bağlı. Kayış gerilir ya da
+değiştirilirse boşluk da değişir. Model bir gün yanlış kalırsa düzeltme hata ekler ve bunu fark etmek zor olur.
+\item \textbf{Asıl hıza bağlı etkiyi düzeltmez.} Merkezin hıza bağlı kayması açıdan değil, büyük olasılıkla
+bobinin fiziksel yer değiştirmesinden geliyor (bölüm~\ref{sec:t2}). Açı modeli buna dokunmaz.
+\end{enumerate}
+
+Model kurmak yerine iki kurala uyulursa aynı güvenlik sağlanır:
+\begin{itemize}
+\item Kalibrasyon ve merkezleme hep \textbf{aynı hızda (8~Hz) ve aynı yönde} yapılır. Şu an da öyle.
+\item Kayışa dokunulursa (gerdirme, değiştirme) ya da motor bağlantısı değişirse, gecikme ve kalibrasyon
+yeniden ölçülür.
+\end{itemize}
+Şaftın doğrudan motora bağlanması zaten planlanıyor. O zaman bu kurallara gerek kalmaz ve hıza bağlı
+etkilerin bir kısmı da ortadan kalkabilir.
+
+\subsection{Gözle kontrol edilebilecekler}
+
+Mekanik iş gerektirmeden:
+\begin{itemize}
+\item Rulmanlardaki ve büyük kasnağın göbeğindeki sıkma vidaları yerinde mi?
+\item Şaft ile rulman arasında bir burç var mı? Şaftın rulmana girdiği yerdeki çapı (kumpasla) 47 mi 50~mm mi?
+\item Bobin düzeneğinin yaklaşık kütlesi (eğilme rezonansı tahmini için).
+\end{itemize}
+
+\section{Yüksek mertebeli bileşenler [v2]}
+\label{sec:cokkutup}
+
+\subsection{Ne ölçülüyor}
+
+Dönen bobin, alanı bir Fourier serisi gibi bileşenlerine ayırır. $n$'inci bileşen $C_n$, şaftın her turunda
+$n$ kez tekrar eden kısımdır: $n=1$ dipol, $n=2$ kuadrupol, $n=3$ sekstupol, $n=4$ oktupol, $n=5$
+dekapol, $n=6$ dodekapol (12 kutuplu). Program bileşenleri \textbf{6. mertebeye kadar} hesaplıyor.
+
+Bobin A, 4. mertebeye kör \olc. Bobin, açıklığı 90° olan teğet bir sargı. Bir sargının $n$'inci bileşene
+duyarlılığı $\sin(n \cdot 45°)$ ile orantılı. $n=4$ için $\sin 180° = 0$. Program bu yüzden $C_4$'ü sıfır
+diye değil, ``ölçülemedi'' diye yazıyor.
+
+Kuadrupolde dört bobinin simetrisi yüzünden, kusursuz bir mıknatısta yalnızca $n = 2, 6, 10, \dots$
+bileşenleri bulunur. $n = 3, 4, 5$ bobinlerin konum ya da akım farklarından gelir. Bileşenler, alışılmış
+biçimde kuadrupolün büyüklüğüne bölünüp $10^4$ ile çarpılarak verildi (``birim''; 25~mm referans
+yarıçapında). Örneğin 40 birim, kuadrupolün \%0.4'ü demek.
+
+\subsection{Sonuç}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+& $n=1$ & $n=3$ & $n=5$ & $n=6$ \\
+\midrule
+A, 4~Hz & 614 & 32 & 40 & 8 \\
+A, 6~Hz & 612 & 26 & 35 & 12 \\
+A, 8~Hz & 607 & 39 & 44 & 22 \\
+A, 10~Hz & 606 & 44 & 134 & 81 \\
+A, 12~Hz & 604 & 53 & 66 & 98 \\
+B, 8~Hz (T1) & 641 & 29 & 30 & 28 \\
+A, 8~Hz (T1) & 617 & 38 & 32 & 26 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Değerler ortam alanı çıkarıldıktan sonraki büyüklükler \olc. Tek ölçümün saçılımı $n=3$ için 2--3,
+$n=5$ ve $n=6$ için 4--11 birim (4~Hz'de $n=5$: 20 birim). $n=1$, merkezin bobin ekseninden 1.5~mm uzakta
+olmasından geliyor: $C_1/C_2 = z/r_\text{ref}$, yani $1517/25000 = 0.061 = 607$ birim.
+
+Tablodan çıkanlar:
+\begin{itemize}
+\item \textbf{$n = 5$ ve $n = 6$ hızla çok değişiyor}: $n=6$ 4~Hz'de 8, 12~Hz'de 98 birim. $n=5$ 10~Hz'de
+134 birim. Mıknatısın alanı hıza bağlı olamaz. Bu değerler, en azından 8~Hz dışında, mıknatısı değil ölçümün
+mekaniğini (titreşim, tur içi açı hataları) gösteriyor \yor. Tur içinde $k$ kez tekrarlanan bir açı hatası,
+kuadrupolü $n = 2 \pm k$ bileşenlerine taşır. Örneğin tur başına 4 kez tekrarlanan bir hata $n = 6$'yı,
+3 kez tekrarlanan bir hata $n = 5$'i besler.
+\item \textbf{$n = 3$ daha az değişiyor} (26--53 birim). 12~Hz ile 8~Hz arasında $C_3$'teki değişim 38 birim,
+$C_1$'deki değişim 9 birim \olc. Tur başına tek bir açı hatası olsaydı ikisi yaklaşık eşit değişirdi.
+Demek ki $C_3$'ün hıza bağlı kısmı başka bir mekanizmadan da geliyor (ör. şaftın eğilmesi) \yor.
+\item \textbf{8~Hz'deki değerler bile tam güvenilir değil.} Aynı 8~Hz'de iki çalıştırma $n=5$ için 44 ve 32,
+$n=6$ için 22 ve 26 birim verdi. A ile B bobini de farklı görüyor. Bu yüzden 8~Hz'de ölçülen yüksek
+mertebeli bileşenlerin ne kadarının mıknatıstan, ne kadarının mekanikten geldiği bugün söylenemez.
+Kuadrupolün $\sim$\%0.3--0.4'ü mertebesinde bir üst sınır olarak okunmalı \yor.
+\item Merkezleme yalnızca $C_1$ ve $C_2$'yi kullanır; yüksek mertebeli bileşenler merkezlemeye girmez.
+\end{itemize}
+
+Yüksek mertebeli bileşenleri mıknatısın gerçek özelliği olarak ölçmek için şaftın doğrudan motora bağlanması
+ve enkoderin şafta takılması daha uygun olur. O zamana kadar en temiz değerler 8~Hz'de ve birçok ölçümün
+ortalamasıyla alınır.
 
 \section{İki bobinin karşılaştırması (T1)}
 
@@ -414,6 +577,7 @@ değişmiş olabilir \hip.
 \end{itemize}
 
 \subsection{Ayırt etmek için}
+\label{sec:usbtest}
 
 Mekanik iş gerektirmeyen, 5'er dakikalık testler:
 \begin{enumerate}
@@ -430,9 +594,9 @@ denenebilir. Bu, 10:58'deki kopmayı büyük olasılıkla kurtarırdı \yor.
 \section{Sonraki adımlar}
 
 \begin{enumerate}
-\item USB testleri (bölüm~6.3).
-\item Şaftın çapları, kaplinin türü ve enkoderin hangi uçta olduğu öğrenilince bölüm~4.4'teki tahminleri
-sayıya çevirmek.
+\item USB testleri (bölüm~\ref{sec:usbtest}).
+\item [v2] Rulman vidaları, şaft--rulman boşluğu ve bobin kütlesi gözle kontrol edilince
+bölüm~\ref{sec:mekanik}'teki tahminleri güncellemek. Şaftın doğrudan motora bağlanması (planlanıyor) en temiz çözüm.
 \item Merkezlemeyi 8~Hz'de yapmaya devam etmek. Başka hızlarda merkez 10--20~µm farklı çıkıyor ve gecikme ayarı
 yalnız 8~Hz için doğru.
 \item Ö3 (yakınsama ölçütü): 11 Aralık T6 sayılarından (tek ölçüm 2.5~µm, 30 ölçüm ortalaması $\pm$0.5~µm).

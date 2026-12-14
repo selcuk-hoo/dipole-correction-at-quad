@@ -198,6 +198,50 @@ for satir in open(BURASI / "usb_cekirdek_gunlugu.txt", encoding="utf-8"):
 S["usb_hata_dakika"] = dict(sorted(hata.items()))
 S["usb_hata_toplam"] = sum(hata.values())
 
+# --- Yüksek mertebeli bileşenler: |C_n| / |C2| × 10^4 (birim), r_ref = 25 mm ---
+# Bobin A n = 4'e kör (duyarlılık ∝ sin(n·45°) = 0): C4 ölçülmez (NaN).
+bAn = {n: np.mean([C(x, n) for x in r2 if x["blok"] == "kapanis" and x["kanal"].startswith("Düz bobin A")
+                   and not x["saglik"]]) for n in (1, 2, 3, 5, 6)}
+bBn = {n: np.mean([C(x, n) for x in r2 if x["blok"] == "kapanis" and x["kanal"].startswith("Düz bobin B")
+                   and not x["saglik"]]) for n in (1, 2, 3, 5, 6)}
+
+
+def birim(g, b):
+    c2 = np.array([C(x, 2) - b[2] for x in g])
+    d = {}
+    for n in (1, 3, 5, 6):
+        v = np.abs(np.array([C(x, n) - b[n] for x in g])) / np.abs(c2) * 1e4
+        d[n] = [round(float(v.mean()), 1), round(float(v.std()), 1)]
+    vort = {n: np.mean([C(x, n) - b[n] for x in g]) / np.mean(c2) * 1e4 for n in (1, 3, 5, 6)}
+    return d, vort
+
+
+CK = {}
+VORT = {}
+for rs, f in ((r1, 4), (r1, 6), (r2, 8), (r2, 10), (r2, 12)):
+    g = [x for x in rs if x["blok"] == "T2" and x["etiket"].startswith(f"{f} Hz") and saglam(x)]
+    CK[f"A {f} Hz"], VORT[f] = birim(g, bAn)
+CK["B 8 Hz (T1)"], _ = birim([x for x in t1 if x["etiket"].startswith("I0 B ") and saglam(x)], bBn)
+CK["A 8 Hz (T1)"], _ = birim([x for x in t1 if x["etiket"].startswith("I0 A") and saglam(x)], bAn)
+S["cok_kutup_birim"] = CK
+S["arka_plan_A_Cn_uT"] = {n: round(abs(v) * 1e6, 3) for n, v in bAn.items()}
+S["dC1_dC3_12Hz_birim"] = [round(float(abs(VORT[12][1] - VORT[8][1])), 1), round(float(abs(VORT[12][3] - VORT[8][3])), 1)]
+
+# --- Mekanik: gerçek ölçülerle kaba hesap (47 mm dış çap, 2 mm et varsayımı) ---
+dd, di = 47e-3, 43e-3
+I_ = math.pi / 64 * (dd ** 4 - di ** 4)
+J_ = 2 * I_
+A_ = math.pi / 4 * (dd ** 2 - di ** 2)
+rhoA = 1550 * A_
+S["saft"] = dict(I_m4=I_, J_m4=J_, kutle_kg_m=round(rhoA, 3), kutle_2m_kg=round(2 * rhoA, 2),
+                 burulma_tork_Nm=[round(6.1e-3 * G * J_ / 1.0, 1) for G in (5e9, 30e9)],
+                 burulma_0p2Nm_mrad=round(0.2 / (5e9 * J_) * 1e3, 2),
+                 f1_Hz=[round(math.pi / (2 * 2.0 ** 2) * math.sqrt(E * I_ / rhoA), 1) for E in (20e9, 50e9)])
+m_eff = 0.49 * 2 * rhoA
+S["saft"]["f1_1kg_bobin_Hz"] = [round(f * math.sqrt(m_eff / (m_eff + 1.0)), 1) for f in S["saft"]["f1_Hz"]]
+S["kayis_boslugu_mm"] = round(abs(S["sabit_aci_a_mrad"]) * 1e-3 * 55, 2)  # büyük kasnak yarıçapı ~55 mm
+S["kasnak_orani"] = round(11 / 5, 2)
+
 (BURASI / "sonuclar.json").write_text(json.dumps(S, ensure_ascii=False, indent=1), encoding="utf-8")
 
 # --- Şekil 1: hız taraması ---

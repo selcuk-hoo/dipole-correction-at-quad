@@ -1,6 +1,8 @@
 # Dönen bobin karkası (taslak, 14 Aralık 2026)
 
-`karkas.scad` (OpenSCAD) üç parça üretir: `kabuk.stl`, `cekirdek.stl` ve `kapak.stl`. Önizlemeler `onizleme*.png` dosyalarında. Bir parçayı yeniden üretmek için:
+`karkas.scad` (OpenSCAD) üç parça üretir: `kabuk.stl`, `cekirdek.stl` ve `kapak.stl`. Sargıların uçtan görünüşte nerede durduğu `sargi_yerlesimi.png` dosyasında, parçaların görünüşü `onizleme.png` dosyasında.
+
+Karkas, mevcut karkas gibi karbon fiber şaftın içine girer ve her iki ucundaki O-ringlerle yerinde durur. Morgan sargıları kaldırıldı; onların yerine bucking sargısı (C) eklendi. Bir parçayı yeniden üretmek için:
 
     openscad -D 'parca="kabuk"' -o kabuk.stl karkas.scad
 
@@ -35,14 +37,12 @@ Sargıların uçları ayrı ayrı dışarı çıkıyor; iki yol da açık.
 ## Basım ve montaj
 
 - Malzeme olarak manyetik olmayan PETG ya da PLA kullanılmalı. Bağlantı elemanları metal olmamalı: naylon ya da pirinç M3. Oyukların çevresinde %100 doluluk önerilir.
-- Parçalar dik basılmalı (155 mm). Oyuk genişliği şu formülle hesaplanıyor: tel × sıra başına tel + 0.10 mm.
+- Parçalar dik basılmalı (155 mm). Tel çapı 0.15 mm (yalıtım dahil). Oyuk genişliği şu formülle hesaplanıyor: tel × sıra başına tel + 0.10 mm.
 - Çekirdek, kabuğa 180°'deki kamayla tek bir açıda oturur. Kapak, 0° çentiği kabuktaki çentikle hizalanarak takılır.
 - İvmeölçer cebi kapakta, eksende ortalanmış. Kart düzlemi dönme eksenine dik, cebin kenarları A'nın 0° yönüne paralel.
 
 ## Açık sorular (tasarımı kesinleştirmeden önce)
 
-1. Karkas şafta nasıl bağlanacak? Şu an ucunda bağlantı parçası yok. Mevcut bobin, 47 mm'lik karbon fiber borunun (iç çapı yaklaşık 43 mm) içinde mi, yoksa iki boru parçası arasında bir ara parça mı?
-2. Tel çapı (yalıtım dahil; şu an 0.25 mm varsayıldı) ve sarım sayıları.
-3. İvmeölçer kartının ölçüleri (şu an 21 × 21 mm varsayıldı).
-4. Mevcut "Morgan" sargıları (AIN0-1, AIN4-5) yeni karkasta da olacak mı?
-5. Mıknatıs açıklığı: kabuğun dış çapı 42.5 mm.
+1. Kabloların karkastan rotor kartına nasıl gittiği (uçtaki çıkış oyukları buna göre düzenlenir).
+2. Karbon fiber borunun gerçek iç çapı ve O-ring ölçüsü (şu an iç çap ~43 mm, O-ring kesiti 2 mm varsayıldı).
+3. İvmeölçer cebi şimdilik kapalı (`ivmeolcer_cebi = false`); sensör seçilince kartın ölçüleri girilir.

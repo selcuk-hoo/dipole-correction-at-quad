@@ -1,0 +1,55 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{turkish}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{microtype}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\begin{document}
+{\Large\bfseries Dönen bobin karkası: sargı planı}\hfill 14 Aralık 2026\\
+\small Hazırlayan: Claude (Anthropic). Hesabın açıklaması: \texttt{bucking\_hesabi.pdf}.
+
+\begin{center}
+\includegraphics[width=0.62\linewidth]{sargi_yerlesimi.pdf}
+\end{center}
+
+\vspace{-0.8em}
+\begin{center}
+\begin{tabular}{lcccccl}
+\toprule
+Sargı & Yarıçap & Açıklık & Tel konumları (x, y) & Açılar & Sarım & Görev \\
+\midrule
+A & 20.000 & 90° & (14.142, $\pm$14.142) & $\pm$45° & 5 & ana sargı, merkezleme \\
+B & 20.000 & 103° & ($-$12.450, $\pm$15.652) & 128.5°, 231.5° & 5 & bütün mertebeler (n = 4 dahil) \\
+C & 15.811 & 53.13° & (14.142, $\pm$7.071) & $\pm$26.565° & 10 & bucking (A'ya ters bağlanır) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ölçüler mm. x ekseni A'nın ortası (0°); açılar uçtan bakınca saat yönünün tersine. ``Tel konumu'' tel demetinin
+ortasıdır: oyuk tabanı, demetin yarı kalınlığı kadar içeride olmalı.
+
+\textbf{Uyulması gerekenler}
+\begin{enumerate}\itemsep0.15em
+\item \textbf{C'nin yeri en kritik ölçü.} C'nin telleri, A'nın iki telini birleştiren çizginin tam üstünde
+(aynı x = 14.142) ve ortaya iki kat yakın olmalı. Tellerin konumu 0.05~mm içinde tutulmalı: 0.05~mm'lik bir kayma
+kuadrupolün yaklaşık \%0.4'ünü bastırılmadan bırakır.
+\item \textbf{A ile C'nin eksenel boyu aynı} olmalı (şu an 135~mm).
+\item \textbf{Sarım oranı $N_C = 2\,N_A$} korunmalı. Sarım artırılacaksa ikisi birlikte artırılır (ör. A 20, C 40).
+B'nin sarım sayısı serbest.
+\item Tel: 0.15~mm emaye. Her sargının iki ucu ayrı ayrı dışarı çıksın (A, B, C: 6 uç). A ile C'nin ters bağlanması
+rotor kartında yapılır; böylece ayrı okumak da mümkün kalır.
+\item Uçlardaki yaylar: A'nınki 0° tarafından, B'ninki 180° tarafından geçer, kesişmezler. C'ninki iç yüzeyde
+0° tarafından geçer.
+\item Malzeme manyetik olmamalı (PETG, PLA, reçine). Metal vida, pim ya da yay kullanılmamalı.
+\item Karkas borunun içinde O-ringlerle duruyor. \textbf{Borunun içinde dönmemesi} için bir kilit (pim, kama ya da
+düz yüzey) önerilir: karkas dönerse kalibrasyon bozulur.
+\item Basımdan sonra oyuk konumları ölçülüp not edilmeli (özellikle C'nin iki oyuğu arası ve A'nın oyuklarına
+uzaklığı).
+\end{enumerate}
+\end{document}

@@ -1,0 +1,185 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{turkish}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\newcommand{\yor}{\textsc{[Yorum]}}
+\newcommand{\hip}{\textsc{[Hipotez]}}
+
+\title{Dönen bobin için bucking sargısı\\[0.3em]\large Dipol ve kuadrupolü birlikte bastıran sargının hesabı}
+\author{Hazırlayan: Claude (Anthropic)}
+\date{14 Aralık 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Özet}
+
+Yeni karkasta üç sargı var: A (ana sargı, merkezleme), B (103°, 4. mertebe dahil bütün bileşenleri görür) ve C
+(bucking). C, A'ya ters bağlanınca dipol ($n=1$) ve kuadrupol ($n=2$) birbirini götürür; daha yüksek
+mertebeler kalır. C'nin telleri, A'nın iki telini birleştiren düz çizginin üstünde ve ortaya iki kat daha yakın;
+sarım sayısı A'nınkinin iki katı. Bu belge bunun neden böyle olduğunu adım adım gösteriyor.
+
+\section{Bucking ne işe yarar}
+
+Dönen bobinin gerilimi, alanın bütün bileşenlerinin toplamıdır. Bizim mıknatısta kuadrupol bileşeni en büyüğü.
+Merkez 1.5~mm kaçık olduğu için dipol de büyük: kuadrupolün yaklaşık \%6'sı. Ölçmek istediğimiz yüksek
+mertebeli bileşenler ise kuadrupolün on binde biri ile binde birkaçı arasında.
+
+Sorun şu: ölçümdeki küçük kusurlar (şaftın titreşimi, kayıştan gelen tur içi açı hataları) büyük bileşenin
+bir kısmını küçük bileşenlerin üstüne taşır. Örneğin tur başına 4 kez tekrar eden \%0.1'lik bir açı hatası,
+kuadrupolün \%0.1'ini 6. mertebeye taşır. Bu, ölçmek istediğimiz bileşenden büyük olabilir. 14 Aralık
+ölçümlerinde 5. ve 6. mertebenin hızla 10 kat değişmesi bunu gösteriyor.
+
+Bucking'in fikri, büyük bileşenleri sinyalden \emph{ölçümden önce} çıkarmak. Aynı mıknatısı gören iki sargı,
+dipol ve kuadrupolden tam aynı sinyali toplayacak şekilde tasarlanır ve ters bağlanır. Fark sinyalinde dipol ve
+kuadrupol yoktur. Kusurların taşıyabileceği büyük bir bileşen kalmadığı için yüksek mertebeler temiz ölçülür.
+
+\section{Bir teğet sargının topladığı sinyal}
+
+Teğet sargı, dönme eksenine paralel iki tel demetinden oluşur. Demetler eksenden aynı $r$ uzaklığında,
+aralarında $\alpha$ açısı (açıklık) olacak şekilde durur. Uçlarda bir yayla birbirine bağlanırlar.
+
+Mıknatıs alanının $n$'inci bileşeninden sargının topladığı akı şununla orantılıdır:
+\[
+\Phi_n \;\propto\; N \, r^n \, \sin\!\left(\frac{n\alpha}{2}\right).
+\]
+Burada $N$ sarım sayısı, $r$ tellerin eksene uzaklığı (mm), $\alpha$ açıklıktır. Sargı boyu ve bileşenin
+büyüklüğü de çarpan olarak girer, ama A ile C'de aynı oldukları için karşılaştırmada sadeleşirler. Bu yüzden
+\textbf{A ile C'nin boyu aynı olmalı}.
+
+Formülün söylediği: $n$ büyüdükçe $r^n$ hızla büyür, yani dıştaki teller yüksek mertebeleri daha çok görür.
+$\sin(n\alpha/2)$ çarpanı ise açıklığa göre bazı mertebeleri güçlendirir, bazılarını sıfırlar. Örneğin
+$\alpha = 90°$ iken $n = 4$ için $\sin 180° = 0$: A, 4. mertebeyi göremez.
+
+\section{İki koşul}
+
+A ile C ters bağlanınca fark sinyalinde dipol ve kuadrupolün kaybolması için iki bileşende de akıların eşit
+olması gerekir:
+\begin{align}
+n = 1: &\quad N_A\, r_A \sin(\alpha_A/2) = N_C\, r_C \sin(\alpha_C/2), \\
+n = 2: &\quad N_A\, r_A^2 \sin\alpha_A = N_C\, r_C^2 \sin\alpha_C .
+\end{align}
+
+\textbf{$N$'leri sadeleştirmek.} İkinci denklemi birinciye bölelim. Sol taraf
+$r_A \sin\alpha_A / \sin(\alpha_A/2)$, sağ taraf $r_C \sin\alpha_C / \sin(\alpha_C/2)$ olur. Yarım açı
+eşitliği $\sin\alpha = 2\sin(\alpha/2)\cos(\alpha/2)$'yi kullanınca:
+\[
+r_A \cos(\alpha_A/2) = r_C \cos(\alpha_C/2). \tag{3}
+\]
+\textbf{Sarım oranı.} Bunu (1)'e koyalım:
+\[
+\frac{N_C}{N_A} = \frac{r_A \sin(\alpha_A/2)}{r_C \sin(\alpha_C/2)}
+= \frac{\tan(\alpha_A/2)}{\tan(\alpha_C/2)}. \tag{4}
+\]
+
+\textbf{Bir serbestlik var.} Üç bilinmeyen ($r_C$, $\alpha_C$, $N_C$) ve iki denklem var. Birini istediğimiz
+gibi seçebiliriz. Sarım oranı tam sayı olsun diye $\alpha_C$'yi seçtim.
+
+\section{Sayılarla}
+
+A sabit: $r_A = 20$~mm, $\alpha_A = 90°$, $N_A = 5$. Bu durumda $\tan(\alpha_A/2) = \tan 45° = 1$, yani (4)
+$N_C/N_A = 1/\tan(\alpha_C/2)$ olur. Oranın 2 çıkması için $\tan(\alpha_C/2) = 1/2$:
+\begin{itemize}
+\item $\alpha_C/2 = \arctan(0.5) = 26.565°$, yani $\alpha_C = 53.13°$.
+\item $N_C = 2 \times 5 = 10$ sarım.
+\item (3)'ten: $r_C = r_A \cos 45° / \cos 26.565° = 20 \times 0.7071 / 0.8944 = 15.811$~mm.
+\end{itemize}
+
+\textbf{Sağlama.} (1): $5 \times 20 \times \sin 45° = 70.71$ ve $10 \times 15.811 \times \sin 26.565° = 70.71$.
+(2): $5 \times 400 \times \sin 90° = 2000$ ve $10 \times 250.0 \times \sin 53.13° = 2000$. İkisi de eşit.
+
+\section{Geometrik anlamı}
+
+Telleri dik koordinatlarda yazınca kural çok sadeleşiyor (x ekseni A'nın ortası):
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+& x (mm) & y (mm) \\
+\midrule
+A'nın telleri & 14.142 & $\pm$14.142 \\
+C'nin telleri & 14.142 & $\pm$7.071 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+C'nin telleri, A'nın iki telini birleştiren dikey çizginin üstünde ve ortaya iki kat daha yakın. Bu yüzden:
+\begin{itemize}
+\item \textbf{Dipol}, sarım sayısı $\times$ iki tel arası uzaklıkla orantılı: A'da $5 \times 28.28$, C'de
+$10 \times 14.14$. İkisi de 141.4.
+\item \textbf{Kuadrupol}, sarım sayısı $\times\, 2xy$ ile orantılı: A'da $5 \times 2 \times 14.14 \times 14.14$,
+C'de $10 \times 2 \times 14.14 \times 7.07$. İkisi de 2000.
+\end{itemize}
+Yarı genişlik, iki kat sarım: dipol ve kuadrupol aynı kalıyor. Daha yüksek mertebeler ($x$ ve $y$'nin daha
+yüksek kuvvetleri) eşit değil, bu yüzden farkta kalıyorlar.
+
+Bu kural genel: A'nın tellerini birleştiren çizgi üstünde, ortaya $k$ kat yakın teller ve $k$ kat sarım
+seçilirse her zaman dipol ve kuadrupol eşit olur. $k = 2$ en kullanışlısı.
+
+\section{Fark sinyali neyi görüyor}
+
+A $-$ C'nin her mertebedeki duyarlılığı, A'nın o mertebede alabileceği en yüksek duyarlılığa
+($N_A r_A^n$) oranla:
+
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$n$ & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+A tek başına & 0.71 & 1.00 & 0.71 & \textbf{0} & 0.71 & 1.00 \\
+A $-$ C & \textbf{0} & \textbf{0} & 0.27 & 0.75 & 1.16 & 1.17 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Fark sinyali 4. mertebeyi de görüyor (A tek başına göremiyordu). 3. mertebede duyarlılık düşük (0.27); orada
+B sargısı (103°, duyarlılık 0.43) ya da A'nın kendisi (0.71) yardımcı olur.
+
+\section{Toleranslar}
+
+Bucking'in ne kadar iyi çalışacağı, C'nin tellerinin ne kadar doğru yerde olduğuna bağlı. Hesaplanan kalıntılar
+(A'nın kendi dipol ve kuadrupolüne oranla):
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Hata & dipol kalıntısı & kuadrupol kalıntısı \\
+\midrule
+C'nin yarıçapı 0.1~mm büyük & \%0.63 & \%1.27 \\
+C'nin iki teli arası 0.1~mm geniş (her biri 0.05~mm) & \%0.71 & \%0.71 \\
+C'nin bir teli 0.05~mm kaymış (y yönünde) & \%0.35 & \%0.40 \\
+C'nin telleri 0.05~mm dışarıda (x yönünde) & 0 & \%0.35 \\
+C, A'ya göre 1~mrad dönük & \%0.10 & \%0.20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Yani tellerin konumu 0.05~mm içinde tutulursa büyük bileşenler yaklaşık 100--300 kat bastırılır. Bu, analog
+bucking için iyi bir düzey. Kalan kısmı yazılımda düzeltmek mümkün: A ve C ayrı ayrı okunur, ve
+$A - k\,C$ farkındaki $k$ katsayısı mıknatısta ölçülerek ince ayarlanır. Bunun için iki kanalın aynı anda
+örneklenmesi gerekir; ADS1263'te bunun yapılıp yapılamayacağı henüz denetlenmedi.
+
+\section{Sargıyı uzatmak ve sarımı artırmak}
+
+Bütün hesap oranlara dayanıyor. Karkas uzatılır ve sarım artırılırsa iki koşul yeter:
+\begin{enumerate}
+\item A ile C'nin boyu aynı kalmalı.
+\item $N_C = 2 N_A$ oranı korunmalı (örneğin A 20 sarım ise C 40 sarım).
+\end{enumerate}
+Telin yeri ``demetin ağırlık merkezi''dir. Sarım arttıkça demet kalınlaşır. Demetin ortası hesaplanan noktada
+kalmalı. Bu yüzden oyuk tabanı, demetin yarı kalınlığı kadar içeride olmalı.
+
+\section*{Ek: B sargısı}
+
+B, A ile aynı yarıçapta (20~mm), karşı tarafta, 103° açıklıkla: telleri $(-12.45,\ \pm 15.65)$~mm'de. 103°'de
+1'den 6'ya kadar her mertebeye duyarlılık en az 0.43. B bucking'in parçası değil; tek başına okunur.
+
+\end{document}

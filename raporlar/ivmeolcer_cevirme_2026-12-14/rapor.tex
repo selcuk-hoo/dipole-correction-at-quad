@@ -14,317 +14,553 @@
 \setlength{\emergencystretch}{3em}
 \setlength{\parskip}{0.5em}
 \setlength{\parindent}{0pt}
+\newcommand{\bel}{\textsc{[Belgelenmiş]}}
 \newcommand{\hes}{\textsc{[Hesap]}}
 \newcommand{\yor}{\textsc{[Yorum]}}
 \newcommand{\hip}{\textsc{[Hipotez]}}
 \newcommand{\kod}[1]{\texttt{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-\title{Takılıp çıkarılan ivmeölçerle yerçekimi referansı\\[0.3em]
-\large Kelepçeyi uçtan uca çevirerek sensör hatasını ayırma: yöntem, doğruluk ve sınırlar}
+\title{Dönen bobin için yerçekimi referansı\\[0.3em]
+\large Karkasın içinde bir ivmeölçer ve tek seferlik kalibrasyon: plan, doğruluk ve yapılacaklar}
 \author{Hazırlayan: Claude (Anthropic)}
-\date{14 Aralık 2026}
+\date{15 Aralık 2026}
 
 \begin{document}
 \maketitle
 
 \section*{Özet}
 
-Bu belge, kuadrupolün yere göre dönüklüğünü (skew açısını) ölçmek için şafta takılıp çıkarılan bir ivmeölçer
-kelepçesinin nasıl kullanılabileceğini anlatır. Sayılar bu klasördeki \kod{benzetim.py}'den gelir; görseller
-Blender ile çizildi (\kod{sahneler.py}) ve ölçeğe yakın ama sadeleştirilmiştir.
+Dönen bobin, kuadrupolün açısını kendi enkoderine göre çok iyi ölçüyor, ama yere göre ölçemiyor: enkoderin sıfırı her
+açılışta başka bir yere düşüyor. Bu belge, kuadrupolün yere göre dönüklüğünü (skew açısını) ölçmek için hazırlanan planı
+anlatır. Plan üç parçadan oluşuyor:
 
 \begin{enumerate}
-\item \textbf{Amaç.} Dönen bobin kuadrupolün açısını kendi enkoder çerçevesinde ölçüyor; yere göre değil.
-Yere göre açı için ``tam yukarı'' yönünün enkoderde hangi okumaya denk geldiğini bilmek gerekiyor.
-Merkezleme bu bilgiye ihtiyaç duymuyor.
-\item \textbf{Öneri.} Şafta yapıştırılmış bir bilezik ve pim, bunun üstüne oturan iki parçalı bir kelepçe.
-Kelepçede ivmeölçer, küçük bir Arduino, SD kart ve pil var; kayar halkadan kablo geçmiyor.
-\item \textbf{Ölçüm.} Motor 12 açıda (30° arayla) duruyor, sensör her durakta 1 saniye okuyor, okumalara
-bir sinüs uyduruluyor. Sensörün sıfır kayması ve ölçek hatası sonucu etkilemiyor.
-\item \textbf{Çevirme.} Sensör çipinin kendi ekseni kartına göre tipik olarak $\sim$1° (17~mrad) eğik
-olabilir. Kelepçe \emph{uçtan uca} çevrilip ölçüm tekrarlanınca bu eğiklik işaret değiştirir; iki ölçümün
-farkından bulunur, ortalamasından da pimin tam yukarıyı gösterdiği enkoder açısı çıkar. Şaft ekseni
-etrafında 180° döndürmek işe yaramaz.
-\item \textbf{Doğruluk} \hes. Sensör gürültüsünün etkisi ihmal edilebilir: iyi bir sensörle 0.004, ucuz
-bir sensörle 0.06~mrad. Asıl belirleyici kelepçenin pime her seferinde aynı oturması: 0.02~mm'lik oturma
-farkı 0.5~mrad hata yapıyor. Yani pahalı bir sensöre gerek yok, iyi bir kelepçeye gerek var.
-\item \textbf{Sınır.} Çevirme, sensörün kelepçeye göre hatasını giderir; pim ile bobinin manyetik sıfırı
-arasındaki mekanik zinciri gidermez (bilezik, karkas kilidi, oyuklar). Bu zincir bugünkü toleranslarla
-toplam $\sim$3~mrad belirsizlik bırakır \yor. 1~mrad'ın altı için zincirin bir kez masa üstünde ölçülmesi,
-0.1~mrad için mıknatısın ya da bobinin çevrilmesi gerekir.
+\item \textbf{Sensör karkasın içinde.} Bir ivmeölçer (accelerometer), bobin karkasının kapağındaki cebe yapıştırılır;
+böylece bobinle aynı parçada olur. Gücünü ve verisini bobinin elektroniğinden, yani rotor kartından alır. Pil ya da
+ayrı bir kaydedici gerekmez.
+\item \textbf{Bir kez kalibrasyon.} Sensörün bobine göre açısı bir kez bulunur. Bu açıya $\kappa$ diyoruz. Bunun için
+karkas önce normal, sonra ters (uçtan uca çevrilmiş) takılır; her takılışta bir yerçekimi ölçümü ve bir manyetik
+ölçüm yapılır. Karkasın şafta hangi açıda oturduğu hesapta kendiliğinden düşer. Bu yüzden takılışın tekrarlanabilir
+olması gerekmez.
+\item \textbf{Her gün 20 saniye.} Enkoderin sıfırı her kaybolduğunda motor 12 açıda durur ve sensör okunur. Böylece
+``tam yukarı'' yönünün enkoderdeki yeri bulunur. Kuadrupolün yere göre açısı buradan ve bilinen $\kappa$'dan çıkar.
 \end{enumerate}
 
+Benzetime göre $\kappa$ yaklaşık 0.1~mrad'lık bir belirsizlikle bulunur. Günlük ölçümün belirsizliği bugünkü kayışla
+yaklaşık 0.6~mrad, şaft motora doğrudan bağlanınca yaklaşık 0.3~mrad \hes. Sensörün kalitesi sonucu az etkiliyor.
+Açık işler şunlar: kabloların karkasın iki ucundan da çıkabilmesi, rotor kartında sensör için boş pinlerin dışarı çıkıp
+çıkmadığı ve sensör kartının mıknatısın alanını bozmadığının bir kez denenmesi.
+
+Sayılar bu klasördeki \kod{benzetim.py}'den gelir. Çizimler Blender ile yapıldı (\kod{sahneler.py}); ölçeğe yakın ama
+sadeleştirilmiştir. İddiaların etiketleri: \bel{} kaynağı dipnotta verilen bilgi, \hes{} benzetimden ya da elle
+yapılmış hesap, \yor{} yorum, \hip{} doğrulanmamış varsayım.
+
 \section{Ne ölçmek istiyoruz}
+\label{sec:amac}
 
-Dönen bobin, kuadrupolün hangi açıda durduğunu ölçüyor (bu açıya $\psi$ diyoruz). Ama bu açı, bobinin kendi
-çerçevesinde ölçülüyor: sıfırı, enkoderin açıldığı andaki konum. Bu yüzden $\psi$'nin değişimini çok iyi
-görüyoruz (bir ölçümde 0.1~mrad), ama kuadrupolün yere göre ne kadar dönük olduğunu bilmiyoruz.
+Bu bölüm sorunu ve çözümün ana fikrini anlatıyor.
 
-Yere göre açıyı bulmak için ikinci bir bilgi gerekiyor: enkoder hangi açıyı okurken bobinin sıfır yönü tam
-yukarıyı gösteriyor? Bunu bilen bir alet yerçekimini ölçen bir sensördür: ivmeölçer. Duran bir ivmeölçer, eğer
-ekseni tam yukarıyı gösteriyorsa $+1$~g, yana bakıyorsa 0 okur. Şaftla birlikte döndürülünce okuma, açıya göre
-bir sinüs çizer; sinüsün tepesi ``tam yukarı'' anıdır.
+Dönen bobin, kuadrupolün hangi açıda durduğunu ölçüyor. Bu açıya $\theta_q$ diyelim. Ama ölçüm enkodere göre yapılıyor
+ve bizim enkoderimiz artımlı (incremental) bir enkoder: saymaya açıldığı andan başlar. Sıfırı, stator kartının
+elektriği kesilince ya da arayüzdeki ``Pulse Clear'' düğmesine basılınca kaybolur \bel.\footnote{%
+\kod{planlar/\allowbreak yercekimi\_referansi\_PROMPT.md:18}: ``sıfır, stator açıldığı ya da
+\kod{CMD\_CLEAR\_PULSE} geldiği andaki konum''. Bu komut enkoderin ofsetini o anki sayıma eşitliyor:
+\kod{donen\_bobin/\allowbreak src/\allowbreak stator.cpp:480\textendash{}483}; düğme:
+\kod{host/\allowbreak mgf/\allowbreak ui/\allowbreak control\_panel.py:213\textendash{}215}.}
+Bu yüzden $\theta_q$'nun bir oturum içindeki değişimini çok iyi görüyoruz, ama kuadrupolün yere göre ne kadar dönük
+olduğunu bilmiyoruz.
 
-Şekil~\ref{fig:genel} düzeneği gösteriyor. Ölçüm bobini karkasın üstünde, karkas da 2~m'lik karbon fiber şaftın
-içinde, kuadrupolün ortasında duruyor. Enkoder motorun arkasında; motor şafta kayışla bağlı. Önerilen kelepçe
-şaftın motor tarafında, mıknatısla rulman arasında.
+Yere göre açıyı bulmak için ikinci bir bilgi gerekiyor: enkoder hangi açıyı okurken bobinin sıfır yönü tam yukarıyı
+gösteriyor? Bunu bilen bir alet, yerçekimini ölçen bir sensördür: ivmeölçer. Duran bir ivmeölçer, ekseni tam yukarıyı
+gösteriyorsa $+1$~g, yana bakıyorsa 0 okur. Bobinle birlikte döndürülünce okuma açıya göre bir sinüs çizer. Sinüsün
+tepesi ``tam yukarı'' anıdır.
+
+Şekil~\ref{fig:genel} düzeneği gösteriyor. Ölçüm bobini karkasın üstüne sarılı; karkas da 2~m'lik karbon fiber
+şaftın içinde, kuadrupolün ortasında duruyor. Enkoder motorun arkasında; motor şafta kayışla bağlı. Bobinin sinyalini
+sayıya çeviren rotor kartı şaftın üstünde ve şaftla birlikte dönüyor \bel.\footnote{%
+\kod{donen\_bobin/\allowbreak DONEN\_BOBIN\_REHBERI.md:99}: ``İki düz bobin ve sinyalleri sayıya çeviren ADC, milin
+üzerindeki dönen kartta durur''.} Kartın şaft boyunca tam yeri belgelerde yazmadığı için çizimde gösterilmedi.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{gorsel/genel.png}
-\caption{Düzenek ve kelepçenin yeri. Sadeleştirilmiş çizim; kuadrupolün bobinleri ve çerçevesi temsilîdir.}
+\caption{Düzenek. Karkası göstermek için şafta küçük bir pencere açıldı. Sadeleştirilmiş çizim: kuadrupolün bobinleri ve
+çerçevesi temsilî. Rotor kartı, şaft üstündeki yeri belgelerde olmadığı için çizilmedi.}
 \label{fig:genel}
 \end{figure}
 
-\section{Kelepçe}
+\section{Sensörün yeri: karkasın içi}
+\label{sec:yer}
 
-Kelepçe dört kısımdan oluşuyor (Şekil~\ref{fig:kelepce}):
+Bu bölüm planın ilk parçasını anlatıyor. Önce sensörün neden karkasın içine konduğunu, sonra nereye ve nasıl
+bağlanacağını anlatıyoruz.
+
+\subsection{Neden karkasın içi}
+
+Sensörü şaftın dışına takmak daha kolay görünebilir: dışarıdan erişilir, istenince sökülür. Ama dışarıdaki bir sensör
+şaftın açısını ölçer, bobininkini değil. Bobin karkasın üstünde, karkas da şaftın içinde. Karkas şafta kilitli değil:
 
 \begin{itemize}
-\item \textbf{Bilezik ve pim:} Şafta bir kez yapıştırılır ve hep orada kalır. Pim, kelepçenin her seferinde
-aynı açıda oturmasını sağlayan tek referanstır.
-\item \textbf{Kelepçe:} İki yarımdan oluşur, naylon vidalarla şafta sıkılır. Pimin girdiği delik kelepçenin
-\emph{iki yüzünde de} aynı yerde olmalı; böylece kelepçe çevrildiğinde de aynı pime oturur.
-\item \textbf{Kutu:} İçinde küçük bir Arduino, SD kart modülü ve pil. Okumaları kayar halkadan kablo geçirmeden
-kendisi kaydeder.
-\item \textbf{Sensör kartı:} Kutunun yüzünde, şaft eksenine dik durur. Böylece şaft dönerken yerçekimi kartın
-düzleminde döner ve sensörün x ve y eksenleri sinüs çizer.
+\item Karkas iki ucundaki O-ringlerle yerinde durur \bel.\footnote{%
+\kod{donen\_bobin/\allowbreak karkas/\allowbreak README.md:5}: ``Karkas, mevcut karkas gibi karbon fiber şaftın içine
+girer ve her iki ucundaki O-ringlerle yerinde durur.''} O-ring, karkasla boru arasına sıkışan lastik bir halkadır;
+karkası yalnız sürtünmeyle tutar.
+\item Karkas çizimindeki kama, karkasın iki parçasını (çekirdeği ve kabuğu) birbirine kilitler, şafta değil
+\bel.\footnote{\kod{donen\_bobin/\allowbreak karkas/\allowbreak karkas.scad:48}: ``Kama (çekirdeği A'ya göre açısal
+olarak kilitler)''.}
 \end{itemize}
+
+Demek ki karkasın şafttaki açısı, şafta hangi açıda itildiyse o. Karbon fiber boru ışık geçirmediği için bu açı
+dışarıdan görülemez ve ölçülemez. Karkas elle kabaca hizalansa bile derece mertebesinde bir belirsizlik kalır \yor.
+
+Şekil~\ref{fig:disref} bunu şaft ekseni boyunca bakarak gösteriyor. Şaftın dışına yapıştırılmış bir işaretin (burada bir
+bilezik ve üstündeki pim) yönünü, dışarıdaki bir sensör çok iyi ölçebilir. Bize lazım olan ise bobinin, yani A
+sargısının 0° yönü. İkisinin arasındaki açı, şekildeki soru işareti, bilinmiyor.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\linewidth]{gorsel/kelepce.png}
-\caption{Kelepçe yakından. Oklar sensörün eksenleri: x (kırmızı), y (yeşil), z (mavi, şaft boyunca).
-Çipin eğikliği görünsün diye abartıldı.}
-\label{fig:kelepce}
+\includegraphics[width=0.7\linewidth]{gorsel/dis_referans.png}
+\caption{Şaftın dışındaki bir referans neden yetmez: şaft ekseni boyunca, motor tarafından bakış (ölçeksiz; karkasın
+gövdesi çizilmedi, kapağı saydam). Dışarıdaki bir sensör, şafta yapıştırılmış bir işaretin (bilezik ve pim) yönünü
+ölçer. Bize lazım olan A sargısının 0° yönü. Karkas şafta kilitli olmadığı için bu iki yön arasındaki açı (soru
+işareti) bilinmiyor.}
+\label{fig:disref}
 \end{figure}
 
-\textbf{Neden takılıp çıkarılan?} Kelepçe şafta bir kütle ekliyor ve pilin çelik gövdesi mıknatısın alanını
-biraz bozabilir. Ölçüm motor dururken yapıldığı için kelepçe yalnızca yerçekimi ölçümü sırasında takılı
-olur. Sonra çıkarılır ve manyetik ölçüm 8~Hz'de her zamanki gibi yapılır. Bunun bir şartı var: arada enkoderin
-sıfırı kaybolmamalı. Sıfır, stator kartının elektriği kesilince ya da ``sayacı sıfırla'' komutuyla kaybolur.
+İki seçenek daha akla gelebilir, ama ikisi de olmuyor \bel.\footnote{Düzenek hakkında 15 Aralık'ta verilen bilgi.}
+Birincisi karkası şaftın dışına takmak. Şaftın dış yüzeyi düzgün değil; dışarı takılan bir karkas dönme eksenine göre
+kaçık oturur ve tam ölçmeye çalıştığımız dipol terimine karışır. Karkası eksende tutan düzgün yüzey borunun iç yüzeyi.
+İkincisi karkası her takışta aynı açıya oturtmak; bu gerçekçi değil.
 
-\section{Ölçüm nasıl yapılır}
+Bu bölümden çıkan sonuç: sensörü bobine bağlayan her şey tek bir rijit parçanın içinde olmalı. Bunun en kısa yolu
+sensörü karkasın içine koymak.
+
+\subsection{Kapaktaki cep}
+
+Yeni karkas çiziminde ivmeölçer için bir cep zaten var \bel.\footnote{%
+\kod{donen\_bobin/\allowbreak karkas/\allowbreak README.md:42}: ``İvmeölçer cebi kapakta, eksende ortalanmış. Kart
+düzlemi dönme eksenine dik, cebin kenarları A'nın 0° yönüne paralel.''} Kapak, karkasın bir ucuna vidalanan 6~mm
+kalınlığında bir disk. Sensör kartı bu cebe yapıştırılınca bobinle aynı rijit parçada olur (Şekil~\ref{fig:karkas}).
+Kartın düzlemi dönme eksenine dik olduğu için şaft dönerken yerçekimi kartın düzleminde döner; sensörün x ve y eksenleri
+sinüs çizer.
+
+Bunun anlamı şu: karkas şafta hangi açıda oturursa otursun, sensör de onunla birlikte o kadar döner. Sensörün eksenleri
+ile bobinin sıfır yönü arasındaki açı karkasın içinde sabit kalır. Bu açıya $\kappa$ diyoruz. Onu bir kez bulmak yeter
+(bölüm~\ref{sec:kalibrasyon}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{gorsel/karkas.png}
+\caption{Karkas şaftın içinde (şafta pencere açıldı; ölçeğe yakın, sadeleştirilmiş). Kapak motor tarafında. Oklar
+sensörün eksenleri: x (kırmızı), y (yeşil), z (mavi, şaft boyunca). Çipin eğikliği görünsün diye abartıldı. A
+sargısının yalnız ön yüzdeki teli görünüyor.}
+\label{fig:karkas}
+\end{figure}
+
+\subsection{Güç ve veri: rotor kartından}
+
+Rotor kartı bobinle birlikte döner. Sensör de bobinle birlikte döndüğü için ikisinin arasına kayar halka (slip ring)
+gerekmez. Sensör karta, bobinin uçlarıyla aynı yoldan giden ince bir kabloyla bağlanır \bel.\footnote{Düzenek hakkında
+15 Aralık'ta verilen bilgi: sensör bobinin elektroniğinden beslenebilir.} Pil ya da ayrı bir kaydedici gerekmez. Bu,
+sensör mıknatısın içinde kalacağı için de önemli: bir pilin çelik gövdesi mıknatısın alanını bozardı.
+
+\textbf{Okumalar enkoder açısıyla birlikte gelir.} Rotor kartı her ADC ölçümünün yanına o ana kadar gelen son açı
+değerini ekleyip gönderiyor \bel.\footnote{\kod{donen\_bobin/\allowbreak DONEN\_BOBIN\_REHBERI.md:101}: ``rotor kartı o
+ölçümün yanına o ana kadar gelen son açı değerini ekler''.} Sensörün okumaları da aynı biçimde gönderilebilir. Böylece
+yerçekimi ölçümü programda tek bir düğme olabilir; elle bir şey yapmak gerekmez.
+
+\textbf{Rotor kartında yer var mı?} Rotor yazılımı yalnız şu pinleri kullanıyor: GP3, GP4 ve GP5 (RS485 hattı),
+GP16'dan GP21'e kadar (ADS1263'ün SPI hattı ve denetim pinleri) ve GP25 (LED) \bel.\footnote{%
+\kod{donen\_bobin/\allowbreak src/\allowbreak rotor.cpp:28\textendash{}39} ve \kod{608\textendash{}611}.} Geri kalan
+pinler yazılımda boş. Örneğin GP6 ve GP7 üzerinde ikinci bir I2C hattı kurulabilir \yor. Bu pinlerin rotor kartında
+dışarı çıkıp çıkmadığını kartı görmeden bilemiyoruz; bakılması gerekiyor.
+
+\textbf{Kablo ve gürültü.} I2C (iki telli bir seri hat) için 4 tel yeter: 3.3~V, toprak, SDA (veri) ve SCL (saat).
+Kablo karkastan rotor kartına kadar gider; tahminen 1~m kadar \hip, çünkü rotor kartının yeri belgelerde yok. I2C bu
+uzunlukta düşük hızda (100~kHz) çalışır, ama denenmeli \hip. Sensör yalnız duraklarda okunur. 8~Hz'deki manyetik ölçüm
+sırasında hat sessiz tutulursa, bobinin mikrovolt düzeyindeki sinyaline gürültü karışmaz \yor. Bu bir kez, bobin
+gürültüsü sensör okunurken ve okunmazken karşılaştırılarak denetlenmeli.
+
+\section{Yerçekimi ölçümü}
+\label{sec:yercekimi}
+
+Bu bölüm, sensörün ``tam yukarı'' yönünü nasıl bulduğunu anlatıyor. Bu ölçüm hem kalibrasyonda hem her gün aynı
+biçimde yapılır.
 
 \subsection{Duraklar}
 
-Motor şaftı 30° adımlarla döndürür ve her adımda durur: bir turda 12 durak (Şekil~\ref{fig:duraklar}).
-Her durakta önce yarım saniye beklenir (şaftın titreşimi sönsün diye), sonra sensör bir saniye okunur. Program
-her durağın enkoder açısını kaydeder. Kelepçedeki Arduino ise sürekli kayıt alır. İki kaydı eşleştirmek için
-saat gerekmez: durakların sırası iki kayıtta da aynı ve iki durak arasındaki hareket sensörde açıkça görünür.
+Motor şaftı 30° adımlarla döndürür ve her adımda durur: bir turda 12 durak (Şekil~\ref{fig:duraklar}). Her durakta
+önce yarım saniye beklenir ki şaftın titreşimi sönsün; sonra sensör bir saniye okunur. Rotor kartı okumaları enkoder
+açısıyla birlikte gönderir. 12 durak yaklaşık 20 saniye sürer.
+
+Ölçüm dönerken değil, duraklarda yapılır. Dönerken sensör, yerçekiminin yanında hızdaki dalgalanmadan gelen bir ivme de
+görür. Bunun 10~mm yarıçapta, 8~Hz'de yaklaşık 20~mrad'lık bir açı hatası yapacağı daha önce hesaplanmıştı
+\bel.\footnote{\kod{planlar/\allowbreak yercekimi\_referansi\_PROMPT.md:48\textendash{}49}: ``0.5° dalga, 10 mm
+yarıçapta $\sim$0.2 m/s² $\approx$ \%2 g $\to$ $\sim$20 mrad faz hatası''.}
+
+\textbf{Duraklara hep aynı yönden ve yavaşça gelinmeli.} Bunun nedeni kayış: kayışın dişleri kasnak dişlerine, dönüş
+yönüne göre ya bir yüzden ya da öbür yüzden yaslanır (bölüm~\ref{sec:kayis}).
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.55\linewidth]{gorsel/duraklar.png}
-\caption{Şaft ekseni boyunca bakış. Kelepçe 12 durakta; biri dolu, ötekiler saydam çizildi. Yerçekimi
-aşağı doğru; sensörün x okuması, x ekseni tam yukarıyı gösterdiğinde en büyük.}
+\includegraphics[width=0.44\linewidth]{gorsel/duraklar.png}
+\caption{Şaft ekseni boyunca, motor tarafından bakış. Sensörün x ekseni 12 durakta: biri dolu, ötekiler saydam
+çizildi. Yerçekimi aşağı doğru. Sensörün x okuması, x ekseni tam yukarıyı gösterdiğinde en büyük.}
 \label{fig:duraklar}
 \end{figure}
-
-\textbf{Duraklara hep aynı yönden ve yavaşça gelinmeli.} Bunun nedeni kayış: kayışın dişleri kasnak dişlerine
-dönüş yönüne göre bir yüzden ya da öbür yüzden yaslanır (14 Aralık raporu, bölüm~4). Ölçüm boyunca kayışın hep
-aynı yüze yaslı kalması için motor duraklara hep ileri yönde ve yavaş yaklaşmalı (bölüm~\ref{sec:kayis}).
 
 \subsection{Sinüs uydurma}
 
 $\theta$ enkoderin okuduğu açı olsun. Sensörün x okuması duraklarda şöyle bir eğri çizer:
 \[
-a_x(\theta) = A \cos(\theta - \theta_x) + c .
+a_x(\theta) = A \cos(\theta - \theta_g) + c .
 \]
-Burada $A$ yaklaşık 1~g (sensörün ölçeği), $c$ sensörün sıfır kayması (ofset), $\theta_x$ ise x ekseninin tam
-yukarıyı gösterdiği enkoder açısı. Uydurma bu üç sayıyı birlikte bulur. $A$ ile $c$ ayrı ayrı bulunduğu için
-sensörün ölçek hatası ve sıfır kayması $\theta_x$'i bozmaz. Ucuz sensörlerin en büyük zayıflığı olan sıfır
-kayması burada önemsiz hale geliyor. y ekseni aynı bilgiyi 90° kaymış olarak verir; ikisinin ortalaması
-alınır.
+Burada $A$ yaklaşık 1~g'dir (sensörün ölçeği), $c$ sensörün sıfır kayması (ofset), $\theta_g$ ise x ekseninin tam
+yukarıyı gösterdiği enkoder açısı. Uydurma (fit) bu üç sayıyı birlikte bulur. $A$ ile $c$ ayrı ayrı bulunduğu için
+sensörün ölçek hatası ve sıfır kayması $\theta_g$'yi bozmaz. Ucuz sensörlerin en büyük zayıflığı olan sıfır kayması
+burada önemsiz hale geliyor. y ekseni aynı bilgiyi 90° kaymış olarak verir; ikisinin ortalaması alınır.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\linewidth]{sekil_sinus.pdf}
-\caption{Benzetim: iki konumda 12 durağın x okuması ve uydurulan sinüs. Kesikli dikey çizgiler $\theta_x$:
-iki konum arasındaki fark çipin eğikliğinin iki katı.}
+\includegraphics[width=0.85\linewidth]{sekil_sinus.pdf}
+\caption{Benzetim: bir takılışta 12 durağın x ve y okuması ve uydurulan sinüsler. Kesikli dikey çizgi $\theta_g$: x
+ekseninin tam yukarıyı gösterdiği enkoder açısı.}
 \label{fig:sinus}
 \end{figure}
 
-\section{Neden ve nasıl çevirme}
+\section{Kalibrasyon: karkası bir kez ters takmak}
+\label{sec:kalibrasyon}
 
-\subsection{Sorun: sensörün ekseni kartına göre eğik}
+Bu bölüm planın özü. Önce bir benzetmeyle ne yaptığımızı anlatıyoruz, sonra her takılışta ne ölçüldüğünü, karkasın
+oturma açısının neden önemsiz olduğunu ve hesabı. Sonunda sayılarla bir örnek var.
 
-$\theta_x$, sensör \emph{çipinin} ekseninin yukarıyı gösterdiği açıdır. Ama bizi ilgilendiren pimin yukarıyı
-gösterdiği açı. İkisi arasında $\delta$ kadar fark var: çip kılıfının içinde eğik oturur, kılıf karta eğik
-lehimlenir, kart kutuya eğik takılır. Bu tür sensörlerde çipin kılıfa göre hizalama hatası tipik olarak
-1° mertebesindedir; seçilecek sensörün veri sayfasında denetlenmeli \hip. 1° = 17.5~mrad; aradığımız
-doğruluğun çok üstünde.
+\subsection{Sezgi: çerçeveye yapıştırılmış su terazisi}
 
-\subsection{Hangi 180°?}
+Bir resim çerçevesinin üst kenarına küçük bir su terazisi yapıştırdığınızı düşünün. Terazi biraz eğri yapışmış olabilir.
+Çerçeveyi her astığınızda başka bir eğiklikte durur; ama terazi o anki eğikliği her seferinde söyler, çerçeveyi aynı
+biçimde asmanız gerekmez. Terazinin kendi eğriliğini bulmak için çerçeveyi bir kez baş aşağı asıp yeniden okumak yeter.
+Terazinin hatası bu kez öbür yöne düşer, çerçevenin eğikliği ise düşmez. İki okumanın ortalaması çerçevenin eğikliğini,
+farklarının yarısı terazinin hatasını verir.
 
-\textbf{Şaft ekseni etrafında 180° döndürmek işe yaramaz.} Kelepçe şaftın etrafında yarım tur çevrilip
-takılırsa $\theta_x$ tam 180° değişir; $\delta$ hakkında hiçbir şey öğrenmeyiz. Zaten şaft dönerken kelepçe her
-açıdan geçiyor.
+Bizde çerçeve bobin, terazi ivmeölçer. ``Baş aşağı asmak'' da karkası uçtan uca çevirip şafta ters takmak.
 
-\textbf{Uçtan uca çevirmek işe yarar.} Kelepçe çıkarılır, pimden geçen dikey eksen etrafında 180° çevrilir
-(kartın yüzü mıknatıs yerine motora bakar) ve yine aynı pime oturtulur. Şekil~\ref{fig:cevirme}'de görüldüğü gibi,
-çipin pime göre eğikliği bu kez öbür tarafa düşer: 1. konumda $+\delta$, 2. konumda $-\delta$. Bir aynaya
-bakmak gibi: sağ eliniz aynada sol el olur.
+\subsection{Her takılışta ne ölçülür}
+
+Her takılışta iki ölçüm arka arkaya yapılır; arada enkoderin sıfırı kaybolmaz:
+\begin{enumerate}
+\item \textbf{Yerçekimi ölçümü} (12 durak): sensörün x ekseninin tam yukarıyı gösterdiği enkoder açısı, $\theta_g$.
+\item \textbf{Manyetik ölçüm} (8~Hz, her zamanki gibi): bobinin gördüğü kuadrupol açısı, yine enkoder açısı olarak,
+$\theta_q$.
+\end{enumerate}
+Sonra ikisinin farkı alınır:
+\[
+D = \theta_q - \theta_g + 90^\circ .
+\]
+Buradaki 90° sabit bir sayı. $\theta_q$ yatay bir yöne, $\theta_g$ ise dikey yöne (yukarı) göre tanımlı; aradaki
+90° bu tanım farkından geliyor. Kuadrupol 180° dönünce aynı göründüğü için $D$ de ancak 180°'nin katları dışında
+belirli. Hesapta 180°'nin (3141.6~mrad) katları atılıp $D$ küçük bir sayıya getirilir. Bu sabitler benzetimdeki
+tanımlarımızdan geliyor \hes. Gerçek yazılımdaki tanımlar farklıysa sabit de farklı olur. Koda koymadan önce bir kez
+projenin benzetim programıyla (\kod{merkezleme/simulator.py}) denetlenmeli.
+
+\subsection{Karkasın oturma açısı neden önemsiz}
+
+Karkas şafta bir öncekinden örneğin 10° daha dönük oturmuş olsun. O zaman sensör de 10° daha dönük durur ve tam
+yukarıyı 10° önce gösterir: $\theta_g$ 10° değişir. Bobin de 10° daha dönük durur ve kuadrupolü 10° kaymış görür:
+$\theta_q$ da aynı yönde 10° değişir. Fark $D$ değişmez. Aynı şey enkoderin sıfırı için de geçerli: sıfır nereye düşerse
+düşsün, iki açı birlikte kayar.
+
+Fark yalnız iki şeye bağlı:
+\begin{itemize}
+\item $\psi$: kuadrupolün yerçekimine göre açısı. Aradığımız bu.
+\item $\kappa$: sensörün x ekseni ile bobinin sıfır yönü arasındaki açı. Karkasın içinde sabit. Çipin kılıfı içindeki
+eğikliği (tipik olarak 1° mertebesinde, yani yaklaşık 17~mrad olabilir \hip), kartın cepteki eğikliği ve oyukların
+hataları hep bunun içinde.
+\end{itemize}
+
+\subsection{Ters takınca ne değişir}
+
+Karkas ters takılınca $\psi$ değişmez, çünkü kuadrupol yerinde duruyor. $\kappa$ ise işaret değiştirir. Nedenini
+Şekil~\ref{fig:terstakma} gösteriyor. İki takılışa aynı yerden, motor tarafından bakıyoruz. Birinci takılışta kırmızı ok
+(sensörün x ekseni), turuncu çubuğun (A sargısının 0° yönü) $\kappa$ kadar sağında. Karkas ters takılınca ona öbür
+ucundan bakmış oluyoruz; aynı ok bu kez turuncu çubuğun solunda kalıyor. Sağ elinizin aynada sol el gibi görünmesi
+gibi. Şekilde oturma açısı da iki takılışta farklı (25° ve $-40$°); bu fark sonuca girmiyor.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{gorsel/cevirme.png}
-\caption{Aynı yerden bakış, iki konum. Kelepçe ve kutu saydam çizildi. Kırmızı ok sensörün x ekseni (eğiklik
-abartıldı); dikey çizgi pimin doğrultusu. Çevirmeden sonra eğiklik öbür tarafa düşüyor.}
-\label{fig:cevirme}
+\includegraphics[width=\linewidth]{gorsel/terstakma.png}
+\caption{İki takılış, aynı yerden bakış (şaft ekseni boyunca; karkasın gövdesi çizilmedi, kapak saydam). Turuncu çubuk
+A sargısının 0° yönü, kırmızı ok sensörün x ekseni; aradaki açı ($\kappa$) görünsün diye abartıldı. Ters takılışta
+kart kapağın arkasında kalıyor ve ok çubuğun öbür yanına düşüyor. Oturma açısı iki takılışta farklı.}
+\label{fig:terstakma}
 \end{figure}
 
 \subsection{Hesap}
 
-Pimin tam yukarıyı gösterdiği enkoder açısına $P$ diyelim; aradığımız bu. İki konumda ölçülen açılar:
+İki takılışta ölçülen farklar:
 \[
-\theta_{x1} = P - \delta, \qquad \theta_{x2} = P + \delta .
+D_1 = \psi + \kappa \quad \text{(normal takılış)}, \qquad D_2 = \psi - \kappa \quad \text{(ters takılış)} .
 \]
 Toplayıp ve çıkarıp ikiye bölünce:
 \[
-P = \frac{\theta_{x1} + \theta_{x2}}{2}, \qquad \delta = \frac{\theta_{x2} - \theta_{x1}}{2}.
+\psi = \frac{D_1 + D_2}{2}, \qquad \kappa = \frac{D_1 - D_2}{2} .
 \]
+Bütün açılar mrad cinsinden. Birinci formül kuadrupolün yerçekimine göre açısını, ikincisi sensörün bobine göre
+açısını verir. $\kappa$ kalıcı bir dosyaya yazılır ve bundan sonra hep kullanılır.
 
-\textbf{Sayılarla örnek} \hes. Benzetimde çipin eğikliği $\delta = 15$~mrad seçildi (Şekil~\ref{fig:sinus}).
-İki konumda ölçülen açılar $\theta_{x1} = 819.0$ ve $\theta_{x2} = 849.0$~mrad. Buradan
-$\delta = (849.0 - 819.0)/2 = 15.0$~mrad ve $P = (819.0 + 849.0)/2 = 834.0$~mrad çıkıyor; ikisi de benzetime
-verilen değerlerle aynı.
+Bu kalibrasyonda bobin de sensörle birlikte çevriliyor. Bu yüzden sensörle bobin arasındaki her şey (çip, kart, cep,
+kapak, oyuklar, tellerin oyuktaki yeri) tek bir sayıda, $\kappa$'da toplanıyor ve manyetik olarak ölçülüyor. Hiçbir
+mekanik toleransın tahmin edilmesi gerekmiyor.
 
-Bu hesabın tek şartı: kelepçe iki konumda da pime \emph{aynı biçimde} oturmalı. Oturma her seferinde biraz farklı
-olursa, bu fark doğrudan hataya girer (bölüm~\ref{sec:dogruluk}).
+Benzetim bu ilişkiyi gerçek döndürme matrisleriyle denedi. Karkas, düşey eksen etrafında 180° döndürülerek ters
+takıldı. 500 rastgele durumda (rastgele $\psi$, çip eğikliği, oyuk hatası, oturma açısı ve enkoder sıfırı) $D$'nin
+$\psi \pm \kappa$'dan en büyük sapması $10^{-12}$~mrad çıktı \hes. Yani oturma açısı ve enkoder sıfırı gerçekten
+düşüyor.
 
-\section{Ne kadar doğru}
-\label{sec:dogruluk}
+\subsection{Sayılarla örnek}
 
-Benzetimde 1000 kez rastgele bir çip eğikliği ($\sigma = 17$~mrad) seçildi, iki konum ölçüldü ve $P$ ile
-$\delta$ hesaplandı \hes. Sensör gürültüsü için iki tür sensör, kelepçenin pime oturması için üç durum
-denendi. Oturma farkı, pimin eksenden 30~mm uzakta olduğu varsayılarak açıya çevrildi: 0.02~mm, 0.67~mrad
-eder.
+\hes{} Benzetimde $\psi = 2.00$~mrad ve $\kappa = 14.00$~mrad seçildi (çip eğikliği 15~mrad, oyuk hatası 1~mrad). İki
+takılışta karkas başka açılarda oturdu ve enkoderin sıfırı da başka bir yere düştü. Ölçülen açılar şöyle (mrad):
 
 \begin{center}
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \toprule
-& \multicolumn{3}{c}{$P$'deki hata (mrad), oturma farkı:} \\
-Sensör & 0 & 0.02~mm & 0.05~mm \\
+Takılış & oturma açısı & $\theta_g$ & $\theta_q$ & $D$ \\
 \midrule
-İyi sensör (ADXL355 sınıfı, 25~µg/$\sqrt{\text{Hz}}$) & 0.004 & 0.48 & 1.21 \\
-Ucuz sensör (MPU6050 sınıfı, 400~µg/$\sqrt{\text{Hz}}$) & 0.06 & 0.47 & 1.16 \\
+1. normal & 22.9° & 2389.79 & 835.00 & 16.01 \\
+2. ters & 120.3° & 444.21 & 2003.00 & $-12.00$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Tablodan çıkanlar:
-\begin{itemize}
-\item \textbf{Sensörün kalitesi neredeyse fark etmiyor.} Kelepçe kusursuz otursa bile ucuz sensörle hata
-0.06~mrad. Bunun nedeni 12 durakta toplam 12 saniyelik ortalama ve sinüs uydurmasının ofseti ayıklaması.
-\item \textbf{Asıl belirleyici kelepçenin oturması.} 0.02~mm'lik bir fark 0.5~mrad hata yapıyor. Kelepçe
-her konumda birkaç kez takılıp çıkarılıp ölçülürse hata ölçüm sayısının karekökü kadar azalır (4 takışta
-yarıya iner) \yor.
-\item \textbf{Ölçüm süresi kısa.} 12 durak yaklaşık 20 saniye sürer. Bu sürede sensörün sıcaklıkla kayması küçük kalır.
-Kalan kayma, durakları bir ileri bir geri sırayla dolaşarak da azaltılabilir \yor.
-\end{itemize}
-
-\section{Çevirmenin gideremediği: mekanik zincir}
-
-Çevirme bize $P$'yi, yani \emph{pimin} yukarıyı gösterdiği açıyı verir. Ama asıl istediğimiz \emph{bobinin
-manyetik sıfırının} yukarıyı gösterdiği açı. Pimden bobine giden yol birkaç mekanik bağlantıdan geçiyor
-(Şekil~\ref{fig:zincir}):
+Birinci satırda $D_1 = 835.00 - 2389.79 + 1570.80 = 16.01$; burada 1570.80~mrad, 90°'dir. İkinci satırda
+$2003.00 - 444.21 + 1570.80 = 3129.59$ çıkıyor. Bundan 180°'yi (3141.59~mrad) çıkarınca $D_2 = -12.00$ kalıyor.
+Buradan:
+\[
+\psi = \frac{16.01 + (-12.00)}{2} = 2.005~\text{mrad}, \qquad
+\kappa = \frac{16.01 - (-12.00)}{2} = 14.005~\text{mrad}.
+\]
+İkisi de benzetime verilen değerlerle aynı; 0.005'lik fark sensör gürültüsünden ve yuvarlamadan geliyor.
+$\theta_g$ ile $\theta_q$'ya tek tek bakınca iki takılış birbirine hiç benzemiyor; bilgi farklarında saklı.
+Şekil~\ref{fig:kalibrasyon} aynı hesabı bir sayı doğrusunda gösteriyor.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{gorsel/zincir.png}
-\caption{Hata zinciri (ölçeksiz, kelepçe yukarı ayrılmış çizildi; şaftta karkası göstermek için pencere açıldı).
-1--2: çevirmeyle giderilir. 3: her takılışta rastgele, tekrarla küçülür. 4--6: sabit, mekanik toleranstan gelir.}
-\label{fig:zincir}
+\includegraphics[width=0.85\linewidth]{sekil_kalibrasyon.pdf}
+\caption{Sayılarla örnek, bir sayı doğrusunda: iki farkın ortası $\psi$'yi, ortadan uzaklıkları $\kappa$'yı verir.}
+\label{fig:kalibrasyon}
 \end{figure}
 
+\section{Her gün ne yapılır}
+\label{sec:hergun}
+
+$\kappa$ bulunduktan sonra karkas yerinde kalır. Her oturumda yalnız iki ölçüm yapılır: 20 saniyelik yerçekimi ölçümü
+ve her zamanki manyetik ölçüm. Kuadrupolün yerçekimine göre açısı $\psi = D - \kappa$'dan çıkar; karkas ters yönde
+bırakıldıysa $\psi = D + \kappa$.
+
+Yerçekimi ölçümü yalnız enkoderin sıfırı kaybolduğunda gerekir: stator kartının elektriği kesildiğinde ya da ``Pulse
+Clear'' düğmesine basıldığında (bölüm~\ref{sec:amac}). Yazılımda enkoderin ofsetini değiştiren başka bir yer yok; yani
+motoru programdan durdurup yeniden çalıştırmak sıfırı kaybettirmez. Motor sürücüsünün elektriği kesikken şaft elle
+döndürülürse sayım kaçabilir \hip. Şüphe varsa ölçüm yeniden yapılır; 20 saniye sürer ve program kendisi yapabilir.
+
+Karkası iki yönde takmak yalnız karkasın içi değişirse tekrarlanır: sensör ya da kapak sökülürse, bobin yeniden
+sarılırsa. Karkası söküp aynı yönde geri takmak $\kappa$'yı değiştirmez, çünkü $\kappa$ karkasın içinde.
+
+İleride şaft motora doğrudan bağlanır ve enkoderin index (Z, tur başına bir kez gelen sıfır işareti) çıkışı
+kullanılırsa, sıfır her açılışta aynı yere düşer. O zaman 20 saniyelik ölçüm yalnız ara sıra kontrol için yapılır.
+Bugünkü kayışla index işe yaramaz: motor şaftın her turunda yaklaşık 2.2 tur döndüğü için \bel{}\footnote{%
+\kod{raporlar/\allowbreak lab\_testleri\_2026-12-14/\allowbreak rapor.tex:331\textendash{}332}: ``Motor, şaftın her
+turunda yaklaşık 2.2 tur dönüyor''.} motorun index'i şaftın hep aynı açısına denk gelmez.
+
+\section{Ne kadar doğru}
+\label{sec:dogruluk}
+
+Hataları üç gruba ayırabiliriz: ölçümlerin kendi gürültüsü, iki takılış arasında değişen şeyler ve her ölçümde aynı
+kalan farklar. Benzetim her kaynağı tek tek açıp 1000 kez bir kalibrasyon ve ardından bir ``sonraki gün'' ölçümü yaptı.
+Her seferinde bulunan $\kappa$ ve sonraki günün $\psi$'si, bilinen gerçek değerle karşılaştırıldı \hes. Varsayımlar
+şunlar:
+
+\begin{itemize}
+\item \textbf{Kuadrupol açısının ölçüm gürültüsü:} bir dakikalık ortalamada 0.1--0.2~mrad; 17 Kasım ölçümlerinden
+\bel.\footnote{\kod{planlar/\allowbreak yercekimi\_referansi\_PROMPT.md:80\textendash{}81}: ``1 dk ortalaması
+$\sigma \approx$ 0.1--0.2 mrad''.} Benzetimde ortası, 0.15~mrad alındı.
+\item \textbf{Sensör gürültüsü:} iyi bir sensör (ADXL355 sınıfı, 25~µg/$\sqrt{\text{Hz}}$) ve ucuz bir sensör
+(MPU6050 sınıfı, 400~µg/$\sqrt{\text{Hz}}$).
+\item \textbf{İki takılış arasında kuadrupolün kayması:} ısınmış düzende kuadrupol açısı 3.4 saatte 0.17~mrad
+kaymıştı \bel.\footnote{\kod{planlar/\allowbreak yercekimi\_referansi\_PROMPT.md:82\textendash{}83}: ``ısınmış
+düzende 3.4 sa'te +0.17 mrad''.} İki takılış arasında yaklaşık bir saat geçerse bu 0.05~mrad eder \hip.
+\item \textbf{Kayış:} durağan ölçümle 8~Hz arasındaki yaklaşık 3~mrad'lık fark düzeltildikten sonra kalan 0.5~mrad
+\hip{} (bölüm~\ref{sec:kayis}).
+\item \textbf{Şaftın burulması:} 8~Hz'de şaft, kasnaktan bobine kadar öbür rulmanın sürtünmesiyle biraz burulur;
+duraklarda burulmaz. 14 Aralık raporu bunu en kötü durumda 0.28~mrad bulmuştu \hes.\footnote{%
+\kod{raporlar/\allowbreak lab\_testleri\_2026-12-14/\allowbreak rapor.tex:354\textendash{}363}; kayma modülü 5~GPa ve
+sürtünme 0.2~N·m varsayımıyla.}
+\end{itemize}
+
 \begin{center}
-\begin{tabularx}{\linewidth}{lYc}
+\begin{tabularx}{\linewidth}{Ycc}
 \toprule
-& Bağlantı & Hata (mrad) \\
+Kaynak & $\kappa$'daki hata & sonraki günün $\psi$'sindeki hata \\
+ & (mrad) & (mrad) \\
 \midrule
-1--2 & çip $\to$ kart $\to$ kelepçe & çevirmeyle giderilir \\
-3 & kelepçe $\to$ pim (0.02~mm, çevirmeden sonra, sensör gürültüsü dahil) & 0.48 \\
-4--5 & pim $\to$ şaft $\to$ karkas kilidi (0.05~mm, 21~mm yarıçapta) & 2.38 \\
-6 & karkas kilidi $\to$ teller (her tel 0.05~mm, 20~mm yarıçapta, iki telin ortalaması) & 1.77 \\
-& kayış: durağan ölçüm ile 8~Hz'deki ölçüm arasındaki fark, düzeltmeden sonra kalan & 0.5 \\
+Kuadrupol açısının ölçüm gürültüsü (0.15~mrad) & 0.106 & 0.179 \\
+Sensör gürültüsü, ADXL355 sınıfı & 0.004 & 0.006 \\
+Sensör gürültüsü, ucuz MEMS & 0.057 & 0.103 \\
+İki takılış arasında kuadrupolün kayması (0.05~mrad) & 0.025 & 0.025 \\
+Kayış, düzeltmeden sonra kalan (0.5~mrad) & 0 & 0.503 \\
+Şaftın burulması (en çok 0.28~mrad) & 0 & 0.279 \\
 \midrule
-& \textbf{Toplam} (karelerin toplamının karekökü) & \textbf{3.05} \\
+\textbf{Toplam, bugünkü kayışla} (ADXL355 sınıfı) & \textbf{0.110} & \textbf{0.603} \\
+\textbf{Toplam, şaft motora doğrudan bağlıyken} & \textbf{0.107} & \textbf{0.331} \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-Toleranslar tahmindir \hip. Ama tablonun mesajı sağlam: çevirmeden sonra hatayı sensör değil, pimden tellere
-giden mekanik zincir belirliyor \yor.
+Tablodan çıkanlar:
 
-\textbf{Zinciri küçültmenin üç yolu:}
-\begin{enumerate}
-\item \textbf{Zinciri bir kez masa üstünde ölçmek.} Karkas şafta takılmadan önce, kilidin ve tellerin
-birbirine göre açısı düz bir masa ve mihengir (yükseklik mastarı) ile ölçülebilir; aynı şekilde şaftta pim
-ile kilit yuvası arasındaki açı. Bu ölçümler, zinciri ``tolerans'' olmaktan çıkarıp ``bilinen sayı'' yapar.
-Ulaşılabilecek doğruluk muhtemelen 1~mrad civarı \hip.
-\item \textbf{Zinciri kısaltmak.} Pim ve karkas kilidi aynı doğrultuda, aynı referans çizgisine göre
-yapılırsa bağlantı sayısı azalır.
-\item \textbf{Manyetik çevirme.} 0.1~mrad sınıfı için tek yol, bobinin ya da mıknatısın kendisinin bir kez
-çevrilmesi. Bu şu an yapılabilir değil; ileride düzenek değişirse akılda tutulmalı.
-\end{enumerate}
+\textbf{$\kappa$ yaklaşık 0.1~mrad'lık bir belirsizlikle bulunuyor.} Bunu kuadrupol açısının ölçüm gürültüsü
+belirliyor. $\kappa$ iki farkın farkının yarısı olduğu için iki ölçümün gürültüsü birleşip yarıya iniyor:
+$\sqrt{0.15^2 + 0.15^2}/2 = 0.106$~mrad.
 
-\section{Kayış meselesi}
+\textbf{Kayış ve burulma $\kappa$'yı hiç bozmuyor} (tabloda 0). İki takılışta da aynı oldukları için farkta düşüyorlar.
+Ama $\psi$'de kalıyorlar. Bugün en büyük terim kayış.
+
+\textbf{Sonraki günün $\psi$'si} o günün ölçüm gürültüsüne $\kappa$'nın belirsizliği eklenerek oluşuyor:
+$\sqrt{0.15^2 + 0.106^2} = 0.18$~mrad.
+
+\textbf{Sensörün kalitesi az fark ediyor.} Ucuz bir sensör günlük sonuca 0.10~mrad, iyisi 0.006~mrad ekliyor. Gürültü,
+12 durakta toplam 12 saniyelik ortalama ve sinüs uydurmasıyla bastırılıyor.
+
+\textbf{Ölçüm gürültüsü} 0.10 ya da 0.20~mrad alınırsa, doğrudan motor bağlantısıyla günlük $\psi$'nin belirsizliği
+0.32 ile 0.37~mrad arasında çıkıyor \hes. Manyetik ölçüm daha uzun ortalanırsa, gürültü beyazsa daha da küçülür
+\hip.
+
+\subsection{Ters takılamazsa: masada çevirme}
+
+Kablolar iki uçtan çıkacak hale getirilemezse yedek bir yol var. Karkas şafta girmeden önce masada, bir V-yatağın
+(V-blok) içinde uçtan uca çevrilir ve sensörün açısı A sargısının oyuklarına göre ölçülür. Bu yol da karkasın şafta
+tekrarlanabilir biçimde oturmasını gerektirmez. Ama bobinin sıfırı bu kez manyetik olarak değil, oyuklardan mekanik
+olarak bulunur. Tellerin oyuk içindeki yeri her telde 0.05~mm belirsizse, 20~mm yarıçapta iki telin ortalaması için
+$0.05/20/\sqrt{2} = 1.77$~mrad eder \hes. Buna masadaki ölçümün kendi hatası eklenir \hip. Yani bu yol yaklaşık
+2~mrad verir.
+
+\section{Kayış}
 \label{sec:kayis}
 
-Enkoder motorun arkasında, ölçtüğü açı motorun açısı. 14 Aralık ölçümlerinde motor ile şaft arasında, dönüş
-yönüne göre işaret değiştiren yaklaşık 6.1~mrad'lık bir fark bulmuştuk (kayıştaki boşluk). 8~Hz'deki manyetik
-ölçümde bu farkın yarısı gecikme ayarının içine katılıyor. Duraklardaki ölçümde ise katılmıyor. Bu yüzden
-duraklardaki $P$ ile 8~Hz'deki $\psi$ arasında yaklaşık 3~mrad'lık bilinen bir düzeltme gerekir \yor.
+Enkoder motorun arkasında; ölçtüğü açı motorun açısı. 14 Aralık ölçümlerinde motor ile şaft arasında, dönüş yönüne
+göre işaret değiştiren yaklaşık 6.1~mrad'lık bir fark bulunmuştu \bel.\footnote{%
+\kod{raporlar/\allowbreak lab\_testleri\_2026-12-14/\allowbreak rapor.tex:340\textendash{}341}: ``dönüş yönüyle işaret
+değiştiren yaklaşık 6.1~mrad'lık sabit bir açıyla açıkladık''.} Kaynağı büyük olasılıkla kayıştaki boşluk \yor.
+8~Hz'deki manyetik ölçümde bu farkın yarısı gecikme
+ayarının içine katılıyor. Duraklardaki ölçümde ise katılmıyor. Bu yüzden duraklardaki $\theta_g$ ile 8~Hz'deki
+$\theta_q$ arasında yaklaşık 3~mrad'lık bilinen bir düzeltme gerekir \yor.
 
-Bu düzeltmenin güvenilir olması için duraklara hep ileri yönde ve yavaşça yaklaşılmalı. Böylece kayış, 8~Hz'de
-ileri dönerken olduğu gibi aynı yüze yaslı kalır. Yavaş yaklaşma önemli: hızlı fren yaparsa şaftın ataleti
-kayışı öbür yüze itebilir. Şaftın doğrudan motora bağlanması planlanıyor; o zaman bu madde tamamen ortadan kalkar.
+Bu düzeltmenin güvenilir olması için duraklara hep ileri yönde ve yavaşça yaklaşılmalı. Böylece kayış, 8~Hz'de ileri
+dönerken olduğu gibi aynı yüze yaslı kalır. Yavaş yaklaşma önemli: hızlı fren yapılırsa şaftın ataleti kayışı öbür
+yüze itebilir.
+
+Kayışın etkisi iki takılışta da aynı olduğu için $\kappa$'yı bozmaz; yalnız $\psi$'de kalır
+(bölüm~\ref{sec:dogruluk}'teki tabloda 0.5~mrad). Şaftın doğrudan motora bağlanması planlanıyor; o zaman bu terim
+tamamen ortadan kalkar.
 
 \section{Hangi doğruluk gerekiyor?}
 
-Bu yöntemin ne kadar uğraş gerektirdiği hedefe bağlı:
+Planın ne kadar uğraş gerektirdiği hedefe bağlı:
 \begin{itemize}
-\item \textbf{Birkaç mrad yeterliyse:} kelepçe + çevirme yeter; zincirin toleransları dikkatli tutulur.
-\item \textbf{1~mrad civarı isteniyorsa:} ek olarak zincir bir kez masada ölçülür, kelepçe birkaç kez takılıp
-ortalama alınır.
-\item \textbf{0.1~mrad isteniyorsa:} manyetik çevirme gerekir; bugünkü düzenekle mümkün değil.
+\item \textbf{Birkaç mrad yeterliyse:} masada çevirme yeter (yaklaşık 2~mrad). Kablo yoluna dokunmak gerekmez.
+\item \textbf{1~mrad'ın altı isteniyorsa:} karkas bir kez ters takılır. Bugünkü kayışla günlük ölçüm yaklaşık
+0.6~mrad.
+\item \textbf{0.3~mrad civarı isteniyorsa:} ek olarak şaft motora doğrudan bağlanır; kayış terimi gider.
+\item \textbf{0.1~mrad isteniyorsa:} bu yöntemin sınırında. Burulmanın gerçek büyüklüğü ve ölçüm gürültüsü belirleyici
+olur. Daha uzun ortalama ve burulmanın ölçülmesi gerekir \hip.
 \end{itemize}
 Hedef henüz belirlenmedi; ivmeölçer kararı da verilmedi. Bu belge karar için zemin hazırlıyor.
 
+\section{Yapılacaklar}
+\label{sec:yapilacaklar}
+
+\textbf{Karkas tasarımında.} Karkastaki bütün tel uçları şu an tek uçtan çıkıyor \bel.\footnote{Düzenek hakkında
+15 Aralık'ta verilen bilgi; çizimde de öyle: \kod{donen\_bobin/\allowbreak karkas/\allowbreak karkas.scad:82}: ``tel
+çıkışı: +z ucundaki yayın ortasından (merkez açı) uç yüzeye kadar eksenel oyuk''.} Karkasın ters takılabilmesi için
+kabloların öbür uçtan da çıkabilmesi gerekir. Çekirdeğin ortasında zaten 12~mm çapında bir kanal var
+\bel.\footnote{\kod{donen\_bobin/\allowbreak karkas/\allowbreak karkas.scad:47}: ``\kod{cekirdek\_r = 6.0;  // ortadan
+kablo kanalı}''.} Uçlar kapağın altında bu kanala alınırsa, ters takılışta kanal boyunca öbür uçtan çıkabilir \yor.
+Bunun için kapakta küçük bir değişiklik gerekir. Sensör kartı da kanalın ağzını kapatmayacak bir yere alınmalı, çünkü
+cep şu an tam eksende \yor. Kablo, karkasın boyu kadar (yaklaşık 16~cm) fazladan uzun bırakılmalı. Ayrıca cep çizimde
+şimdilik kapalı;\footnote{\kod{donen\_bobin/\allowbreak karkas/\allowbreak karkas.scad:23}: ``\kod{ivmeolcer\_cebi =
+false;  // ivmeölçer kararı verilince true}''.} sensör seçilince kartın ölçüleri girilip açılacak.
+
+\textbf{Kapak.} Kalibrasyondan sonra kapak sökülmemeli. Sökülürse sensörün bobine göre açısı değişir ve $\kappa$
+yeniden ölçülmelidir. Kapak sık sökülecekse kabuğa göz kararı bir çentikle değil, pimle oturmalı; şu an çentikle
+hizalanıyor \bel.\footnote{\kod{donen\_bobin/\allowbreak karkas/\allowbreak README.md:41}: ``Kapak, 0° çentiği
+kabuktaki çentikle hizalanarak takılır.''}
+
+\textbf{Rotor kartında ve yazılımda.} Rotor kartında sensör için pinlerin dışarı çıkıp çıkmadığına bakılmalı
+(bölüm~\ref{sec:yer}). Rotor yazılımına sensörü okuyup pakete ekleyen bir parça gerekiyor. Bilgisayar tarafında da
+``açı referansı al'' düğmesi, iki takılışlı kalibrasyonu adım adım yönlendiren bir bölüm ve $\kappa$'yı tutan kalıcı
+bir dosya. Bunlar 18 Kasım planında ayrıntılı yazılı.\footnote{\kod{planlar/\allowbreak
+yercekimi\_referansi\_PROMPT.md}, ``Yapılacaklar (onaydan sonra)'' bölümü.}
+
+\textbf{Denemeler.} Karttaki küçük parçaların (örneğin kondansatörlerin uçlarındaki nikelin) mıknatısın alanını ne
+kadar bozduğu bilinmiyor. Sensör eksende duruyor; kuadrupolün alanı orada zayıf olduğu için etkinin küçük olması
+beklenir \hip. Yine de bir kez denenmeli: sensör kartı takılıyken ve takılı değilken harmonikler karşılaştırılır. Bobin
+gürültüsü de sensör okunurken ve okunmazken karşılaştırılmalı (bölüm~\ref{sec:yer}).
+
+\textbf{Kalibrasyon günü.} Aşağıdakiler sağlanmazsa hesaptaki ``farkta düşer'' varsayımı bozulur:
+\begin{itemize}
+\item Her takılışta yerçekimi ve manyetik ölçüm arka arkaya yapılır; arada enkoderin sıfırı kaybolmaz.
+\item Karkas bir takılış içinde şaftta kaymamalı. Bu, aynı takılışta ölçüm bir kez daha yapılarak denetlenebilir:
+$D$ aynı çıkmalı.
+\item İki takılış arasında kuadrupol yerinden oynamamalı. Karkas iki seferde de aynı derinliğe itilmeli.
+\item Kuadrupol ısınmış ve akımı aynı olmalı; iki takılış birbirine yakın zamanda yapılmalı.
+\item Dönüş yönü ve duraklara yaklaşma iki takılışta da aynı olmalı (kayış).
+\end{itemize}
+
 \section{Malzeme (öneri, karar verilmedi)}
 
+{\raggedright
 \begin{itemize}
-\item \textbf{Sensör:} Benzetime göre ucuz bir MEMS ivmeölçer (MPU6050, ADXL345 sınıfı) de yeterli. Daha
-kararlı bir seçenek ADXL355 (Analog Devices) ya da eğim ölçmek için yapılmış SCL3300 (Murata). Hepsinin
-Arduino kütüphanesi var.
-\item \textbf{Kaydedici:} 3.3~V çalışan küçük bir Arduino, microSD modülü ve küçük bir LiPo pil.
-\item \textbf{Kelepçe:} 3B baskı (PETG), naylon vidalar. Pim deliği iki yüzde de aynı yerde.
-\item \textbf{Bilezik ve pim:} Alüminyum bilezik, pirinç pim; şafta yapıştırılır. Pim ile delik arasındaki boşluk
-kelepçenin oturma tekrarlanabilirliğini belirler; sıkı geçme olmalı.
-\item Manyetik olmayan malzeme; pil ve kelepçe manyetik ölçümden önce çıkarılır.
+\item \textbf{Sensör:} Benzetime göre ucuz bir MEMS ivmeölçer (MPU6050 sınıfı) da iş görür; günlük sonuca 0.10~mrad
+ekler. ADXL355 (Analog Devices) sınıfı bir sensörün katkısı 0.006~mrad. Sensörün arayüzü (I2C ya da SPI) seçilirken
+veri sayfasından denetlenmeli; rotor kartında ikisi için de yazılımda boş pin var.
+\item \textbf{Kaydedici ve pil:} gerekmez; sensörü rotor kartı besler ve okur.
+\item \textbf{Kablo:} 4 telli ince bir kablo. Bobin uçlarından ayrı bir demet olarak gitmesi iyi olur \yor.
+\item \textbf{Malzeme:} karkas için geçerli kural sensör tarafı için de geçerli: manyetik olmayan malzeme, naylon ya da
+pirinç bağlantı elemanları.\footnote{\kod{donen\_bobin/\allowbreak karkas/\allowbreak README.md:39}.}
 \end{itemize}
+}
 
 \section{Adımlar}
 
+\textbf{Bir kez (kalibrasyon):}
 \begin{enumerate}
-\item Bilezik ve pim şafta yapıştırılır (bir kez).
-\item Kelepçe 1. konumda takılır. Motor 12 durakta durur, kelepçe kaydeder.
-\item Kelepçe çıkarılır, uçtan uca çevrilip takılır, 12 durak tekrarlanır.
-\item İstenirse 2.--3. adımlar birkaç kez tekrarlanır.
-\item $P$ ve $\delta$ hesaplanır; kayış düzeltmesi uygulanır.
-\item Kelepçe çıkarılır. Enkoderin sıfırı kaybolmadan manyetik ölçüm 8~Hz'de yapılır.
-\item Kuadrupolün yere göre açısı: ölçülen $\psi$, $P$ ve zincirin bilinen açıları birleştirilerek hesaplanır.
+\item Sensör kartı kapaktaki cebe yapıştırılır; kablosu rotor kartına bağlanır.
+\item Karkas normal yönde takılır. Kuadrupol ısınmış, akımı sabit.
+\item Yerçekimi ölçümü yapılır (12 durak, yaklaşık 20~s), hemen ardından manyetik ölçüm (8~Hz, en az 1 dakika).
+İstenirse aynı takılışta bir kez daha; karkasın kaymadığını denetlemek için.
+\item Karkas çıkarılır, ters çevrilir ve aynı derinliğe takılır. Kablolar ortadaki kanaldan öbür uca alınır.
+\item 3. adım tekrarlanır.
+\item $\psi$ ve $\kappa$ hesaplanır; $\kappa$ kalıcı bir dosyaya yazılır.
+\item İstenirse karkas yeniden normal yönde takılır; $\kappa$ değişmez.
+\end{enumerate}
+
+\textbf{Her oturumda:}
+\begin{enumerate}
+\item Enkoderin sıfırı kaybolduysa yerçekimi ölçümü yapılır (yaklaşık 20~s; program kendisi yapabilir).
+\item Manyetik ölçüm her zamanki gibi yapılır.
+\item Kuadrupolün yerçekimine göre açısı: $\psi = D - \kappa$ (karkas normal yöndeyse; ters yöndeyse $\psi = D +
+\kappa$).
 \end{enumerate}
 
 \section*{Ek: dosyalar}
 
+{\raggedright
 \begin{itemize}
-\item \kod{benzetim.py}: ölçüm modeli, sinüs uydurma, çevirme hesabı, Monte Carlo ve hata bütçesi; sonuçlar
-\kod{sonuclar.json}, şekil \kod{sekil\_sinus.pdf}.
+\item \kod{benzetim.py}: ölçüm modeli, döndürme matrisleriyle denetim, sayılarla örnek, Monte Carlo ve hata bütçesi.
+Sonuçlar \kod{sonuclar.json}, şekiller \kod{sekil\_sinus.pdf} ve \kod{sekil\_kalibrasyon.pdf}.
 \item \kod{sahneler.py}: Blender sahneleri (\kod{\textasciitilde/yz/blender/blender -b -P sahneler.py -- gorsel\_ham}).
 \item \kod{etiketle.py}: çizimlere etiket basar (\kod{gorsel/}).
 \end{itemize}
+}
 
 \end{document}

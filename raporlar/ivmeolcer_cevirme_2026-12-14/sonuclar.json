@@ -1,50 +1,104 @@
 {
+ "model_denetimi": {
+  "deneme": 500,
+  "en_buyuk_sapma_mrad": 1.1e-12,
+  "aciklama": "rastgele ψ, σ, ε, oturma açısı ve enkoder sıfırıyla; D = ψ ± κ"
+ },
  "durak_sayisi": 12,
  "durak_suresi_s": 1.0,
  "ornek": {
-  "delta_gercek_mrad": 15.0,
-  "theta1_mrad": 819.0,
-  "theta2_mrad": 849.0,
-  "delta_bulunan_mrad": 14.998,
-  "referans_yukari_gercek_mrad": 834.0,
-  "referans_yukari_bulunan_mrad": 833.999
- },
- "monte_carlo": {
-  "ADXL355 (25 µg/√Hz) | oturma 0.0 mm": {
-   "delta_hata_mrad": 0.004,
-   "referans_hata_mrad": 0.004
+  "psi_gercek_mrad": 2.0,
+  "sigma_cip_mrad": 15.0,
+  "eps_oyuk_mrad": 1.0,
+  "kappa_gercek_mrad": 14.0,
+  "takilislar": {
+   "normal": {
+    "oturma_aci_derece": 22.9,
+    "enkoder_sifiri_mrad": 1234.0,
+    "theta_g_mrad": 2389.79,
+    "theta_q_mrad": 835.0,
+    "D_mrad": 16.01
+   },
+   "ters": {
+    "oturma_aci_derece": 120.3,
+    "enkoder_sifiri_mrad": 4100.0,
+    "theta_g_mrad": 444.21,
+    "theta_q_mrad": 2003.0,
+    "D_mrad": -12.0
+   }
   },
-  "ADXL355 (25 µg/√Hz) | oturma 0.02 mm": {
-   "delta_hata_mrad": 0.456,
-   "referans_hata_mrad": 0.475
-  },
-  "ADXL355 (25 µg/√Hz) | oturma 0.05 mm": {
-   "delta_hata_mrad": 1.18,
-   "referans_hata_mrad": 1.209
-  },
-  "ucuz MEMS, ör. MPU6050 (400 µg/√Hz) | oturma 0.0 mm": {
-   "delta_hata_mrad": 0.06,
-   "referans_hata_mrad": 0.058
-  },
-  "ucuz MEMS, ör. MPU6050 (400 µg/√Hz) | oturma 0.02 mm": {
-   "delta_hata_mrad": 0.459,
-   "referans_hata_mrad": 0.471
-  },
-  "ucuz MEMS, ör. MPU6050 (400 µg/√Hz) | oturma 0.05 mm": {
-   "delta_hata_mrad": 1.196,
-   "referans_hata_mrad": 1.162
-  }
- },
- "oturma_aci_mrad": {
-  "0.02 mm": 0.67,
-  "0.05 mm": 1.67
+  "psi_bulunan_mrad": 2.01,
+  "kappa_bulunan_mrad": 14.01
  },
  "butce_mrad": {
-  "sensör gürültüsü + kelepçe oturması (ADXL355, 0.02 mm; çevirmeden sonra)": 0.475,
-  "şafttaki referans → karkas kilidi (0.05 mm, r = 21 mm)": 2.38,
-  "karkas kilidi → oyuklar (her tel 0.05 mm, r = 20 mm; iki telin ortalaması)": 1.77,
-  "kayış: durağan ↔ dönerken fark (≈3 mrad, düzeltildikten sonra kalan)": 0.5
+  "kuadrupol açısının ölçüm gürültüsü (1 dk, σ = 0.15 mrad)": {
+   "psi_kalibrasyon": 0.108,
+   "kappa": 0.106,
+   "psi_gunluk": 0.179
+  },
+  "sensör gürültüsü (ADXL355)": {
+   "psi_kalibrasyon": 0.004,
+   "kappa": 0.004,
+   "psi_gunluk": 0.006
+  },
+  "sensör gürültüsü (ucuz MEMS)": {
+   "psi_kalibrasyon": 0.06,
+   "kappa": 0.057,
+   "psi_gunluk": 0.103
+  },
+  "iki takılış arasında quad'ın kayması (0.05 mrad)": {
+   "psi_kalibrasyon": 0.025,
+   "kappa": 0.025,
+   "psi_gunluk": 0.025
+  },
+  "kayış: düzeltmeden sonra kalan (0.5 mrad)": {
+   "psi_kalibrasyon": 0.503,
+   "kappa": 0.0,
+   "psi_gunluk": 0.503
+  },
+  "şaftın burulması: durağan ↔ 8 Hz (en çok 0.28 mrad)": {
+   "psi_kalibrasyon": 0.279,
+   "kappa": 0.0,
+   "psi_gunluk": 0.279
+  }
  },
- "butce_toplam_mrad": 3.05,
+ "toplam_mrad": {
+  "kayışla (bugünkü düzen)": {
+   "psi_kalibrasyon": 0.58,
+   "kappa": 0.11,
+   "psi_gunluk": 0.603
+  },
+  "kayışsız (doğrudan motor)": {
+   "psi_kalibrasyon": 0.307,
+   "kappa": 0.107,
+   "psi_gunluk": 0.331
+  }
+ },
+ "toplam_aralik_mrad": {
+  "σ_q = 0.10 mrad, kayışsız": {
+   "psi_kalibrasyon": 0.29,
+   "kappa": 0.077,
+   "psi_gunluk": 0.317
+  },
+  "σ_q = 0.20 mrad, kayışsız": {
+   "psi_kalibrasyon": 0.324,
+   "kappa": 0.144,
+   "psi_gunluk": 0.367
+  }
+ },
+ "varsayimlar_mrad": {
+  "sig_q": 0.15,
+  "drift": 0.05,
+  "kayis": 0.5,
+  "burulma": 0.27999999999999997
+ },
+ "burulma": {
+  "J_m4": 1.434e-07,
+  "GJ_Nm2_G5GPa": 717,
+  "T_Nm": 0.2,
+  "L_m": 1.0,
+  "aci_mrad": 0.28
+ },
+ "masa_oyuk_siniri_mrad": 1.77,
  "cevirmesiz_cip_egikligi_mrad": 17.5
 }

@@ -15,26 +15,35 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_K = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 YER = {
-    "genel": {"enkoder (motorun arkasında)": (215, 300), "motor": (380, 200), "kayış": (150, 470),
-              "kayar halka": (240, 660), "rulman": (1190, 200), "karbon fiber şaft (2 m)": (650, 610),
-              "kuadrupol": (900, 140), "karkas ve bobin (şaftın içinde)": (1190, 560),
-              "ivmeölçer kelepçesi": (600, 300), "yerçekimi": (620, 110)},
-    "kelepce": {"x ekseni": (560, 80), "pil": (360, 160), "kutu: Arduino + SD kart": (250, 330),
-                "sensör kartı": (1010, 480), "y ekseni": (1010, 250), "z ekseni (şaft boyunca)": (1080, 370),
-                "pim (referans)": (1010, 590), "şafta yapıştırılmış bilezik": (930, 830),
-                "kelepçe (iki yarım, naylon vida)": (290, 790)},
-    "cevirme1": {"pim": (700, 650), "x ekseni": (210, 120), "pimin doğrultusu": (640, 70)},
-    "cevirme2": {"pim": (700, 650), "x ekseni": (720, 150), "pimin doğrultusu": (250, 70)},
-    "duraklar": {"yerçekimi": (880, 330), "şaft": (190, 560), "1. durak": (740, 110),
-                 "dönüş: 30° adım, 12 durak": (500, 950)},
-    "zincir": {"1  çip, kartın üstünde": (1300, 300), "2  kart, kelepçenin kutusunda": (1280, 150),
-               "3  kelepçe ↔ pim (her takılışta)": (1270, 450), "4  bilezik ve pim ↔ şaft": (1240, 870),
-               "5  şaft ↔ karkas (kilit)": (470, 660), "6  karkas ↔ teller (oyuklar)": (300, 170)},
+    "genel": {"enkoder (motorun arkasında)": (215, 300), "motor": (390, 215), "kayış": (150, 470),
+              "kayar halka": (240, 660), "rulman": (1190, 200), "karbon fiber şaft (2 m)": (720, 640),
+              "kuadrupol": (900, 140), "karkas: bobin + ivmeölçer (şaftın içinde)": (1160, 590),
+              "yerçekimi": (620, 110)},
+    "karkas": {"karbon fiber şaft (pencere açıldı)": (1220, 560), "O-ring (iki uçta)": (1230, 110),
+               "A sargısının telleri": (900, 150), "kapak": (960, 690),
+               "ivmeölçer kartı (kapaktaki cepte)": (620, 700), "x ekseni": (640, 200), "y ekseni": (260, 400),
+               "kablo: güç ve veri, rotor kartına": (420, 880)},
+    "duraklar": {"yerçekimi": (760, 790), "şaft (kesit)": (160, 560), "sensörün x ekseni: 1. durak": (560, 110),
+                 "dönüş: 30° adım, 12 durak": (500, 935)},
+    "terstakma1": {"yukarı": (300, 55), "A sargısının 0° yönü": (640, 40), "sensörün x ekseni": (750, 340),
+                   "κ": (700, 130)},
+    "terstakma2": {"yukarı": (600, 55), "A sargısının 0° yönü": (250, 40), "sensörün x ekseni": (160, 420),
+                   "κ": (120, 210)},
+    "dis_referans": {"bilezik ve pim (şaftın dışında)": (260, 80),
+                     "pimin yönü: dışarıdaki sensör bunu ölçer": (215, 330),
+                     "A sargısının 0° yönü: bize lazım olan": (720, 160),
+                     "karkas: şaftın içinde, yalnız O-ringlerle duruyor": (420, 880),
+                     "şaft (kesit)": (830, 800)},
 }
-# Blender noktası yerine elle verilen (görünen) nokta
+# Blender noktası yerine elle verilen (görünen) nokta: yakındaki rulman levhanın arkasında kalıyor
 ELLE = {"genel": {"rulman": (1042, 285)}}
-BASLIK = {"cevirme1": "1. konum: sensör kartı mıknatısa bakıyor", "cevirme2": "2. konum: kelepçe uçtan uca çevrildi"}
-EK_YAZI = {"cevirme1": [("δ", (392, 300))], "cevirme2": [("−δ", (478, 300))]}
+# Etiketin anahtarı ile basılan yazı farklıysa
+GORUNEN = {"terstakma2": {"κ": "−κ"},
+           "dis_referans": {"pimin yönü: dışarıdaki sensör bunu ölçer": "pimin yönü: dışarıdaki\nsensör bunu ölçer"}}
+BASLIK = {"terstakma1": "1. takılış: normal (kapak motora bakıyor)",
+          "terstakma2": "2. takılış: ters (aynı yerden bakış)"}
+# Büyük kırmızı yazı: (metin, json'daki nokta adı, kaydırma)
+EK_YAZI = {"dis_referans": [("?", "_soru", (-20, -40))]}
 
 
 def etiketle(ad, boyut=26):
@@ -44,8 +53,9 @@ def etiketle(ad, boyut=26):
     noktalar = json.loads((HAM / f"{ad}.json").read_text(encoding="utf-8"))
     noktalar.update(ELLE.get(ad, {}))
     kutular = []
-    for metin, (cx, cy) in YER[ad].items():
-        ax, ay = noktalar[metin]
+    for anahtar, (cx, cy) in YER[ad].items():
+        metin = GORUNEN.get(ad, {}).get(anahtar, anahtar)
+        ax, ay = noktalar[anahtar]
         sol, ust, sag, alt = d.textbbox((0, 0), metin, font=f)
         w, h = sag - sol + 20, alt - ust + 14
         kutu = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
@@ -58,17 +68,18 @@ def etiketle(ad, boyut=26):
     if ad in BASLIK:
         fk = ImageFont.truetype(FONT_K, 30)
         d.text((24, 840), BASLIK[ad], font=fk, fill=(20, 20, 25))
-    for metin, xy in EK_YAZI.get(ad, []):
-        d.text(xy, metin, font=ImageFont.truetype(FONT_K, 40), fill=(200, 30, 20))
+    for metin, nokta, (dx, dy) in EK_YAZI.get(ad, []):
+        x, y = noktalar[nokta]
+        d.text((x + dx, y + dy), metin, font=ImageFont.truetype(FONT_K, 72), fill=(200, 30, 20))
     im.save(CIK / f"{ad}.png")
     return im
 
 
 for ad in YER:
     etiketle(ad)
-a, b = Image.open(CIK / "cevirme1.png"), Image.open(CIK / "cevirme2.png")
+a, b = Image.open(CIK / "terstakma1.png"), Image.open(CIK / "terstakma2.png")
 c = Image.new("RGB", (a.width + b.width + 20, a.height), "white")
 c.paste(a, (0, 0))
 c.paste(b, (a.width + 20, 0))
-c.save(CIK / "cevirme.png")
+c.save(CIK / "terstakma.png")
 print("tamam")
